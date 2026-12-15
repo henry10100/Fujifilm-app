@@ -1,3 +1,9 @@
+## [1.5.0](https://github.com/henry10100/Fujifilm-app/compare/v1.4.1...v1.5.0) (2026-12-15)
+
+### ✨ New Features
+
+* add light gray background behind 12 buttons for contrast ([85592b9](https://github.com/henry10100/Fujifilm-app/commit/85592b9ea4a45cba13da773a573526d14a64654d))
+
 ## [1.4.1](https://github.com/henry10100/Fujifilm-app/compare/v1.4.0...v1.4.1) (2026-12-15)
 
 ### 🐛 Bug Fixes
