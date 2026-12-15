@@ -3,6 +3,7 @@ package com.example.patches.overlay
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.resourcePatch
+import org.w3c.dom.Document
 import org.w3c.dom.Element
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -13,7 +14,7 @@ private const val RESOURCE_PREFIX = "custom-overlay/res"
 @Suppress("unused")
 val customResourceOverlayPatch = resourcePatch(
     name = "Custom Resource Overlay",
-    description = "覆蓋自訂圖示、深色輸入框樣式與色碼，並局部優化 task_detail.xml 版面",
+    description = "覆蓋自訂圖示與色碼，支援系統深／淺色自動切換並優化 task_detail.xml 版面",
 ) {
     compatibleWith(
         Compatibility(
@@ -24,10 +25,10 @@ val customResourceOverlayPatch = resourcePatch(
 
     execute {
         // =================================================================
-        // 步驟 1：覆蓋 19 個 drawable 資源檔與 colors.xml
+        // 步驟 1：覆蓋 19 個 drawable、暗黑版 textview_style 與 colors.xml
         // =================================================================
         val targetFiles = listOf(
-            // drawable
+            // drawable (明亮 / 共用)
             "drawable/button03.png",
             "drawable/button05.png",
             "drawable/button_meter.png",
@@ -47,6 +48,9 @@ val customResourceOverlayPatch = resourcePatch(
             "drawable/t_reject.png",
             "drawable/t_time_in.png",
             "drawable/t_time_out.png",
+
+            // drawable-night (暗黑模式專用輸入框)
+            "drawable-night/textview_style.xml",
 
             // values
             "values/colors.xml",
@@ -68,10 +72,58 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
-        // 步驟 2：使用 DOM 局部優化 res/layout/task_detail.xml
+        // 步驟 2：寫入明亮 (values) 與暗黑 (values-night) 字體色碼
+        // =================================================================
+        fun Document.upsertColor(name: String, value: String) {
+            val colors = getElementsByTagName("color")
+            for (i in 0 until colors.length) {
+                val node = colors.item(i) as? Element ?: continue
+                if (node.getAttribute("name") == name) {
+                    node.textContent = value
+                    return
+                }
+            }
+            val newColor = createElement("color").apply {
+                setAttribute("name", name)
+                textContent = value
+            }
+            documentElement.appendChild(newColor)
+        }
+
+        // 明亮模式字色
+        document("res/values/colors.xml").use { doc ->
+            doc.upsertColor("custom_task_label_text", "#FF1C1C1E") // 深炭黑標籤
+            doc.upsertColor("custom_task_value_text", "#FF000000") // 純黑內容字
+            doc.upsertColor("custom_task_link_text", "#FF0066CC")  // 深藍行動日報字
+        }
+
+        // 暗黑模式字色（若 APK 原本沒有 values-night/colors.xml 則自動建立）
+        val nightColorsFile = get("res/values-night/colors.xml")
+        if (!nightColorsFile.exists()) {
+            Files.createDirectories(nightColorsFile.toPath().parent)
+            Files.writeString(
+                nightColorsFile.toPath(),
+                """
+                <?xml version="1.0" encoding="utf-8"?>
+                <resources>
+                    <color name="custom_task_label_text">#FFE5E5EA</color>
+                    <color name="custom_task_value_text">#FFFFFFFF</color>
+                    <color name="custom_task_link_text">#FF64B5F6</color>
+                </resources>
+                """.trimIndent(),
+            )
+        } else {
+            document("res/values-night/colors.xml").use { doc ->
+                doc.upsertColor("custom_task_label_text", "#FFE5E5EA") // 柔和淺灰白標籤
+                doc.upsertColor("custom_task_value_text", "#FFFFFFFF") // 純白內容字
+                doc.upsertColor("custom_task_link_text", "#FF64B5F6")  // 高對比亮藍行動日報字
+            }
+        }
+
+        // =================================================================
+        // 步驟 3：使用 DOM 局部優化 res/layout/task_detail.xml
         // =================================================================
         document("res/layout/task_detail.xml").use { doc ->
-            // 1. 最外層容器加上左右與上方留白
             val scrollView = doc.documentElement
             val rootLayout = scrollView.getElementsByTagName("LinearLayout").item(0) as? Element
             rootLayout?.apply {
@@ -80,43 +132,39 @@ val customResourceOverlayPatch = resourcePatch(
                 setAttribute("android:paddingTop", "6.0dip")
             }
 
-            // 2. 調整所有 TextView 欄位與標籤（已移除 taskDetail_03 多行設定，恢復單行高度）
             val textViews = doc.getElementsByTagName("TextView")
             for (i in 0 until textViews.length) {
                 val tv = textViews.item(i) as? Element ?: continue
                 val id = tv.getAttribute("android:id")
 
-                // 隱藏最上方重複的「行程編號」標題
                 if (id == "@id/gestureTextView") {
                     tv.setAttribute("android:visibility", "gone")
                 }
 
-                // 所有標籤與資料欄位字體調大一號（18.5sp）
                 if (tv.getAttribute("android:textSize") == "20.0sp") {
                     tv.setAttribute("android:textSize", "18.5sp")
                 }
 
-                // 左側標籤文字設為柔和淺灰白
+                // 左側標籤改用動態色碼
                 if (id.isEmpty() && tv.getAttribute("android:text").startsWith("@string/")) {
-                    tv.setAttribute("android:textColor", "#FFE5E5EA")
+                    tv.setAttribute("android:textColor", "@color/custom_task_label_text")
                 }
 
-                // 所有資料顯示框加上內距與純白文字
+                // 資料顯示框改用動態色碼
                 if (id.startsWith("@id/taskDetail_")) {
                     tv.setAttribute("android:paddingLeft", "8.0dip")
                     tv.setAttribute("android:paddingRight", "8.0dip")
                     tv.setAttribute("android:paddingTop", "4.0dip")
                     tv.setAttribute("android:paddingBottom", "4.0dip")
-                    tv.setAttribute("android:textColor", "#FFFFFFFF")
+                    tv.setAttribute("android:textColor", "@color/custom_task_value_text")
                 }
 
-                // 修正「行動日報」欄位文字顏色為高對比亮藍色
+                // 「行動日報」欄位改用動態亮／深藍
                 if (id == "@id/taskDetail_10") {
-                    tv.setAttribute("android:textColor", "#FF64B5F6")
+                    tv.setAttribute("android:textColor", "@color/custom_task_link_text")
                 }
             }
 
-            // 3. 維持底部 12 顆功能按鈕的緊湊排版與間距
             val rowFirstIds = setOf("@id/taskPlanning", "@id/taskCallAhead", "@id/taskSpareParts")
             val allButtonIds = setOf(
                 "@id/taskPlanning", "@id/taskGoing", "@id/taskTimeIn", "@id/taskTimeOut",
