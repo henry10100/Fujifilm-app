@@ -1,3 +1,10 @@
+## [1.7.0](https://github.com/henry10100/Fujifilm-app/compare/v1.6.1...v1.7.0) (2026-12-15)
+
+### ✨ New Features
+
+* add custom app name option ([5eee9d8](https://github.com/henry10100/Fujifilm-app/commit/5eee9d8019c85b6b43f0f2bdf468d0640bb441f7))
+* add custom app name option2 ([ff57fe6](https://github.com/henry10100/Fujifilm-app/commit/ff57fe6bfcb32b5489e4fef5802896f8b974a7ac))
+
 ## [1.6.1](https://github.com/henry10100/Fujifilm-app/compare/v1.6.0...v1.6.1) (2026-12-15)
 
 ### 🐛 Bug Fixes
