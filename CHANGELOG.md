@@ -1,3 +1,9 @@
+## [1.3.2](https://github.com/henry10100/Fujifilm-app/compare/v1.3.1...v1.3.2) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* icon 3 ([ba79ea4](https://github.com/henry10100/Fujifilm-app/commit/ba79ea47d31e663bc5c16f0799cdd77d55176f22))
+
 ## [1.3.1](https://github.com/henry10100/Fujifilm-app/compare/v1.3.0...v1.3.1) (2026-12-15)
 
 ### 🐛 Bug Fixes
