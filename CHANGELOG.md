@@ -1,3 +1,9 @@
+## [1.6.1](https://github.com/henry10100/Fujifilm-app/compare/v1.6.0...v1.6.1) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* 深色修正 ([9f9cdd9](https://github.com/henry10100/Fujifilm-app/commit/9f9cdd901231cb69282cb30a7a7b996bdaebcd5c))
+
 ## [1.6.0](https://github.com/henry10100/Fujifilm-app/compare/v1.5.4...v1.6.0) (2026-12-15)
 
 ### ✨ New Features
