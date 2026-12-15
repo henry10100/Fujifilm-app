@@ -1,3 +1,13 @@
+## [1.2.0](https://github.com/henry10100/Fujifilm-app/compare/v1.1.2...v1.2.0) (2026-12-15)
+
+### ✨ New Features
+
+* support system light and dark mode ([bca5d59](https://github.com/henry10100/Fujifilm-app/commit/bca5d599c5971cb6d77352b7f2cb5fb8b2a3c43b))
+
+### 🐛 Bug Fixes
+
+* replace Files.writeString with Android-compatible writeText ([e88d44c](https://github.com/henry10100/Fujifilm-app/commit/e88d44c1864fa68eda1f12c902d736d0ec1f1544))
+
 ## [1.1.2](https://github.com/henry10100/Fujifilm-app/compare/v1.1.1...v1.1.2) (2026-12-15)
 
 ### 🐛 Bug Fixes
