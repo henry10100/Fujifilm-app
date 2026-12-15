@@ -1,3 +1,9 @@
+## [1.4.0](https://github.com/henry10100/Fujifilm-app/compare/v1.3.5...v1.4.0) (2026-12-15)
+
+### ✨ New Features
+
+* apply light gray background for light mode ([1e96ec1](https://github.com/henry10100/Fujifilm-app/commit/1e96ec1a5868e5cdef4caf3cbce7ebaca5c92050))
+
 ## [1.3.5](https://github.com/henry10100/Fujifilm-app/compare/v1.3.4...v1.3.5) (2026-12-15)
 
 ### 🐛 Bug Fixes
