@@ -1,3 +1,9 @@
+## [1.1.1](https://github.com/henry10100/Fujifilm-app/compare/v1.1.0...v1.1.1) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* restore bottom buttons layout spacing ([1674183](https://github.com/henry10100/Fujifilm-app/commit/1674183e113fc96da43bd97fe4dcfe3474e3a1a5))
+
 ## [1.1.0](https://github.com/henry10100/Fujifilm-app/compare/v1.0.2...v1.1.0) (2026-12-15)
 
 ### ✨ New Features
