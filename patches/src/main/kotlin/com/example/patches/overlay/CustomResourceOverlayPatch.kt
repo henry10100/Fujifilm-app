@@ -209,4 +209,26 @@ val customResourceOverlayPatch = resourcePatch(
                 val id = iv.getAttribute("android:id")
                 if (id !in allButtonIds) continue
 
-                iv.setAttribute("android:layout_width", "
+                iv.setAttribute("android:layout_width", "65.0sp")
+                iv.setAttribute("android:layout_height", "65.0sp")
+                iv.setAttribute("android:layout_weight", "1.0")
+                iv.setAttribute("android:layout_marginTop", "4.0dip")
+                iv.setAttribute("android:layout_marginLeft", if (id in rowFirstIds) "0.0dip" else "4.0dip")
+                iv.removeAttribute("android:layout_marginRight")
+
+                val rowLayout = iv.parentNode as? Element
+                if (rowLayout != null && rowLayout.tagName == "LinearLayout") {
+                    rowLayout.setAttribute("android:layout_height", "wrap_content")
+                    rowLayout.removeAttribute("android:layout_weight")
+                    rowLayout.setAttribute("android:paddingTop", "0.0dip")
+                    rowLayout.setAttribute("android:paddingBottom", "0.0dip")
+                    rowLayout.setAttribute(
+                        "android:layout_marginTop",
+                        if (id == "@id/taskPlanning") "8.0dip" else "0.0dip",
+                    )
+                }
+            }
+        }
+    }
+}
+
