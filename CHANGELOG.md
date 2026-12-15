@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/henry10100/Fujifilm-app/compare/v1.0.2...v1.1.0) (2026-12-15)
+
+### ✨ New Features
+
+* refine dark mode UI and task_detail layout ([423375e](https://github.com/henry10100/Fujifilm-app/commit/423375ec1a09818a86e1af9c2f991a7436f99bb4))
+
 ## [1.0.2](https://github.com/henry10100/Fujifilm-app/compare/v1.0.1...v1.0.2) (2026-12-15)
 
 ### 🐛 Bug Fixes
