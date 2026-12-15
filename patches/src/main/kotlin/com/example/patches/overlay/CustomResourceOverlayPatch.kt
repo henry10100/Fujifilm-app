@@ -29,6 +29,7 @@ val customResourceOverlayPatch = resourcePatch(
         // =================================================================
         val targetFiles = listOf(
             // drawable (明亮 / 共用)
+            "drawable/service_icon.png",
             "drawable/button03.png",
             "drawable/button05.png",
             "drawable/button_meter.png",
@@ -70,6 +71,17 @@ val customResourceOverlayPatch = resourcePatch(
                 Files.copy(stream, destination, StandardCopyOption.REPLACE_EXISTING)
             }
         }
+        // 同步覆蓋 APK 內所有解析度資料夾中的舊版 service_icon（例如 drawable-xxhdpi）
+        val resDir = get("res")
+        val iconSource = get("res/drawable/service_icon.png").toPath()
+        resDir.listFiles()
+            ?.filter { it.isDirectory && it.name.startsWith("drawable-") && it.name != "drawable-night" }
+            ?.forEach { dir ->
+                val existingIcon = dir.resolve("service_icon.png")
+                if (existingIcon.exists()) {
+                    Files.copy(iconSource, existingIcon.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                }
+            }
 
         // =================================================================
         // 步驟 2：寫入明亮 (values) 與暗黑 (values-night) 字體色碼
