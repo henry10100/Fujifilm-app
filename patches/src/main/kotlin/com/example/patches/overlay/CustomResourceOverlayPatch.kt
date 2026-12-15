@@ -80,7 +80,7 @@ val customResourceOverlayPatch = resourcePatch(
                 setAttribute("android:paddingTop", "6.0dip")
             }
 
-            // 2. 調整所有 TextView 欄位與標籤
+            // 2. 調整所有 TextView 欄位與標籤（已移除 taskDetail_03 多行設定，恢復單行高度）
             val textViews = doc.getElementsByTagName("TextView")
             for (i in 0 until textViews.length) {
                 val tv = textViews.item(i) as? Element ?: continue
@@ -91,9 +91,9 @@ val customResourceOverlayPatch = resourcePatch(
                     tv.setAttribute("android:visibility", "gone")
                 }
 
-                // 統一微調字體大小
+                // 所有標籤與資料欄位字體調大一號（18.5sp）
                 if (tv.getAttribute("android:textSize") == "20.0sp") {
-                    tv.setAttribute("android:textSize", "17.0sp")
+                    tv.setAttribute("android:textSize", "18.5sp")
                 }
 
                 // 左側標籤文字設為柔和淺灰白
@@ -110,19 +110,13 @@ val customResourceOverlayPatch = resourcePatch(
                     tv.setAttribute("android:textColor", "#FFFFFFFF")
                 }
 
-                // 讓第 3 欄預設展開 3 行高度並靠左上對齊
-                if (id == "@id/taskDetail_03") {
-                    tv.setAttribute("android:minLines", "3")
-                    tv.setAttribute("android:gravity", "top|left")
-                }
-
                 // 修正「行動日報」欄位文字顏色為高對比亮藍色
                 if (id == "@id/taskDetail_10") {
                     tv.setAttribute("android:textColor", "#FF64B5F6")
                 }
             }
 
-            // 3. 恢復底部 12 顆功能按鈕的緊湊排版與間距
+            // 3. 維持底部 12 顆功能按鈕的緊湊排版與間距
             val rowFirstIds = setOf("@id/taskPlanning", "@id/taskCallAhead", "@id/taskSpareParts")
             val allButtonIds = setOf(
                 "@id/taskPlanning", "@id/taskGoing", "@id/taskTimeIn", "@id/taskTimeOut",
@@ -136,7 +130,6 @@ val customResourceOverlayPatch = resourcePatch(
                 val id = iv.getAttribute("android:id")
                 if (id !in allButtonIds) continue
 
-                // 還原按鈕原始尺寸與間距
                 iv.setAttribute("android:layout_width", "65.0sp")
                 iv.setAttribute("android:layout_height", "65.0sp")
                 iv.setAttribute("android:layout_weight", "1.0")
@@ -144,7 +137,6 @@ val customResourceOverlayPatch = resourcePatch(
                 iv.setAttribute("android:layout_marginLeft", if (id in rowFirstIds) "0.0dip" else "4.0dip")
                 iv.removeAttribute("android:layout_marginRight")
 
-                // 修正外層水平 LinearLayout 容器高度與權重，消除三排按鈕之間的大片空白
                 val rowLayout = iv.parentNode as? Element
                 if (rowLayout != null && rowLayout.tagName == "LinearLayout") {
                     rowLayout.setAttribute("android:layout_height", "wrap_content")
