@@ -16,7 +16,7 @@ private const val RESOURCE_PREFIX = "custom-overlay/res"
 @Suppress("unused")
 val customResourceOverlayPatch = resourcePatch(
     name = "Custom Resource Overlay",
-    description = "覆蓋自訂圖示與色碼，支援系統深／淺色自動切換、自訂手機內 App 圖示並優化版面",
+    description = "覆蓋自訂圖示與色碼，支援系統深／淺色自動切換、自訂手機內 App 圖示與名稱並優化版面",
 ) {
     compatibleWith(
         Compatibility(
@@ -30,6 +30,13 @@ val customResourceOverlayPatch = resourcePatch(
         default = "",
         title = "自訂 App 圖示路徑",
         description = "輸入手機內 PNG 圖示的完整路徑（例如 /storage/emulated/0/Download/service_icon.png）。留空則使用內建預設圖示。",
+    )
+
+    val customAppName by stringOption(
+        key = "customAppName",
+        default = "",
+        title = "自訂 App 名稱",
+        description = "輸入要顯示在桌面與系統資訊的 App 名稱。留空則保留原本名稱。",
     )
 
     execute {
@@ -328,5 +335,40 @@ val customResourceOverlayPatch = resourcePatch(
                 }
             }
         }
+
+        // =================================================================
+        // 步驟 6：覆蓋自訂 App 名稱（若使用者有填寫）
+        // =================================================================
+        val userAppName = customAppName?.trim().orEmpty()
+        if (userAppName.isNotEmpty()) {
+            val stringsFile = get("res/values/strings.xml")
+            if (stringsFile.exists()) {
+                document("res/values/strings.xml").use { doc ->
+                    val stringNodes = doc.getElementsByTagName("string")
+                    for (i in 0 until stringNodes.length) {
+                        val item = stringNodes.item(i) as? Element ?: continue
+                        if (item.getAttribute("name") == "app_name") {
+                            item.textContent = userAppName
+                            break
+                        }
+                    }
+                }
+            }
+
+            val manifestFile = get("AndroidManifest.xml")
+            if (manifestFile.exists()) {
+                document("AndroidManifest.xml").use { doc ->
+                    val appNode = doc.getElementsByTagName("application").item(0) as? Element
+                    if (appNode != null && appNode.hasAttribute("android:label")) {
+                        val currentLabel = appNode.getAttribute("android:label")
+                        if (currentLabel != "@string/app_name") {
+                            appNode.setAttribute("android:label", userAppName)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
+
+你可以直接整份覆蓋並以 **`feat: add custom app name option`** 送出 Commit 打包測試。
