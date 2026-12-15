@@ -1,3 +1,9 @@
+## [1.5.4](https://github.com/henry10100/Fujifilm-app/compare/v1.5.3...v1.5.4) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* listview_item深色 ([f30f108](https://github.com/henry10100/Fujifilm-app/commit/f30f108b57f61ba644c578abde479a3e6959916c))
+
 ## [1.5.3](https://github.com/henry10100/Fujifilm-app/compare/v1.5.2...v1.5.3) (2026-12-15)
 
 ### 🐛 Bug Fixes
