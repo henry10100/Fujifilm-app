@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content">
+        <TextView
+            android:id="@id/gestureTextView"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/task_detail_01" />
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content">
+            <TextView
+                android:textSize="20.0sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/task_detail_01" />
+            <TextView
+                android:textSize="20.0sp"
+                android:id="@id/taskDetail_01"
+                android:background="@drawable/textview_style"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6.0dip" />
+        </LinearLayout>
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content">
+            <TextView
+                android:textSize="20.0sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5.0dip"
+                android:text="@string/task_detail_02" />
+            <TextView
+                android:textSize="20.0sp"
+                android:id="@id/taskDetail_02"
+                android:background="@drawable/textview_style"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6.0dip"
+                android:layout_marginTop="5.0dip" />
+        </LinearLayout>
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content">
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="fill_parent">
+                <TextView
+                    android:textSize="20.0sp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5.0dip"
+                    android:text="@string/task_detail_03" />
+            </FrameLayout>
+            <TextView
+                android:textSize="20.0sp"
+                android:id="@id/taskDetail_03"
+                android:background="@drawable/textview_style"
+                android:scrollbars="vertical"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6.0dip"
+                android:layout_marginTop="5.0dip"
+                android:maxLines="5"
+                android:singleLine="false" />
+        </LinearLayout>
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content">
+            <TextView
+                android:textSize="20.0sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5.0dip"
+                android:text="@string/task_detail_04" />
+            <TextView
+                android:textSize="20.0sp"
+                android:id="@id/taskDetail_04"
+                android:background="@drawable/textview_style"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6.0dip"
+                android:layout_marginTop="5.0dip" />
+        </LinearLayout>
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content">
+            <TextView
+                android:textSize="20.0sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5.0dip"
+                android:text="@string/task_detail_05" />
+            <TextView
+                android:textSize="20.0sp"
+                android:id="@id/taskDetail_05"
+                android:background="@drawable/textview_style"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6.0dip"
+                android:layout_marginTop="5.0dip" />
+        </LinearLayout>
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content">
+            <TextView
+                android:textSize="20.0sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5.0dip"
+                android:text="@string/task_detail_06" />
+            <TextView
+                android:textSize="20.0sp"
+                android:id="@id/taskDetail_06"
+                android:background="@drawable/textview_style"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6.0dip"
+                android:layout_marginTop="5.0dip" />
+        </LinearLayout>
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content">
+            <TextView
+                android:textSize="20.0sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5.0dip"
+                android:text="@string/task_detail_07" />
+            <TextView
+                android:textSize="20.0sp"
+                android:id="@id/taskDetail_07"
+                android:background="@drawable/textview_style"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6.0dip"
+                android:layout_marginTop="5.0dip"
+                android:layout_weight="2.0" />
+            <TextView
+                android:textSize="20.0sp"
+                android:id="@id/taskDetail_07_time"
+                android:background="@drawable/textview_style"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6.0dip"
+                android:layout_marginTop="5.0dip"
+                android:layout_weight="1.0" />
+        </LinearLayout>
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content">
+            <TextView
+                android:textSize="20.0sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5.0dip"
+                android:text="@string/task_detail_08" />
+            <TextView
+                android:textSize="20.0sp"
+                android:id="@id/taskDetail_08"
+                android:background="@drawable/textview_style"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6.0dip"
+                android:layout_marginTop="5.0dip" />
+        </LinearLayout>
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content">
+            <TextView
+                android:textSize="20.0sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5.0dip"
+                android:text="@string/task_detail_09" />
+            <TextView
+                android:textSize="20.0sp"
+                android:id="@id/taskDetail_09"
+                android:background="@drawable/textview_style"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6.0dip"
+                android:layout_marginTop="5.0dip" />
+        </LinearLayout>
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content">
+            <TextView
+                android:textSize="20.0sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5.0dip"
+                android:text="@string/qrcode_06" />
+            <TextView
+                android:textSize="20.0sp"
+                android:textColor="#ff0000ff"
+                android:id="@id/taskDetail_10"
+                android:background="@drawable/textview_style"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6.0dip"
+                android:layout_marginTop="5.0dip"
+                android:layout_marginBottom="12.0dip" />
+        </LinearLayout>
+        <LinearLayout
+            android:gravity="center_horizontal"
+            android:layout_gravity="center_horizontal"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content">
+            <ImageView
+                android:id="@id/taskPlanning"
+                android:layout_width="65.0sp"
+                android:layout_height="65.0sp"
+                android:src="@drawable/t_planning"
+                android:layout_weight="1.0"
+                android:contentDescription="@string/task_image_bttton_01" />
+            <ImageView
+                android:id="@id/taskGoing"
+                android:layout_width="65.0sp"
+                android:layout_height="65.0sp"
+                android:layout_marginLeft="4.0dip"
+                android:src="@drawable/t_going"
+                android:layout_weight="1.0"
+                android:contentDescription="@string/task_image_bttton_02" />
+            <ImageView
+                android:id="@id/taskTimeIn"
+                android:layout_width="65.0sp"
+                android:layout_height="65.0sp"
+                android:layout_marginLeft="4.0dip"
+                android:src="@drawable/t_time_in"
+                android:layout_weight="1.0"
+                android:contentDescription="@string/task_image_bttton_03" />
+            <ImageView
+                android:id="@id/taskTimeOut"
+                android:layout_width="65.0sp"
+                android:layout_height="65.0sp"
+                android:layout_marginLeft="4.0dip"
+                android:src="@drawable/t_time_out"
+                android:layout_weight="1.0"
+                android:contentDescription="@string/task_image_bttton_04" />
+        </LinearLayout>
+        <LinearLayout
+            android:gravity="center_horizontal"
+            android:layout_gravity="center_horizontal"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content">
+            <ImageView
+                android:id="@id/taskCallAhead"
+                android:layout_width="65.0sp"
+                android:layout_height="65.0sp"
+                android:src="@drawable/t_call_ahead"
+                android:layout_weight="1.0"
+                android:layout_marginTop="4.0dip"
+                android:contentDescription="@string/task_image_bttton_05" />
+            <ImageView
+                android:id="@id/taskReject"
+                android:layout_width="65.0sp"
+                android:layout_height="65.0sp"
+                android:layout_marginLeft="4.0dip"
+                android:src="@drawable/t_reject"
+                android:layout_weight="1.0"
+                android:layout_marginTop="4.0dip"
+                android:contentDescription="@string/task_image_bttton_06" />
+            <ImageView
+                android:id="@id/taskCancel"
+                android:layout_width="65.0sp"
+                android:layout_height="65.0sp"
+                android:layout_marginLeft="4.0dip"
+                android:src="@drawable/t_cancel"
+                android:layout_weight="1.0"
+                android:layout_marginTop="4.0dip"
+                android:contentDescription="@string/task_image_bttton_07" />
+            <ImageView
+                android:id="@id/cardHistory"
+                android:layout_width="65.0sp"
+                android:layout_height="65.0sp"
+                android:layout_marginLeft="4.0dip"
+                android:src="@drawable/t_history"
+                android:layout_weight="1.0"
+                android:layout_marginTop="4.0dip"
+                android:contentDescription="@string/task_image_bttton_11" />
+        </LinearLayout>
+        <LinearLayout
+            android:gravity="center_horizontal"
+            android:layout_gravity="center_horizontal"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content">
+            <ImageView
+                android:id="@id/taskSpareParts"
+                android:layout_width="65.0sp"
+                android:layout_height="65.0sp"
+                android:src="@drawable/button05"
+                android:layout_weight="1.0"
+				android:layout_marginTop="4.0dip"
+                android:contentDescription="@string/task_image_bttton_10" />
+            <ImageView
+                android:id="@id/taskMeter"
+                android:layout_width="65.0sp"
+                android:layout_height="65.0sp"
+                android:layout_marginLeft="4.0dip"
+                android:src="@drawable/button03"
+                android:layout_weight="1.0"
+				android:layout_marginTop="4.0dip"
+                android:contentDescription="@string/qrcode_04" />
+            <ImageView
+                android:id="@id/taskMachineCard"
+                android:layout_width="65.0sp"
+                android:layout_height="65.0sp"
+                android:layout_marginLeft="4.0dip"
+                android:src="@drawable/t_machine_card"
+                android:layout_weight="1.0"
+				android:layout_marginTop="4.0dip"
+                android:contentDescription="@string/task_image_bttton_09" />
+            <ImageView
+                android:id="@id/taskDebrief"
+                android:layout_width="65.0sp"
+                android:layout_height="65.0sp"
+                android:layout_marginLeft="4.0dip"
+                android:src="@drawable/t_debrief"
+                android:layout_weight="1.0"
+				android:layout_marginTop="4.0dip"
+                android:contentDescription="@string/task_image_bttton_08" />
+        </LinearLayout>
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content">
+            <TextView
+                android:textSize="16.0sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="80.0dip"
+                android:text="" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
