@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.5.2** (`main`) · **1 patch** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.5.3** (`main`) · **1 patch** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -8,6 +8,6 @@
 
 | Patch | Details |
 |---|---|
-| **Custom Resource Overlay** | 覆蓋自訂圖示與色碼，支援系統深／淺色自動切換、自訂手機內 App 圖示並優化 task_detail.xml 版面<br><sub>Options: 自訂 App 圖示路徑</sub> |
+| **Custom Resource Overlay** | 覆蓋自訂圖示與色碼，支援系統深／淺色自動切換、自訂手機內 App 圖示並優化版面<br><sub>Options: 自訂 App 圖示路徑</sub> |
 
 ---
