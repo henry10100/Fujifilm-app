@@ -127,7 +127,7 @@ val customResourceOverlayPatch = resourcePatch(
             doc.upsertColor("custom_task_label_text", "#FF1C1C1E") // 深炭黑標籤
             doc.upsertColor("custom_task_value_text", "#FF000000") // 純黑內容字
             doc.upsertColor("custom_task_link_text", "#FF0066CC")  // 深藍行動日報字
-            doc.upsertColor("custom_app_background", "#FFF2F2F7")  // 明亮模式淺灰底色（可自行微調深淺）
+            doc.upsertColor("custom_app_background", "#FFEAECEF")  // 明亮模式淺灰底色
         }
 
         // 暗黑模式字色與底色
@@ -155,7 +155,7 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
-        // 步驟 3：使用 DOM 局部優化 res/layout/task_detail.xml
+        // 步驟 3：使用 DOM 局部優化 res/layout/task_detail.xml（保留原始字體大小）
         // =================================================================
         document("res/layout/task_detail.xml").use { doc ->
             val scrollView = doc.documentElement
@@ -163,6 +163,7 @@ val customResourceOverlayPatch = resourcePatch(
 
             val rootLayout = scrollView.getElementsByTagName("LinearLayout").item(0) as? Element
             rootLayout?.apply {
+                setAttribute("android:background", "@color/custom_app_background")
                 setAttribute("android:paddingLeft", "10.0dip")
                 setAttribute("android:paddingRight", "10.0dip")
                 setAttribute("android:paddingTop", "6.0dip")
@@ -175,10 +176,6 @@ val customResourceOverlayPatch = resourcePatch(
 
                 if (id == "@id/gestureTextView") {
                     tv.setAttribute("android:visibility", "gone")
-                }
-
-                if (tv.getAttribute("android:textSize") == "20.0sp") {
-                    tv.setAttribute("android:textSize", "18.5sp")
                 }
 
                 // 左側標籤改用動態色碼
@@ -238,31 +235,33 @@ val customResourceOverlayPatch = resourcePatch(
         // =================================================================
         // 步驟 4：修改全局主題底色（明亮淺灰／暗黑深灰）
         // =================================================================
+        fun Element.upsertStyleItem(doc: Document, name: String, value: String) {
+            val items = getElementsByTagName("item")
+            for (j in 0 until items.length) {
+                val item = items.item(j) as? Element ?: continue
+                if (item.getAttribute("name") == name) {
+                    item.textContent = value
+                    return
+                }
+            }
+            val newItem = doc.createElement("item").apply {
+                setAttribute("name", name)
+                textContent = value
+            }
+            appendChild(newItem)
+        }
+
         val stylesFile = get("res/values/styles.xml")
         if (stylesFile.exists()) {
             document("res/values/styles.xml").use { doc ->
                 val styles = doc.getElementsByTagName("style")
                 for (i in 0 until styles.length) {
                     val style = styles.item(i) as? Element ?: continue
+                    val name = style.getAttribute("name")
                     val parent = style.getAttribute("parent")
-                    if (parent.contains("DayNight") || style.getAttribute("name").contains("AppTheme")) {
-                        var found = false
-                        val items = style.getElementsByTagName("item")
-                        for (j in 0 until items.length) {
-                            val item = items.item(j) as? Element ?: continue
-                            if (item.getAttribute("name") == "android:windowBackground") {
-                                item.textContent = "@color/custom_app_background"
-                                found = true
-                                break
-                            }
-                        }
-                        if (!found) {
-                            val newItem = doc.createElement("item").apply {
-                                setAttribute("name", "android:windowBackground")
-                                textContent = "@color/custom_app_background"
-                            }
-                            style.appendChild(newItem)
-                        }
+                    if (parent.contains("DayNight") || parent.contains("Theme.") || name.contains("Theme")) {
+                        style.upsertStyleItem(doc, "android:windowBackground", "@color/custom_app_background")
+                        style.upsertStyleItem(doc, "android:colorBackground", "@color/custom_app_background")
                     }
                 }
             }
