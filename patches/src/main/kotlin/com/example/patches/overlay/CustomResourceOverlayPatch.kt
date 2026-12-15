@@ -16,7 +16,7 @@ private const val RESOURCE_PREFIX = "custom-overlay/res"
 @Suppress("unused")
 val customResourceOverlayPatch = resourcePatch(
     name = "Custom Resource Overlay",
-    description = "覆蓋自訂圖示與色碼，支援系統深／淺色自動切換、自訂手機內 App 圖示並優化 task_detail.xml 版面",
+    description = "覆蓋自訂圖示與色碼，支援系統深／淺色自動切換、自訂手機內 App 圖示並優化版面",
 ) {
     compatibleWith(
         Compatibility(
@@ -235,7 +235,34 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
-        // 步驟 4：修改全局主題底色（明亮淺灰／暗黑深灰）
+        // 步驟 4：優化 res/layout/tab2.xml 控制項色碼
+        // =================================================================
+        val tab2File = get("res/layout/tab2.xml")
+        if (tab2File.exists()) {
+            document("res/layout/tab2.xml").use { doc ->
+                (doc.documentElement as? Element)?.setAttribute(
+                    "android:background",
+                    "@color/custom_app_background",
+                )
+
+                val radioButtons = doc.getElementsByTagName("RadioButton")
+                for (i in 0 until radioButtons.length) {
+                    val rb = radioButtons.item(i) as? Element ?: continue
+                    rb.setAttribute("android:textColor", "@color/custom_task_label_text")
+                }
+
+                val textViews = doc.getElementsByTagName("TextView")
+                for (i in 0 until textViews.length) {
+                    val tv = textViews.item(i) as? Element ?: continue
+                    if (tv.getAttribute("android:id") == "@id/loadingTime") {
+                        tv.setAttribute("android:textColor", "@color/custom_task_value_text")
+                    }
+                }
+            }
+        }
+
+        // =================================================================
+        // 步驟 5：修改全局主題底色（明亮淺灰／暗黑深灰）
         // =================================================================
         fun Element.upsertStyleItem(doc: Document, name: String, value: String) {
             val items = getElementsByTagName("item")
