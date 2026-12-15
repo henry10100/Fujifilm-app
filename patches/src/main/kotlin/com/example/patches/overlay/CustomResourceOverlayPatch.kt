@@ -97,12 +97,11 @@ val customResourceOverlayPatch = resourcePatch(
             doc.upsertColor("custom_task_link_text", "#FF0066CC")  // 深藍行動日報字
         }
 
-        // 暗黑模式字色（若 APK 原本沒有 values-night/colors.xml 則自動建立）
+        // 暗黑模式字色（改用 Android 全版本相容的 writeText）
         val nightColorsFile = get("res/values-night/colors.xml")
         if (!nightColorsFile.exists()) {
-            Files.createDirectories(nightColorsFile.toPath().parent)
-            Files.writeString(
-                nightColorsFile.toPath(),
+            nightColorsFile.parentFile?.mkdirs()
+            nightColorsFile.writeText(
                 """
                 <?xml version="1.0" encoding="utf-8"?>
                 <resources>
