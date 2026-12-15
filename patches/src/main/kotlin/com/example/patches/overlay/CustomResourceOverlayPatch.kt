@@ -235,46 +235,63 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
-        // 步驟 4：優化 res/layout/tab2.xml 與列表單列版面色碼
+        // 步驟 4：優化 tab2.xml、main.xml 與 listview_item.xml
         // =================================================================
-        val tab2File = get("res/layout/tab2.xml")
-        if (tab2File.exists()) {
-            document("res/layout/tab2.xml").use { doc ->
-                (doc.documentElement as? Element)?.setAttribute(
-                    "android:background",
-                    "@color/custom_app_background",
-                )
+        listOf("res/layout/tab2.xml", "res/layout/main.xml").forEach { layoutPath ->
+            val layoutFile = get(layoutPath)
+            if (layoutFile.exists()) {
+                document(layoutPath).use { doc ->
+                    (doc.documentElement as? Element)?.setAttribute(
+                        "android:background",
+                        "@color/custom_app_background",
+                    )
 
-                val radioButtons = doc.getElementsByTagName("RadioButton")
-                for (i in 0 until radioButtons.length) {
-                    val rb = radioButtons.item(i) as? Element ?: continue
-                    rb.setAttribute("android:textColor", "@color/custom_task_label_text")
+                    val radioButtons = doc.getElementsByTagName("RadioButton")
+                    for (i in 0 until radioButtons.length) {
+                        val rb = radioButtons.item(i) as? Element ?: continue
+                        rb.setAttribute("android:textColor", "@color/custom_task_label_text")
+                    }
+
+                    val textViews = doc.getElementsByTagName("TextView")
+                    for (i in 0 until textViews.length) {
+                        val tv = textViews.item(i) as? Element ?: continue
+                        if (tv.getAttribute("android:id") == "@id/loadingTime") {
+                            tv.setAttribute("android:textColor", "@color/custom_task_value_text")
+                        }
+                    }
                 }
+            }
+        }
 
+        val listItemFile = get("res/layout/listview_item.xml")
+        if (listItemFile.exists()) {
+            document("res/layout/listview_item.xml").use { doc ->
+                val itemTextIds = setOf("@id/custName", "@id/srType", "@id/custAddr")
                 val textViews = doc.getElementsByTagName("TextView")
                 for (i in 0 until textViews.length) {
                     val tv = textViews.item(i) as? Element ?: continue
-                    if (tv.getAttribute("android:id") == "@id/loadingTime") {
+                    if (tv.getAttribute("android:id") in itemTextIds) {
                         tv.setAttribute("android:textColor", "@color/custom_task_value_text")
                     }
                 }
             }
         }
 
-        val itemTextIds = setOf("@id/custName", "@id/srType", "@id/custAddr")
-        listOf("res/layout/listview_item.xml", "res/layout/listview_item_2.xml").forEach { layoutPath ->
-            val layoutFile = get(layoutPath)
-            if (layoutFile.exists()) {
-                document(layoutPath).use { doc ->
-                    val textViews = doc.getElementsByTagName("TextView")
-                    for (i in 0 until textViews.length) {
-                        val tv = textViews.item(i) as? Element ?: continue
-                        if (tv.getAttribute("android:id") in itemTextIds) {
-                            tv.setAttribute("android:textColor", "@color/custom_task_value_text")
-                        }
-                    }
-                }
-            }
+        val nightListStyleFile = get("res/drawable-night/listview_style.xml")
+        if (!nightListStyleFile.exists()) {
+            nightListStyleFile.parentFile?.mkdirs()
+            nightListStyleFile.writeText(
+                """
+                <?xml version="1.0" encoding="utf-8"?>
+                <shape xmlns:android="http://schemas.android.com/apk/res/android">
+                    <solid android:color="#ff252528" />
+                    <corners android:radius="2.0dip" />
+                    <padding
+                        android:left="5.0dip"
+                        android:right="5.0dip" />
+                </shape>
+                """.trimIndent(),
+            )
         }
 
         // =================================================================
