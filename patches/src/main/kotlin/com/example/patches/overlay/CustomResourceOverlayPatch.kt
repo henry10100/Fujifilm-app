@@ -341,23 +341,24 @@ val customResourceOverlayPatch = resourcePatch(
         // =================================================================
         val userAppName = customAppName?.trim().orEmpty()
         if (userAppName.isNotEmpty()) {
-            // 同步更新預設及所有語系資料夾（如 values-zh-rTW）的 app_name
+            val targetNameKeys = setOf("app_name", "title_activity_activity_login")
+
             resDir.listFiles()
                 ?.filter { it.isDirectory && (it.name == "values" || it.name.startsWith("values-")) }
                 ?.forEach { dir ->
-                    val stringsFile = dir.resolve("strings.xml")
-                    if (stringsFile.exists()) {
-                        document("res/${dir.name}/strings.xml").use { doc ->
-                            val stringNodes = doc.getElementsByTagName("string")
-                            for (i in 0 until stringNodes.length) {
-                                val item = stringNodes.item(i) as? Element ?: continue
-                                if (item.getAttribute("name") == "app_name") {
-                                    item.textContent = userAppName
-                                    break
+                    dir.listFiles()
+                        ?.filter { f -> f.isFile && f.name.startsWith("strings") && f.name.endsWith(".xml") }
+                        ?.forEach { stringsFile ->
+                            document("res/${dir.name}/${stringsFile.name}").use { doc ->
+                                val stringNodes = doc.getElementsByTagName("string")
+                                for (i in 0 until stringNodes.length) {
+                                    val item = stringNodes.item(i) as? Element ?: continue
+                                    if (item.getAttribute("name") in targetNameKeys) {
+                                        item.textContent = userAppName
+                                    }
                                 }
                             }
                         }
-                    }
                 }
 
             val manifestFile = get("AndroidManifest.xml")
@@ -366,7 +367,7 @@ val customResourceOverlayPatch = resourcePatch(
                     val appNode = doc.getElementsByTagName("application").item(0) as? Element
                     if (appNode != null && appNode.hasAttribute("android:label")) {
                         val currentLabel = appNode.getAttribute("android:label")
-                        if (currentLabel != "@string/app_name") {
+                        if (!currentLabel.startsWith("@string/")) {
                             appNode.setAttribute("android:label", userAppName)
                         }
                     }
