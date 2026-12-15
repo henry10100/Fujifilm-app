@@ -1,3 +1,9 @@
+## [1.1.2](https://github.com/henry10100/Fujifilm-app/compare/v1.1.1...v1.1.2) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* increase font size and restore single-line address field ([480b451](https://github.com/henry10100/Fujifilm-app/commit/480b451be781cbde45891e7dedffe93fc7761761))
+
 ## [1.1.1](https://github.com/henry10100/Fujifilm-app/compare/v1.1.0...v1.1.1) (2026-12-15)
 
 ### 🐛 Bug Fixes
