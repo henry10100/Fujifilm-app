@@ -1,3 +1,9 @@
+## [1.5.2](https://github.com/henry10100/Fujifilm-app/compare/v1.5.1...v1.5.2) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* add bottom padding to task_detail for scrolling ([a07b0ba](https://github.com/henry10100/Fujifilm-app/commit/a07b0ba8e027de76852cdb3f091171513bed237d))
+
 ## [1.5.1](https://github.com/henry10100/Fujifilm-app/compare/v1.5.0...v1.5.1) (2026-12-15)
 
 ### 🐛 Bug Fixes
