@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-15T12:22:12",
-  "description": "## [1.5.1](https://github.com/henry10100/Fujifilm-app/compare/v1.5.0...v1.5.1) (2026-12-15)\n\n### 🐛 Bug Fixes\n\n* update light mode background to #FFD5D9E0 ([dc9b8ae](https://github.com/henry10100/Fujifilm-app/commit/dc9b8ae333824d7fb7190c38cba97a37b33d02d4)), closes [#FFD5D9E0](https://github.com/henry10100/Fujifilm-app/issues/FFD5D9E0)",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.5.1/patches-1.5.1.mpp",
+  "created_at": "2026-12-15T12:42:07",
+  "description": "## [1.5.2](https://github.com/henry10100/Fujifilm-app/compare/v1.5.1...v1.5.2) (2026-12-15)\n\n### 🐛 Bug Fixes\n\n* add bottom padding to task_detail for scrolling ([a07b0ba](https://github.com/henry10100/Fujifilm-app/commit/a07b0ba8e027de76852cdb3f091171513bed237d))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.5.2/patches-1.5.2.mpp",
   "signature_download_url": "",
-  "version": "1.5.1"
+  "version": "1.5.2"
 }
