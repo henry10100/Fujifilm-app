@@ -1,3 +1,10 @@
+## [1.3.5](https://github.com/henry10100/Fujifilm-app/compare/v1.3.4...v1.3.5) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* icon 6 ([7edf788](https://github.com/henry10100/Fujifilm-app/commit/7edf788a2c4825fe27d714c2d137b3264ce585f0))
+* restore truncated code after line 212 ([d78009c](https://github.com/henry10100/Fujifilm-app/commit/d78009cfbfc0717116530c2b2d63bc13c20e2a81))
+
 ## [1.3.4](https://github.com/henry10100/Fujifilm-app/compare/v1.3.3...v1.3.4) (2026-12-15)
 
 ### 🐛 Bug Fixes
