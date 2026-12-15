@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-15T13:53:13",
-  "description": "## [1.6.0](https://github.com/henry10100/Fujifilm-app/compare/v1.5.4...v1.6.0) (2026-12-15)\n\n### ✨ New Features\n\n* apply dynamic text colors to listview_item_2.xml ([81ce704](https://github.com/henry10100/Fujifilm-app/commit/81ce704353d4c5825c1831a78c925ba70e29a2a7))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.6.0/patches-1.6.0.mpp",
+  "created_at": "2026-12-15T14:02:26",
+  "description": "## [1.6.1](https://github.com/henry10100/Fujifilm-app/compare/v1.6.0...v1.6.1) (2026-12-15)\n\n### 🐛 Bug Fixes\n\n* 深色修正 ([9f9cdd9](https://github.com/henry10100/Fujifilm-app/commit/9f9cdd901231cb69282cb30a7a7b996bdaebcd5c))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.6.1/patches-1.6.1.mpp",
   "signature_download_url": "",
-  "version": "1.6.0"
+  "version": "1.6.1"
 }
