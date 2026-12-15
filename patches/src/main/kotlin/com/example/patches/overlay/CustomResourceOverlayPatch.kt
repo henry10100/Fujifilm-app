@@ -124,10 +124,11 @@ val customResourceOverlayPatch = resourcePatch(
 
         // 明亮模式字色與底色
         document("res/values/colors.xml").use { doc ->
-            doc.upsertColor("custom_task_label_text", "#FF1C1C1E") // 深炭黑標籤
-            doc.upsertColor("custom_task_value_text", "#FF000000") // 純黑內容字
-            doc.upsertColor("custom_task_link_text", "#FF0066CC")  // 深藍行動日報字
-            doc.upsertColor("custom_app_background", "#FFEAECEF")  // 明亮模式淺灰底色
+            doc.upsertColor("custom_task_label_text", "#FF1C1C1E")        // 深炭黑標籤
+            doc.upsertColor("custom_task_value_text", "#FF000000")        // 純黑內容字
+            doc.upsertColor("custom_task_link_text", "#FF0066CC")         // 深藍行動日報字
+            doc.upsertColor("custom_app_background", "#FFEAECEF")         // 明亮模式頁面底色
+            doc.upsertColor("custom_button_area_background", "#FFD5D9E0") // 12按鈕區塊淺灰底色（增加對比）
         }
 
         // 暗黑模式字色與底色
@@ -142,15 +143,17 @@ val customResourceOverlayPatch = resourcePatch(
                     <color name="custom_task_value_text">#FFFFFFFF</color>
                     <color name="custom_task_link_text">#FF64B5F6</color>
                     <color name="custom_app_background">#FF121212</color>
+                    <color name="custom_button_area_background">#FF1E1E1E</color>
                 </resources>
                 """.trimIndent(),
             )
         } else {
             document("res/values-night/colors.xml").use { doc ->
-                doc.upsertColor("custom_task_label_text", "#FFE5E5EA") // 柔和淺灰白標籤
-                doc.upsertColor("custom_task_value_text", "#FFFFFFFF") // 純白內容字
-                doc.upsertColor("custom_task_link_text", "#FF64B5F6")  // 高對比亮藍行動日報字
-                doc.upsertColor("custom_app_background", "#FF121212")  // 暗黑模式深色底色
+                doc.upsertColor("custom_task_label_text", "#FFE5E5EA")        // 柔和淺灰白標籤
+                doc.upsertColor("custom_task_value_text", "#FFFFFFFF")        // 純白內容字
+                doc.upsertColor("custom_task_link_text", "#FF64B5F6")         // 高對比亮藍行動日報字
+                doc.upsertColor("custom_app_background", "#FF121212")         // 暗黑模式頁面底色
+                doc.upsertColor("custom_button_area_background", "#FF1E1E1E") // 暗黑模式按鈕區塊底色
             }
         }
 
@@ -214,20 +217,27 @@ val customResourceOverlayPatch = resourcePatch(
                 iv.setAttribute("android:layout_width", "65.0sp")
                 iv.setAttribute("android:layout_height", "65.0sp")
                 iv.setAttribute("android:layout_weight", "1.0")
-                iv.setAttribute("android:layout_marginTop", "4.0dip")
+                iv.setAttribute("android:layout_marginTop", "2.0dip")
+                iv.setAttribute("android:layout_marginBottom", "2.0dip")
                 iv.setAttribute("android:layout_marginLeft", if (id in rowFirstIds) "0.0dip" else "4.0dip")
                 iv.removeAttribute("android:layout_marginRight")
 
-                val rowLayout = iv.parentNode as? Element
-                if (rowLayout != null && rowLayout.tagName == "LinearLayout") {
-                    rowLayout.setAttribute("android:layout_height", "wrap_content")
-                    rowLayout.removeAttribute("android:layout_weight")
-                    rowLayout.setAttribute("android:paddingTop", "0.0dip")
-                    rowLayout.setAttribute("android:paddingBottom", "0.0dip")
-                    rowLayout.setAttribute(
-                        "android:layout_marginTop",
-                        if (id == "@id/taskPlanning") "8.0dip" else "0.0dip",
-                    )
+                // 只在每排第一顆按鈕時設定整排容器的底色與內距，讓三排連成一個完整區塊
+                if (id in rowFirstIds) {
+                    val rowLayout = iv.parentNode as? Element
+                    if (rowLayout != null && rowLayout.tagName == "LinearLayout") {
+                        rowLayout.setAttribute("android:layout_height", "wrap_content")
+                        rowLayout.removeAttribute("android:layout_weight")
+                        rowLayout.setAttribute("android:background", "@color/custom_button_area_background")
+                        rowLayout.setAttribute("android:paddingLeft", "6.0dip")
+                        rowLayout.setAttribute("android:paddingRight", "6.0dip")
+                        rowLayout.setAttribute("android:paddingTop", if (id == "@id/taskPlanning") "6.0dip" else "2.0dip")
+                        rowLayout.setAttribute("android:paddingBottom", if (id == "@id/taskSpareParts") "6.0dip" else "2.0dip")
+                        rowLayout.setAttribute(
+                            "android:layout_marginTop",
+                            if (id == "@id/taskPlanning") "8.0dip" else "0.0dip",
+                        )
+                    }
                 }
             }
         }
