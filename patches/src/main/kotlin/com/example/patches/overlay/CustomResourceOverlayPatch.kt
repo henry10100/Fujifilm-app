@@ -163,10 +163,12 @@ val customResourceOverlayPatch = resourcePatch(
 
             val rootLayout = scrollView.getElementsByTagName("LinearLayout").item(0) as? Element
             rootLayout?.apply {
+                setAttribute("android:layout_height", "wrap_content")
                 setAttribute("android:background", "@color/custom_app_background")
                 setAttribute("android:paddingLeft", "10.0dip")
                 setAttribute("android:paddingRight", "10.0dip")
                 setAttribute("android:paddingTop", "6.0dip")
+                setAttribute("android:paddingBottom", "80.0dip")
             }
 
             val textViews = doc.getElementsByTagName("TextView")
