@@ -122,14 +122,15 @@ val customResourceOverlayPatch = resourcePatch(
             documentElement.appendChild(newColor)
         }
 
-        // 明亮模式字色
+        // 明亮模式字色與底色
         document("res/values/colors.xml").use { doc ->
             doc.upsertColor("custom_task_label_text", "#FF1C1C1E") // 深炭黑標籤
             doc.upsertColor("custom_task_value_text", "#FF000000") // 純黑內容字
             doc.upsertColor("custom_task_link_text", "#FF0066CC")  // 深藍行動日報字
+            doc.upsertColor("custom_app_background", "#FFF2F2F7")  // 明亮模式淺灰底色（可自行微調深淺）
         }
 
-        // 暗黑模式字色（改用 Android 全版本相容的 writeText）
+        // 暗黑模式字色與底色
         val nightColorsFile = get("res/values-night/colors.xml")
         if (!nightColorsFile.exists()) {
             nightColorsFile.parentFile?.mkdirs()
@@ -140,6 +141,7 @@ val customResourceOverlayPatch = resourcePatch(
                     <color name="custom_task_label_text">#FFE5E5EA</color>
                     <color name="custom_task_value_text">#FFFFFFFF</color>
                     <color name="custom_task_link_text">#FF64B5F6</color>
+                    <color name="custom_app_background">#FF121212</color>
                 </resources>
                 """.trimIndent(),
             )
@@ -148,6 +150,7 @@ val customResourceOverlayPatch = resourcePatch(
                 doc.upsertColor("custom_task_label_text", "#FFE5E5EA") // 柔和淺灰白標籤
                 doc.upsertColor("custom_task_value_text", "#FFFFFFFF") // 純白內容字
                 doc.upsertColor("custom_task_link_text", "#FF64B5F6")  // 高對比亮藍行動日報字
+                doc.upsertColor("custom_app_background", "#FF121212")  // 暗黑模式深色底色
             }
         }
 
