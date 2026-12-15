@@ -1,3 +1,9 @@
+## [1.6.0](https://github.com/henry10100/Fujifilm-app/compare/v1.5.4...v1.6.0) (2026-12-15)
+
+### ✨ New Features
+
+* apply dynamic text colors to listview_item_2.xml ([81ce704](https://github.com/henry10100/Fujifilm-app/commit/81ce704353d4c5825c1831a78c925ba70e29a2a7))
+
 ## [1.5.4](https://github.com/henry10100/Fujifilm-app/compare/v1.5.3...v1.5.4) (2026-12-15)
 
 ### 🐛 Bug Fixes
