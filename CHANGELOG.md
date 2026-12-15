@@ -1,3 +1,9 @@
+## [1.5.1](https://github.com/henry10100/Fujifilm-app/compare/v1.5.0...v1.5.1) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* update light mode background to #FFD5D9E0 ([dc9b8ae](https://github.com/henry10100/Fujifilm-app/commit/dc9b8ae333824d7fb7190c38cba97a37b33d02d4)), closes [#FFD5D9E0](https://github.com/henry10100/Fujifilm-app/issues/FFD5D9E0)
+
 ## [1.5.0](https://github.com/henry10100/Fujifilm-app/compare/v1.4.1...v1.5.0) (2026-12-15)
 
 ### ✨ New Features
