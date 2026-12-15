@@ -16,7 +16,7 @@ private const val RESOURCE_PREFIX = "custom-overlay/res"
 @Suppress("unused")
 val customResourceOverlayPatch = resourcePatch(
     name = "Custom Resource Overlay",
-    description = "覆蓋自訂圖示與色碼，支援系統深／淺色自動切換、自訂手機內 App 圖示與名稱並優化版面",
+    description = "覆蓋自訂圖示、App 名稱與色碼，支援系統深／淺色自動切換、自訂手機內 App 圖示並優化版面",
 ) {
     compatibleWith(
         Compatibility(
@@ -341,19 +341,24 @@ val customResourceOverlayPatch = resourcePatch(
         // =================================================================
         val userAppName = customAppName?.trim().orEmpty()
         if (userAppName.isNotEmpty()) {
-            val stringsFile = get("res/values/strings.xml")
-            if (stringsFile.exists()) {
-                document("res/values/strings.xml").use { doc ->
-                    val stringNodes = doc.getElementsByTagName("string")
-                    for (i in 0 until stringNodes.length) {
-                        val item = stringNodes.item(i) as? Element ?: continue
-                        if (item.getAttribute("name") == "app_name") {
-                            item.textContent = userAppName
-                            break
+            // 同步更新預設及所有語系資料夾（如 values-zh-rTW）的 app_name
+            resDir.listFiles()
+                ?.filter { it.isDirectory && (it.name == "values" || it.name.startsWith("values-")) }
+                ?.forEach { dir ->
+                    val stringsFile = dir.resolve("strings.xml")
+                    if (stringsFile.exists()) {
+                        document("res/${dir.name}/strings.xml").use { doc ->
+                            val stringNodes = doc.getElementsByTagName("string")
+                            for (i in 0 until stringNodes.length) {
+                                val item = stringNodes.item(i) as? Element ?: continue
+                                if (item.getAttribute("name") == "app_name") {
+                                    item.textContent = userAppName
+                                    break
+                                }
+                            }
                         }
                     }
                 }
-            }
 
             val manifestFile = get("AndroidManifest.xml")
             if (manifestFile.exists()) {
@@ -370,5 +375,3 @@ val customResourceOverlayPatch = resourcePatch(
         }
     }
 }
-
-你可以直接整份覆蓋並以 **`feat: add custom app name option`** 送出 Commit 打包測試。
