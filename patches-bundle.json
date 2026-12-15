@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-15T07:29:56",
-  "description": "## [1.1.0](https://github.com/henry10100/Fujifilm-app/compare/v1.0.2...v1.1.0) (2026-12-15)\n\n### ✨ New Features\n\n* refine dark mode UI and task_detail layout ([423375e](https://github.com/henry10100/Fujifilm-app/commit/423375ec1a09818a86e1af9c2f991a7436f99bb4))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.1.0/patches-1.1.0.mpp",
+  "created_at": "2026-12-15T07:39:17",
+  "description": "## [1.1.1](https://github.com/henry10100/Fujifilm-app/compare/v1.1.0...v1.1.1) (2026-12-15)\n\n### 🐛 Bug Fixes\n\n* restore bottom buttons layout spacing ([1674183](https://github.com/henry10100/Fujifilm-app/commit/1674183e113fc96da43bd97fe4dcfe3474e3a1a5))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.1.1/patches-1.1.1.mpp",
   "signature_download_url": "",
-  "version": "1.1.0"
+  "version": "1.1.1"
 }
