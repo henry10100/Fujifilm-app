@@ -1,3 +1,9 @@
+## [1.4.1](https://github.com/henry10100/Fujifilm-app/compare/v1.4.0...v1.4.1) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* apply light gray background and restore original font size ([697d7c1](https://github.com/henry10100/Fujifilm-app/commit/697d7c1195cfafb8196586a769bec6d8f3260f6a))
+
 ## [1.4.0](https://github.com/henry10100/Fujifilm-app/compare/v1.3.5...v1.4.0) (2026-12-15)
 
 ### ✨ New Features
