@@ -3,8 +3,10 @@ package com.example.patches.overlay
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.patch.stringOption
 import org.w3c.dom.Document
 import org.w3c.dom.Element
+import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
@@ -14,7 +16,7 @@ private const val RESOURCE_PREFIX = "custom-overlay/res"
 @Suppress("unused")
 val customResourceOverlayPatch = resourcePatch(
     name = "Custom Resource Overlay",
-    description = "覆蓋自訂圖示與色碼，支援系統深／淺色自動切換並優化 task_detail.xml 版面",
+    description = "覆蓋自訂圖示與色碼，支援系統深／淺色自動切換、自訂手機內 App 圖示並優化 task_detail.xml 版面",
 ) {
     compatibleWith(
         Compatibility(
@@ -23,9 +25,16 @@ val customResourceOverlayPatch = resourcePatch(
         )
     )
 
+    val customIconPath by stringOption(
+        key = "customIconPath",
+        default = "",
+        title = "自訂 App 圖示路徑",
+        description = "輸入手機內 PNG 圖示的完整路徑（例如 /storage/emulated/0/Download/service_icon.png）。留空則使用內建預設圖示。",
+    )
+
     execute {
         // =================================================================
-        // 步驟 1：覆蓋 19 個 drawable、暗黑版 textview_style 與 colors.xml
+        // 步驟 1：覆蓋 drawable、暗黑版 textview_style 與 colors.xml
         // =================================================================
         val targetFiles = listOf(
             // drawable (明亮 / 共用)
@@ -71,15 +80,26 @@ val customResourceOverlayPatch = resourcePatch(
                 Files.copy(stream, destination, StandardCopyOption.REPLACE_EXISTING)
             }
         }
+
+        // 若使用者有填寫手機內自訂圖示路徑，覆蓋內建預設的 service_icon.png
+        val iconDestFile = get("res/drawable/service_icon.png")
+        val userPath = customIconPath?.trim().orEmpty()
+        if (userPath.isNotEmpty()) {
+            val localIcon = File(userPath)
+            if (!localIcon.exists() || !localIcon.isFile) {
+                throw PatchException("找不到自訂圖示檔案，請確認路徑與存取權限：$userPath")
+            }
+            localIcon.copyTo(iconDestFile, overwrite = true)
+        }
+
         // 同步覆蓋 APK 內所有解析度資料夾中的舊版 service_icon（例如 drawable-xxhdpi）
         val resDir = get("res")
-        val iconSource = get("res/drawable/service_icon.png").toPath()
         resDir.listFiles()
             ?.filter { it.isDirectory && it.name.startsWith("drawable-") && it.name != "drawable-night" }
             ?.forEach { dir ->
                 val existingIcon = dir.resolve("service_icon.png")
                 if (existingIcon.exists()) {
-                    Files.copy(iconSource, existingIcon.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                    iconDestFile.copyTo(existingIcon, overwrite = true)
                 }
             }
 
@@ -189,25 +209,4 @@ val customResourceOverlayPatch = resourcePatch(
                 val id = iv.getAttribute("android:id")
                 if (id !in allButtonIds) continue
 
-                iv.setAttribute("android:layout_width", "65.0sp")
-                iv.setAttribute("android:layout_height", "65.0sp")
-                iv.setAttribute("android:layout_weight", "1.0")
-                iv.setAttribute("android:layout_marginTop", "4.0dip")
-                iv.setAttribute("android:layout_marginLeft", if (id in rowFirstIds) "0.0dip" else "4.0dip")
-                iv.removeAttribute("android:layout_marginRight")
-
-                val rowLayout = iv.parentNode as? Element
-                if (rowLayout != null && rowLayout.tagName == "LinearLayout") {
-                    rowLayout.setAttribute("android:layout_height", "wrap_content")
-                    rowLayout.removeAttribute("android:layout_weight")
-                    rowLayout.setAttribute("android:paddingTop", "0.0dip")
-                    rowLayout.setAttribute("android:paddingBottom", "0.0dip")
-                    rowLayout.setAttribute(
-                        "android:layout_marginTop",
-                        if (id == "@id/taskPlanning") "8.0dip" else "0.0dip",
-                    )
-                }
-            }
-        }
-    }
-}
+                iv.setAttribute("android:layout_width", "
