@@ -1,5 +1,6 @@
 package com.example.patches.overlay
 
+import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.resourcePatch
 import java.nio.file.Files
@@ -13,7 +14,7 @@ val customResourceOverlayPatch = resourcePatch(
     name = "Custom Resource Overlay",
     description = "固定覆蓋指定的 drawable 圖示、task_detail.xml 與 colors.xml",
 ) {
-    compatibleWith(TARGET_PACKAGE_NAME)
+    compatibleWith(Compatibility(name = TARGET_PACKAGE_NAME))
 
     execute {
         val targetFiles = listOf(
