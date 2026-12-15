@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/henry10100/Fujifilm-app/compare/v1.2.0...v1.3.0) (2026-12-15)
+
+### ✨ New Features
+
+* add custom app icon ([e65322c](https://github.com/henry10100/Fujifilm-app/commit/e65322cd67b2b22ac99793d069cbf8f672ae957c))
+
 ## [1.2.0](https://github.com/henry10100/Fujifilm-app/compare/v1.1.2...v1.2.0) (2026-12-15)
 
 ### ✨ New Features
