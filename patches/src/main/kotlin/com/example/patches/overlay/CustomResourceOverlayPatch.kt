@@ -25,7 +25,6 @@ val customResourceOverlayPatch = resourcePatch(
     execute {
         // =================================================================
         // 步驟 1：覆蓋 19 個 drawable 資源檔與 colors.xml
-        // （已移除 layout/task_detail.xml，改由下方步驟 2 進行 DOM 局部修改）
         // =================================================================
         val targetFiles = listOf(
             // drawable
@@ -72,7 +71,7 @@ val customResourceOverlayPatch = resourcePatch(
         // 步驟 2：使用 DOM 局部優化 res/layout/task_detail.xml
         // =================================================================
         document("res/layout/task_detail.xml").use { doc ->
-            // 1. 最外層容器加上左右與上方留白，避免元件貼齊螢幕邊緣
+            // 1. 最外層容器加上左右與上方留白
             val scrollView = doc.documentElement
             val rootLayout = scrollView.getElementsByTagName("LinearLayout").item(0) as? Element
             rootLayout?.apply {
@@ -92,17 +91,17 @@ val customResourceOverlayPatch = resourcePatch(
                     tv.setAttribute("android:visibility", "gone")
                 }
 
-                // 統一微調字體大小（從 20sp 改為 17sp，版面更俐落）
+                // 統一微調字體大小
                 if (tv.getAttribute("android:textSize") == "20.0sp") {
                     tv.setAttribute("android:textSize", "17.0sp")
                 }
 
-                // 左側標籤文字設為柔和淺灰白（#FFE5E5EA）
+                // 左側標籤文字設為柔和淺灰白
                 if (id.isEmpty() && tv.getAttribute("android:text").startsWith("@string/")) {
                     tv.setAttribute("android:textColor", "#FFE5E5EA")
                 }
 
-                // 所有資料顯示框加上內距與純白文字，提升炭灰底色對比度
+                // 所有資料顯示框加上內距與純白文字
                 if (id.startsWith("@id/taskDetail_")) {
                     tv.setAttribute("android:paddingLeft", "8.0dip")
                     tv.setAttribute("android:paddingRight", "8.0dip")
@@ -111,27 +110,51 @@ val customResourceOverlayPatch = resourcePatch(
                     tv.setAttribute("android:textColor", "#FFFFFFFF")
                 }
 
-                // 讓「問題描述」預設展開 3 行高度並靠左上對齊
+                // 讓第 3 欄預設展開 3 行高度並靠左上對齊
                 if (id == "@id/taskDetail_03") {
                     tv.setAttribute("android:minLines", "3")
                     tv.setAttribute("android:gravity", "top|left")
                 }
 
-                // 將「行動日報」原本看不清的純藍色改為高對比亮藍色
+                // 修正「行動日報」欄位文字顏色為高對比亮藍色
                 if (id == "@id/taskDetail_10") {
                     tv.setAttribute("android:textColor", "#FF64B5F6")
                 }
             }
 
-            // 3. 拉開底部 12 顆功能按鈕的間距與高度
+            // 3. 恢復底部 12 顆功能按鈕的緊湊排版與間距
+            val rowFirstIds = setOf("@id/taskPlanning", "@id/taskCallAhead", "@id/taskSpareParts")
+            val allButtonIds = setOf(
+                "@id/taskPlanning", "@id/taskGoing", "@id/taskTimeIn", "@id/taskTimeOut",
+                "@id/taskCallAhead", "@id/taskReject", "@id/taskCancel", "@id/cardHistory",
+                "@id/taskSpareParts", "@id/taskMeter", "@id/taskMachineCard", "@id/taskDebrief",
+            )
+
             val imageViews = doc.getElementsByTagName("ImageView")
             for (i in 0 until imageViews.length) {
                 val iv = imageViews.item(i) as? Element ?: continue
-                if (iv.getAttribute("android:layout_height") == "65.0sp") {
-                    iv.setAttribute("android:layout_height", "68.0dip")
-                    iv.setAttribute("android:layout_marginTop", "8.0dip")
-                    iv.setAttribute("android:layout_marginLeft", "4.0dip")
-                    iv.setAttribute("android:layout_marginRight", "4.0dip")
+                val id = iv.getAttribute("android:id")
+                if (id !in allButtonIds) continue
+
+                // 還原按鈕原始尺寸與間距
+                iv.setAttribute("android:layout_width", "65.0sp")
+                iv.setAttribute("android:layout_height", "65.0sp")
+                iv.setAttribute("android:layout_weight", "1.0")
+                iv.setAttribute("android:layout_marginTop", "4.0dip")
+                iv.setAttribute("android:layout_marginLeft", if (id in rowFirstIds) "0.0dip" else "4.0dip")
+                iv.removeAttribute("android:layout_marginRight")
+
+                // 修正外層水平 LinearLayout 容器高度與權重，消除三排按鈕之間的大片空白
+                val rowLayout = iv.parentNode as? Element
+                if (rowLayout != null && rowLayout.tagName == "LinearLayout") {
+                    rowLayout.setAttribute("android:layout_height", "wrap_content")
+                    rowLayout.removeAttribute("android:layout_weight")
+                    rowLayout.setAttribute("android:paddingTop", "0.0dip")
+                    rowLayout.setAttribute("android:paddingBottom", "0.0dip")
+                    rowLayout.setAttribute(
+                        "android:layout_marginTop",
+                        if (id == "@id/taskPlanning") "8.0dip" else "0.0dip",
+                    )
                 }
             }
         }
