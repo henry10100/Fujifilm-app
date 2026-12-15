@@ -52,7 +52,7 @@ val customResourceOverlayPatch = resourcePatch(
             "values/colors.xml",
         )
 
-        val classLoader = this::class.java.classLoader
+        val classLoader = object {}.javaClass.classLoader
 
         targetFiles.forEach { relativePath ->
             val resourcePath = "$RESOURCE_PREFIX/$relativePath"
