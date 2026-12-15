@@ -14,7 +14,13 @@ val customResourceOverlayPatch = resourcePatch(
     name = "Custom Resource Overlay",
     description = "固定覆蓋指定的 drawable 圖示、task_detail.xml 與 colors.xml",
 ) {
-    compatibleWith(Compatibility(name = TARGET_PACKAGE_NAME))
+    compatibleWith(
+        Compatibility(
+            packageName = TARGET_PACKAGE_NAME,
+            name = "Xerox Service",
+        )
+    )
+
 
     execute {
         val targetFiles = listOf(
