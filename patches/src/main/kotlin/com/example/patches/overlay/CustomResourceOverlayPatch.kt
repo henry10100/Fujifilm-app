@@ -235,7 +235,7 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
-        // 步驟 4：優化 res/layout/tab2.xml 控制項色碼
+        // 步驟 4：優化 res/layout/tab2.xml 與列表單列版面色碼
         // =================================================================
         val tab2File = get("res/layout/tab2.xml")
         if (tab2File.exists()) {
@@ -260,39 +260,23 @@ val customResourceOverlayPatch = resourcePatch(
                 }
             }
         }
-        // =================================================================
-        // 步驟 4b：補齊暗黑版 listview_style.xml 與優化 listview_item.xml
-        // =================================================================
-        val nightListStyleFile = get("res/drawable-night/listview_style.xml")
-        if (!nightListStyleFile.exists()) {
-            nightListStyleFile.parentFile?.mkdirs()
-            nightListStyleFile.writeText(
-                """
-                <?xml version="1.0" encoding="utf-8"?>
-                <shape xmlns:android="http://schemas.android.com/apk/res/android">
-                    <solid android:color="#ff252528" />
-                    <corners android:radius="2.0dip" />
-                    <padding
-                        android:left="5.0dip"
-                        android:right="5.0dip" />
-                </shape>
-                """.trimIndent(),
-            )
-        }
 
-        val listItemFile = get("res/layout/listview_item.xml")
-        if (listItemFile.exists()) {
-            document("res/layout/listview_item.xml").use { doc ->
-                val itemTextIds = setOf("@id/custName", "@id/srType", "@id/custAddr")
-                val textViews = doc.getElementsByTagName("TextView")
-                for (i in 0 until textViews.length) {
-                    val tv = textViews.item(i) as? Element ?: continue
-                    if (tv.getAttribute("android:id") in itemTextIds) {
-                        tv.setAttribute("android:textColor", "@color/custom_task_value_text")
+        val itemTextIds = setOf("@id/custName", "@id/srType", "@id/custAddr")
+        listOf("res/layout/listview_item.xml", "res/layout/listview_item_2.xml").forEach { layoutPath ->
+            val layoutFile = get(layoutPath)
+            if (layoutFile.exists()) {
+                document(layoutPath).use { doc ->
+                    val textViews = doc.getElementsByTagName("TextView")
+                    for (i in 0 until textViews.length) {
+                        val tv = textViews.item(i) as? Element ?: continue
+                        if (tv.getAttribute("android:id") in itemTextIds) {
+                            tv.setAttribute("android:textColor", "@color/custom_task_value_text")
+                        }
                     }
                 }
             }
         }
+
         // =================================================================
         // 步驟 5：修改全局主題底色（明亮淺灰／暗黑深灰）
         // =================================================================
