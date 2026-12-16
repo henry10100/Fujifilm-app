@@ -200,20 +200,22 @@ val customResourceOverlayPatch = resourcePatch(
                 }
             }
         }
-        
+
         // =================================================================
-        // 步驟 2.6：將 listview01.png 替換為支援深／淺色自動切換的 listview01.xml
+        // 步驟 2.6：將 listview01.png 與 listview02.png 替換為支援深／淺色自動切換的 XML
         // =================================================================
-        // 1. 必須先刪除所有 drawable 資料夾裡的舊版 listview01.png（含 .9.png），
+        // 1. 必須先刪除所有 drawable 資料夾裡的舊版 PNG（含 .9.png），
         //    否則打包時 AAPT2 會報「重複資源 (Duplicate resource)」錯誤
         resDir.listFiles()
             ?.filter { it.isDirectory && (it.name == "drawable" || it.name.startsWith("drawable-")) }
             ?.forEach { dir ->
                 dir.resolve("listview01.png").takeIf { it.exists() }?.delete()
                 dir.resolve("listview01.9.png").takeIf { it.exists() }?.delete()
+                dir.resolve("listview02.png").takeIf { it.exists() }?.delete()
+                dir.resolve("listview02.9.png").takeIf { it.exists() }?.delete()
             }
 
-        // 2. 建立動態色碼的 res/drawable/listview01.xml
+        // 2. 建立平時狀態動態色碼的 res/drawable/listview01.xml
         val listview01Xml = get("res/drawable/listview01.xml")
         listview01Xml.parentFile?.mkdirs()
         listview01Xml.writeText(
@@ -228,7 +230,24 @@ val customResourceOverlayPatch = resourcePatch(
             </shape>
             """.trimIndent(),
         )
-        // 自動找出所有使用 @drawable/listview01 的版面，將文字改為高對比動態色碼
+
+        // 3. 建立按壓／選取狀態動態色碼的 res/drawable/listview02.xml
+        val listview02Xml = get("res/drawable/listview02.xml")
+        listview02Xml.parentFile?.mkdirs()
+        listview02Xml.writeText(
+            """
+            <?xml version="1.0" encoding="utf-8"?>
+            <shape xmlns:android="http://schemas.android.com/apk/res/android">
+                <solid android:color="@color/custom_edittext_bg" />
+                <stroke
+                    android:width="1.0dip"
+                    android:color="@color/custom_edittext_stroke" />
+                <corners android:radius="4.0dip" />
+            </shape>
+            """.trimIndent(),
+        )
+
+        // 自動找出所有直接使用 @drawable/listview01 的版面，將文字改為高對比動態色碼
         val layoutDir = get("res/layout")
         layoutDir.listFiles()
             ?.filter { it.isFile && it.extension == "xml" && it.readText().contains("@drawable/listview01") }
@@ -412,7 +431,7 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
-        // 步驟 4：優化 activity_main.xml、tab2.xml、main.xml 與 listview_item.xml
+        // 步驟 4：優化 activity_main.xml、tab2.xml、main.xml、listview_item.xml 與 notice_item.xml
         // =================================================================
         val activityMainFile = get("res/layout/activity_main.xml")
         if (activityMainFile.exists()) {
@@ -494,6 +513,25 @@ val customResourceOverlayPatch = resourcePatch(
                 for (i in 0 until textViews.length) {
                     val tv = textViews.item(i) as? Element ?: continue
                     if (tv.getAttribute("android:id") in itemTextIds) {
+                        tv.setAttribute("android:textColor", "@color/custom_task_value_text")
+                    }
+                }
+            }
+        }
+
+        // 大型零件通知單列卡片 (notice_item.xml) 文字高對比與內距調整
+        val noticeItemFile = get("res/layout/notice_item.xml")
+        if (noticeItemFile.exists()) {
+            document("res/layout/notice_item.xml").use { doc ->
+                val rootLayout = doc.documentElement
+                rootLayout.setAttribute("android:paddingTop", "6.0dip")
+                rootLayout.setAttribute("android:paddingBottom", "6.0dip")
+                rootLayout.setAttribute("android:paddingRight", "8.0dip")
+
+                val textViews = doc.getElementsByTagName("TextView")
+                for (i in 0 until textViews.length) {
+                    val tv = textViews.item(i) as? Element ?: continue
+                    if (tv.getAttribute("android:id") == "@id/noticeContent") {
                         tv.setAttribute("android:textColor", "@color/custom_task_value_text")
                     }
                 }
