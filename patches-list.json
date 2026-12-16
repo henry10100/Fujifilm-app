@@ -1,10 +1,10 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "patches": [
     {
       "name": "Custom Resource Overlay",
-      "description": "覆蓋自訂圖示、App 名稱與色碼，支援系統深／淺色自動切換、自訂手機內 App 圖示並優化版面",
+      "description": "覆蓋自訂圖示並以 DOM 修改色碼與版面，支援系統深／淺色自動切換、自訂手機內 App 圖示",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -32,15 +32,6 @@
           "key": "customIconPath",
           "title": "自訂 App 圖示路徑",
           "description": "輸入手機內 PNG 圖示的完整路徑（例如 /storage/emulated/0/Download/service_icon.png）。留空則使用內建預設圖示。",
-          "required": false,
-          "type": "kotlin.String",
-          "default": "",
-          "values": null
-        },
-        {
-          "key": "customAppName",
-          "title": "自訂 App 名稱",
-          "description": "輸入要顯示在桌面與系統資訊的 App 名稱。留空則保留原本名稱。",
           "required": false,
           "type": "kotlin.String",
           "default": "",

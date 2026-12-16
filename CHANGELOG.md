@@ -1,3 +1,9 @@
+## [1.7.2](https://github.com/henry10100/Fujifilm-app/compare/v1.7.1...v1.7.2) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* 全DOM修改 ([6d89ee7](https://github.com/henry10100/Fujifilm-app/commit/6d89ee76579e1da8961039eb382beb99b72b5944))
+
 ## [1.7.1](https://github.com/henry10100/Fujifilm-app/compare/v1.7.0...v1.7.1) (2026-12-15)
 
 ### 🐛 Bug Fixes
