@@ -13,10 +13,84 @@ import java.nio.file.StandardCopyOption
 private const val TARGET_PACKAGE_NAME = "com.xerox.service"
 private const val RESOURCE_PREFIX = "custom-overlay/res"
 
+private data class ThemePalette(
+    val purple200: String,
+    val purple500: String,
+    val purple700: String,
+    // 明亮模式
+    val lightLabelText: String,
+    val lightValueText: String,
+    val lightLinkText: String,
+    val lightAppBg: String,
+    val lightCardBg: String,
+    val lightCardStroke: String,
+    // 暗黑模式
+    val darkLabelText: String,
+    val darkValueText: String,
+    val darkLinkText: String,
+    val darkAppBg: String,
+    val darkCardBg: String,
+    val darkCardStroke: String,
+)
+
+private val THEME_PRESETS = mapOf(
+    "graphite" to ThemePalette(
+        purple200 = "#FFFFFFFF",
+        purple500 = "#EC404040",
+        purple700 = "#FF000000",
+        lightLabelText = "#FF1C1C1E",
+        lightValueText = "#FF000000",
+        lightLinkText = "#FF0066CC",
+        lightAppBg = "#FFD5D9E0",
+        lightCardBg = "#FFFFFFFF",
+        lightCardStroke = "#FFCCCCCC",
+        darkLabelText = "#FFE5E5EA",
+        darkValueText = "#FFFFFFFF",
+        darkLinkText = "#FF64B5F6",
+        darkAppBg = "#FF121212",
+        darkCardBg = "#FF252528",
+        darkCardStroke = "#FF3A3A3C",
+    ),
+    "oled" to ThemePalette(
+        purple200 = "#FFFFFFFF",
+        purple500 = "#FF1C1C1E",
+        purple700 = "#FF000000",
+        lightLabelText = "#FF111827",
+        lightValueText = "#FF000000",
+        lightLinkText = "#FF0055B3",
+        lightAppBg = "#FFE5E5EA",
+        lightCardBg = "#FFFFFFFF",
+        lightCardStroke = "#FFC7C7CC",
+        darkLabelText = "#FFD1D5DB",
+        darkValueText = "#FFFFFFFF",
+        darkLinkText = "#FF40C4FF",
+        darkAppBg = "#FF000000",
+        darkCardBg = "#FF161618",
+        darkCardStroke = "#FF2C2C2E",
+    ),
+    "slate_blue" to ThemePalette(
+        purple200 = "#FFE0F2FE",
+        purple500 = "#FF1E3A8A",
+        purple700 = "#FF0F172A",
+        lightLabelText = "#FF334155",
+        lightValueText = "#FF0F172A",
+        lightLinkText = "#FF0369A1",
+        lightAppBg = "#FFDCE4EE",
+        lightCardBg = "#FFF8FAFC",
+        lightCardStroke = "#FFCBD5E1",
+        darkLabelText = "#FFCBD5E1",
+        darkValueText = "#FFF8FAFC",
+        darkLinkText = "#FF38BDF8",
+        darkAppBg = "#FF0F172A",
+        darkCardBg = "#FF1E293B",
+        darkCardStroke = "#FF334155",
+    ),
+)
+
 @Suppress("unused")
 val customResourceOverlayPatch = resourcePatch(
     name = "Custom Resource Overlay",
-    description = "覆蓋自訂圖示並以 DOM 修改色碼與版面，支援系統深／淺色自動切換、自訂手機內 App 圖示",
+    description = "覆蓋自訂圖示並以 DOM 修改色碼與版面，支援 3 種配色風格、系統深／淺色自動切換與自訂 App 圖示",
 ) {
     compatibleWith(
         Compatibility(
@@ -25,14 +99,30 @@ val customResourceOverlayPatch = resourcePatch(
         )
     )
 
+    val colorTheme by stringOption(
+        key = "colorTheme",
+        default = "graphite",
+        values = mapOf(
+            "經典石墨灰（預設）" to "graphite",
+            "OLED 極致純黑" to "oled",
+            "深海岩藍（商務專業）" to "slate_blue",
+        ),
+        title = "介面配色風格",
+        description = "選擇整體配色風格：經典石墨灰（graphite）、OLED 極致純黑（oled）或深海岩藍（slate_blue）。",
+    )
+
     val customIconPath by stringOption(
         key = "customIconPath",
         default = "",
-        title = "自訂 App 圖示路徑",
-        description = "輸入手機內 PNG 圖示的完整路徑（例如 /storage/emulated/0/Download/service_icon.png）。留空則使用內建預設圖示。",
+        title = "自訂 App 圖示資料夾",
+        description = "選擇存放自訂 PNG 圖示的資料夾（優先讀取資料夾內的 service_icon.png，否則讀取第一張 .png）。留空則使用內建預設圖示。",
     )
 
     execute {
+        val selectedThemeKey = colorTheme?.trim()?.lowercase().orEmpty().ifEmpty { "graphite" }
+        val palette = THEME_PRESETS[selectedThemeKey]
+            ?: throw PatchException("不支援的配色風格「$selectedThemeKey」，請選擇：${THEME_PRESETS.keys.joinToString(", ")}")
+
         // =================================================================
         // 步驟 1：僅覆蓋自訂 PNG 圖示（不再覆蓋任何 XML）
         // =================================================================
@@ -81,7 +171,6 @@ val customResourceOverlayPatch = resourcePatch(
             val localIcon = when {
                 target.isFile -> target
                 target.isDirectory -> {
-                    // 優先找資料夾內的 service_icon.png，找不到則抓該資料夾內第一個 .png 檔
                     target.resolve("service_icon.png").takeIf { it.isFile }
                         ?: target.listFiles()?.firstOrNull { it.isFile && it.extension.equals("png", ignoreCase = true) }
                         ?: throw PatchException("資料夾內找不到 service_icon.png 或任何 PNG 檔案：$userPath")
@@ -90,7 +179,6 @@ val customResourceOverlayPatch = resourcePatch(
             }
             localIcon.copyTo(iconDestFile, overwrite = true)
         }
-
 
         // 同步覆蓋 APK 內所有解析度資料夾中的舊版 service_icon（例如 drawable-xxhdpi）
         val resDir = get("res")
@@ -104,7 +192,7 @@ val customResourceOverlayPatch = resourcePatch(
             }
 
         // =================================================================
-        // 步驟 2：在原檔基礎上新增／更新明亮 (values) 與暗黑 (values-night) 色碼
+        // 步驟 2：依所選風格寫入明亮 (values) 與暗黑 (values-night) 色碼
         // =================================================================
         fun Document.upsertColor(name: String, value: String) {
             val colors = getElementsByTagName("color")
@@ -124,15 +212,15 @@ val customResourceOverlayPatch = resourcePatch(
 
         // 明亮模式與主題基礎色碼（直接修改 APK 原本的 res/values/colors.xml）
         document("res/values/colors.xml").use { doc ->
-            doc.upsertColor("purple_200", "#FFFFFFFF")
-            doc.upsertColor("purple_500", "#EC404040")
-            doc.upsertColor("purple_700", "#FF000000")
-            doc.upsertColor("custom_task_label_text", "#FF1C1C1E") // 深炭黑標籤
-            doc.upsertColor("custom_task_value_text", "#FF000000") // 純黑內容字
-            doc.upsertColor("custom_task_link_text", "#FF0066CC")  // 深藍行動日報字
-            doc.upsertColor("custom_app_background", "#FFD5D9E0")  // 明亮模式全局淺灰底色
-            doc.upsertColor("custom_textview_bg", "#FFFFFFFF")     // 明亮模式輸入框白底
-            doc.upsertColor("custom_textview_stroke", "#FFCCCCCC") // 明亮模式輸入框邊框
+            doc.upsertColor("purple_200", palette.purple200)
+            doc.upsertColor("purple_500", palette.purple500)
+            doc.upsertColor("purple_700", palette.purple700)
+            doc.upsertColor("custom_task_label_text", palette.lightLabelText)
+            doc.upsertColor("custom_task_value_text", palette.lightValueText)
+            doc.upsertColor("custom_task_link_text", palette.lightLinkText)
+            doc.upsertColor("custom_app_background", palette.lightAppBg)
+            doc.upsertColor("custom_textview_bg", palette.lightCardBg)
+            doc.upsertColor("custom_textview_stroke", palette.lightCardStroke)
         }
 
         // 暗黑模式色碼
@@ -143,23 +231,23 @@ val customResourceOverlayPatch = resourcePatch(
                 """
                 <?xml version="1.0" encoding="utf-8"?>
                 <resources>
-                    <color name="custom_task_label_text">#FFE5E5EA</color>
-                    <color name="custom_task_value_text">#FFFFFFFF</color>
-                    <color name="custom_task_link_text">#FF64B5F6</color>
-                    <color name="custom_app_background">#FF121212</color>
-                    <color name="custom_textview_bg">#FF252528</color>
-                    <color name="custom_textview_stroke">#FF3A3A3C</color>
+                    <color name="custom_task_label_text">${palette.darkLabelText}</color>
+                    <color name="custom_task_value_text">${palette.darkValueText}</color>
+                    <color name="custom_task_link_text">${palette.darkLinkText}</color>
+                    <color name="custom_app_background">${palette.darkAppBg}</color>
+                    <color name="custom_textview_bg">${palette.darkCardBg}</color>
+                    <color name="custom_textview_stroke">${palette.darkCardStroke}</color>
                 </resources>
                 """.trimIndent(),
             )
         } else {
             document("res/values-night/colors.xml").use { doc ->
-                doc.upsertColor("custom_task_label_text", "#FFE5E5EA") // 柔和淺灰白標籤
-                doc.upsertColor("custom_task_value_text", "#FFFFFFFF") // 純白內容字
-                doc.upsertColor("custom_task_link_text", "#FF64B5F6")  // 高對比亮藍行動日報字
-                doc.upsertColor("custom_app_background", "#FF121212")  // 暗黑模式全局深色底色
-                doc.upsertColor("custom_textview_bg", "#FF252528")     // 暗黑模式輸入框深灰底
-                doc.upsertColor("custom_textview_stroke", "#FF3A3A3C") // 暗黑模式輸入框邊框
+                doc.upsertColor("custom_task_label_text", palette.darkLabelText)
+                doc.upsertColor("custom_task_value_text", palette.darkValueText)
+                doc.upsertColor("custom_task_link_text", palette.darkLinkText)
+                doc.upsertColor("custom_app_background", palette.darkAppBg)
+                doc.upsertColor("custom_textview_bg", palette.darkCardBg)
+                doc.upsertColor("custom_textview_stroke", palette.darkCardStroke)
             }
         }
 
@@ -307,7 +395,7 @@ val customResourceOverlayPatch = resourcePatch(
                 """
                 <?xml version="1.0" encoding="utf-8"?>
                 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-                    <solid android:color="#ff252528" />
+                    <solid android:color="@color/custom_textview_bg" />
                     <corners android:radius="2.0dip" />
                     <padding
                         android:left="5.0dip"
