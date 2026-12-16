@@ -1,3 +1,9 @@
+## [1.7.15](https://github.com/henry10100/Fujifilm-app/compare/v1.7.14...v1.7.15) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* 新增更新行程按鈕 ([5be6526](https://github.com/henry10100/Fujifilm-app/commit/5be6526f20b22489db51953aa8ba993dc74baade))
+
 ## [1.7.14](https://github.com/henry10100/Fujifilm-app/compare/v1.7.13...v1.7.14) (2026-12-16)
 
 ### 🐛 Bug Fixes
