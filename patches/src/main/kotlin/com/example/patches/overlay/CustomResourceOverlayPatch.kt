@@ -538,11 +538,12 @@ val customResourceOverlayPatch = resourcePatch(
                 }
             }
         }
-        // 移除大型零件通知外層 (fragment_notifications.xml) 的左側單邊空隙
-        val fragNotifFile = get("res/layout/fragment_notifications.xml")
-        if (fragNotifFile.exists()) {
-            document("res/layout/fragment_notifications.xml").use { doc ->
+        // 移除大型零件通知外層 (notice.xml) 的左側單邊空隙並統一底色
+        val noticeLayoutFile = get("res/layout/notice.xml")
+        if (noticeLayoutFile.exists()) {
+            document("res/layout/notice.xml").use { doc ->
                 val root = doc.documentElement
+                root.setAttribute("android:background", "@color/custom_app_background")
                 root.setAttribute("android:paddingLeft", "0.0dip")
                 root.setAttribute("android:paddingRight", "0.0dip")
                 root.setAttribute("android:paddingStart", "0.0dip")
@@ -560,6 +561,7 @@ val customResourceOverlayPatch = resourcePatch(
                 }
             }
         }
+
 
         val nightListStyleFile = get("res/drawable-night/listview_style.xml")
         if (!nightListStyleFile.exists()) {
