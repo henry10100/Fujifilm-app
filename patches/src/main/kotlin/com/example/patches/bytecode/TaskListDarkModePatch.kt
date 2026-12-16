@@ -1,7 +1,7 @@
 package com.example.patches.bytecode
 
-import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.extensions.InstructionExtensions.replaceInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.removeInstruction
 import app.morphe.patcher.fingerprint
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
@@ -37,16 +37,16 @@ val taskListDarkModePatch = bytecodePatch(
 
     execute {
         val getViewMethod = listAdapterGetViewFingerprint.method
-        val instructions = getViewMethod.implementation!!.instructions
+        val implementation = getViewMethod.implementation!!
 
-        // 找出這三個寫死色碼的 const 指令索引（由後往前替換，避免索引偏移）
         val colorReplacements = mapOf(
             -0xf0f10 to -0xdad9d8,   // 列表背景：淺灰 (#FFF0F0F0) -> 深灰 (#FF252528)
             -0x7f7f80 to -0x5f5f5b,  // 結案文字：中灰 (#FF808080) -> 亮銀灰 (#FFA0A0A5)
             -0xffaf4d to -0x9b4a0a,  // 一般文字：深藍 (#FF0050B3) -> 亮天藍 (#FF64B5F6)
         )
 
-        val targetIndices = instructions.mapIndexedNotNull { index, inst ->
+        // 由後往前處理，避免前面插入指令影響後面未處理的索引
+        val targetIndices = implementation.instructions.mapIndexedNotNull { index, inst ->
             if (inst.opcode == Opcode.CONST && inst is WideLiteralInstruction) {
                 val literal = inst.wideLiteral.toInt()
                 if (literal in colorReplacements) index to literal else null
@@ -59,13 +59,13 @@ val taskListDarkModePatch = bytecodePatch(
             "在 ListAdapter.getView 中找不到預期的色碼常數"
         }
 
-        // 將每一處原本寫死亮色常數的指令，替換為「透過 this$0 (TaskFragment) 判斷深淺色並給出對應色碼」
         targetIndices.forEachIndexed { idx, (instIndex, lightColor) ->
             val darkColor = colorReplacements.getValue(lightColor)
             val labelSuffix = "color_$idx"
+            val beforeCount = implementation.instructions.size
 
-            // 原始指令都是 const v0, <色碼>，此時 v0 是剛要賦值的新暫存器，可直接覆蓋使用
-            getViewMethod.replaceInstructionsWithLabels(
+            // 1. 在原本 const v0 指令前方插入帶有標籤的深淺色判斷指令
+            getViewMethod.addInstructionsWithLabels(
                 instIndex,
                 """
                 iget-object v0, p0, Lcom/xerox/service/ui/home/TaskFragment${'$'}ListAdapter;->this${'$'}0:Lcom/xerox/service/ui/home/TaskFragment;
@@ -85,6 +85,10 @@ val taskListDarkModePatch = bytecodePatch(
                 nop
                 """.trimIndent(),
             )
+
+            // 2. 計算實際新增的指令數量，並移除被推到後方的原始 const v0 指令
+            val insertedCount = implementation.instructions.size - beforeCount
+            getViewMethod.removeInstruction(instIndex + insertedCount)
         }
     }
 }
