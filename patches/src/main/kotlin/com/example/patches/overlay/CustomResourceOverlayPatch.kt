@@ -402,4 +402,62 @@ val customResourceOverlayPatch = resourcePatch(
                 for (i in 0 until textViews.length) {
                     val tv = textViews.item(i) as? Element ?: continue
                     if (tv.getAttribute("android:id") in itemTextIds) {
-                        tv.setAttribute("android:textColor", "@color
+                        tv.setAttribute("android:textColor", "@color/custom_task_value_text")
+                    }
+                }
+            }
+        }
+
+        val nightListStyleFile = get("res/drawable-night/listview_style.xml")
+        if (!nightListStyleFile.exists()) {
+            nightListStyleFile.parentFile?.mkdirs()
+            nightListStyleFile.writeText(
+                """
+                <?xml version="1.0" encoding="utf-8"?>
+                <shape xmlns:android="http://schemas.android.com/apk/res/android">
+                    <solid android:color="#ff252528" />
+                    <corners android:radius="2.0dip" />
+                    <padding
+                        android:left="5.0dip"
+                        android:right="5.0dip" />
+                </shape>
+                """.trimIndent(),
+            )
+        }
+
+        // =================================================================
+        // 步驟 5：修改全局主題底色（明亮淺灰／暗黑深灰）
+        // =================================================================
+        fun Element.upsertStyleItem(doc: Document, name: String, value: String) {
+            val items = getElementsByTagName("item")
+            for (j in 0 until items.length) {
+                val item = items.item(j) as? Element ?: continue
+                if (item.getAttribute("name") == name) {
+                    item.textContent = value
+                    return
+                }
+            }
+            val newItem = doc.createElement("item").apply {
+                setAttribute("name", name)
+                textContent = value
+            }
+            appendChild(newItem)
+        }
+
+        val stylesFile = get("res/values/styles.xml")
+        if (stylesFile.exists()) {
+            document("res/values/styles.xml").use { doc ->
+                val styles = doc.getElementsByTagName("style")
+                for (i in 0 until styles.length) {
+                    val style = styles.item(i) as? Element ?: continue
+                    val name = style.getAttribute("name")
+                    val parent = style.getAttribute("parent")
+                    if (parent.contains("DayNight") || parent.contains("Theme.") || name.contains("Theme")) {
+                        style.upsertStyleItem(doc, "android:windowBackground", "@color/custom_app_background")
+                        style.upsertStyleItem(doc, "android:colorBackground", "@color/custom_app_background")
+                    }
+                }
+            }
+        }
+    }
+}
