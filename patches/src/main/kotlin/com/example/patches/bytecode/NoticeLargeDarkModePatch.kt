@@ -42,12 +42,12 @@ val noticeLargeDarkModePatch = bytecodePatch(
 
         // 原始色碼常數 -> Pair(明亮模式色碼, 暗黑模式色碼)
         val colorPairs = mapOf(
-            -0xddddde to (-0x1 to -0xdad9d8),       // 卡片底色：白 (#FFFFFFFF) / 深灰 (#FF252528)
+            -0xddddde to (-0x1 to -0xdad9d8),       // 卡片底色：純白 (#FFFFFFFF) / 深灰 (#FF252528)
             -0x111112 to (-0xe3e3e2 to -0x1),       // 一般通知字色：深炭黑 (#FF1C1C1E) / 純白 (#FFFFFFFF)
             -0xcb3004 to (-0xff9934 to -0x9b4a0a),  // FXTW_SR 字色：深藍 (#FF0066CC) / 亮天藍 (#FF64B5F6)
         )
 
-        // 由後往前替換，避免前方插入指令造成索引偏移
+        // 由後往前替換 3 處寫死的色碼常數，改用 Resources.getSystem() 讀取全局深淺色狀態
         val targets = implementation.instructions.mapIndexedNotNull { index, inst ->
             if (inst.opcode == Opcode.CONST &&
                 inst is WideLiteralInstruction &&
@@ -67,7 +67,6 @@ val noticeLargeDarkModePatch = bytecodePatch(
 
         targets.forEachIndexed { idx, (instIndex, targetReg, colors) ->
             val (lightColor, darkColor) = colors
-            // 原始指令中：賦值 v4 時 v5 尚未使用；賦值 v1 時 v2 已用畢可安全復用
             val tempReg = if (targetReg == 4) 5 else 2
             val labelSuffix = "notice_$idx"
             val beforeCount = implementation.instructions.size
@@ -75,9 +74,7 @@ val noticeLargeDarkModePatch = bytecodePatch(
             getViewMethod.addInstructionsWithLabels(
                 instIndex,
                 """
-                invoke-virtual {p2}, Landroid/view/View;->getContext()Landroid/content/Context;
-                move-result-object v$targetReg
-                invoke-virtual {v$targetReg}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+                invoke-static {}, Landroid/content/res/Resources;->getSystem()Landroid/content/res/Resources;
                 move-result-object v$targetReg
                 invoke-virtual {v$targetReg}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
                 move-result-object v$targetReg
@@ -97,5 +94,22 @@ val noticeLargeDarkModePatch = bytecodePatch(
             val insertedCount = implementation.instructions.size - beforeCount
             getViewMethod.removeInstruction(instIndex + insertedCount)
         }
+
+        // 在 return-object p2 前呼叫 setForceDarkAllowed(false)，防止 One UI 再次反轉整列卡片顏色
+        val returnIndex = implementation.instructions.indexOfLast {
+            it.opcode == Opcode.RETURN_OBJECT
+        }
+        getViewMethod.addInstructionsWithLabels(
+            returnIndex,
+            """
+            sget v0, Landroid/os/Build${'$'}VERSION;->SDK_INT:I
+            const/16 v1, 0x1d
+            if-lt v0, v1, :skip_force_dark_off
+            const/4 v0, 0x0
+            invoke-virtual {p2, v0}, Landroid/view/View;->setForceDarkAllowed(Z)V
+            :skip_force_dark_off
+            nop
+            """.trimIndent(),
+        )
     }
 }
