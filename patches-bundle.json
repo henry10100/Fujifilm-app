@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-16T12:10:40",
-  "description": "## [1.7.12](https://github.com/henry10100/Fujifilm-app/compare/v1.7.11...v1.7.12) (2026-12-16)\n\n### 🐛 Bug Fixes\n\n* 修改行程表配色5 ([17e452e](https://github.com/henry10100/Fujifilm-app/commit/17e452ee616614cf3fd0a060352890f3b0f673ac))\n* 修改行程表配色6 ([22a5bfd](https://github.com/henry10100/Fujifilm-app/commit/22a5bfd60307637289f99522e80f97b064918a21))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.12/patches-1.7.12.mpp",
+  "created_at": "2026-12-16T14:51:26",
+  "description": "## [1.7.13](https://github.com/henry10100/Fujifilm-app/compare/v1.7.12...v1.7.13) (2026-12-16)\n\n### 🐛 Bug Fixes\n\n* 多筆對齊時間 ([16c305d](https://github.com/henry10100/Fujifilm-app/commit/16c305d7a44edd78c6e0e3f66ebdeaabeb31f922))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.13/patches-1.7.13.mpp",
   "signature_download_url": "",
-  "version": "1.7.12"
+  "version": "1.7.13"
 }
