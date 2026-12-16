@@ -200,6 +200,34 @@ val customResourceOverlayPatch = resourcePatch(
                 }
             }
         }
+        
+        // =================================================================
+        // 步驟 2.6：將 listview01.png 替換為支援深／淺色自動切換的 listview01.xml
+        // =================================================================
+        // 1. 必須先刪除所有 drawable 資料夾裡的舊版 listview01.png（含 .9.png），
+        //    否則打包時 AAPT2 會報「重複資源 (Duplicate resource)」錯誤
+        resDir.listFiles()
+            ?.filter { it.isDirectory && (it.name == "drawable" || it.name.startsWith("drawable-")) }
+            ?.forEach { dir ->
+                dir.resolve("listview01.png").takeIf { it.exists() }?.delete()
+                dir.resolve("listview01.9.png").takeIf { it.exists() }?.delete()
+            }
+
+        // 2. 建立動態色碼的 res/drawable/listview01.xml
+        val listview01Xml = get("res/drawable/listview01.xml")
+        listview01Xml.parentFile?.mkdirs()
+        listview01Xml.writeText(
+            """
+            <?xml version="1.0" encoding="utf-8"?>
+            <shape xmlns:android="http://schemas.android.com/apk/res/android">
+                <solid android:color="@color/custom_textview_bg" />
+                <stroke
+                    android:width="1.0dip"
+                    android:color="@color/custom_textview_stroke" />
+                <corners android:radius="4.0dip" />
+            </shape>
+            """.trimIndent(),
+        )
 
         // =================================================================
         // 步驟 3：使用 DOM 局部優化 res/layout/task_detail.xml（保留原始字體大小）
