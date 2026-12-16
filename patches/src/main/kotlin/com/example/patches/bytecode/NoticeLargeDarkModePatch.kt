@@ -6,18 +6,17 @@ import app.morphe.patcher.fingerprint
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import com.example.patches.overlay.customResourceOverlayPatch
 
 private const val TARGET_PACKAGE_NAME = "com.xerox.service"
 
-private val noticeLargeGetViewFingerprint = fingerprint {
+private val notificationsListAdapterGetViewFingerprint = fingerprint {
     returns("Landroid/view/View;")
     parameters("I", "Landroid/view/View;", "Landroid/view/ViewGroup;")
     strings("MESSAGE_TYPE", "FXTW_SR", "GCM_MESSAGE")
     custom { method, classDef ->
-        classDef.type == "Lcom/xerox/service/ui/notifications/NoticeLargeFragment\$ListAdapter;" &&
+        classDef.type == "Lcom/xerox/service/ui/notifications/NotificationsFragment\$ListAdapter;" &&
             method.name == "getView"
     }
 }
@@ -25,7 +24,7 @@ private val noticeLargeGetViewFingerprint = fingerprint {
 @Suppress("unused")
 val noticeLargeDarkModePatch = bytecodePatch(
     name = "Notice Large Dark Mode",
-    description = "修正大型零件通知列表 (NoticeLargeFragment\$ListAdapter) 的深／淺色背景與高對比文字配色",
+    description = "修正大型零件通知列表 (NotificationsFragment\$ListAdapter) 在深／淺色模式下的文字對比度",
 ) {
     compatibleWith(
         Compatibility(
@@ -37,55 +36,52 @@ val noticeLargeDarkModePatch = bytecodePatch(
     dependsOn(customResourceOverlayPatch)
 
     execute {
-        val getViewMethod = noticeLargeGetViewFingerprint.method
+        val getViewMethod = notificationsListAdapterGetViewFingerprint.method
         val implementation = getViewMethod.implementation!!
 
         // 原始色碼常數 -> Pair(明亮模式色碼, 暗黑模式色碼)
         val colorPairs = mapOf(
-            -0xddddde to (-0x1 to -0xdad9d8),       // 卡片底色：純白 (#FFFFFFFF) / 深灰 (#FF252528)
-            -0x111112 to (-0xe3e3e2 to -0x1),       // 一般通知字色：深炭黑 (#FF1C1C1E) / 純白 (#FFFFFFFF)
-            -0xcb3004 to (-0xff9934 to -0x9b4a0a),  // FXTW_SR 字色：深藍 (#FF0066CC) / 亮天藍 (#FF64B5F6)
+            -0xbfbfc0 to (-0xe3e3e2 to -0x1),       // 一般通知：深灰 (#FF404040) -> 深炭黑 (#FF1C1C1E) / 純白 (#FFFFFFFF)
+            -0xcb3004 to (-0xff9934 to -0x9b4a0a),  // FXTW_SR 通知：亮青藍 (#FF34CFFC) -> 深藍 (#FF0066CC) / 亮天藍 (#FF64B5F6)
         )
 
-        // 由後往前替換 3 處寫死的色碼常數，改用 Resources.getSystem() 讀取全局深淺色狀態
+        // 由後往前替換，避免前方插入指令造成索引偏移
         val targets = implementation.instructions.mapIndexedNotNull { index, inst ->
-            if (inst.opcode == Opcode.CONST &&
-                inst is WideLiteralInstruction &&
-                inst is OneRegisterInstruction
-            ) {
+            if (inst.opcode == Opcode.CONST && inst is WideLiteralInstruction) {
                 val literal = inst.wideLiteral.toInt()
                 val pair = colorPairs[literal]
-                if (pair != null) Triple(index, inst.registerA, pair) else null
+                if (pair != null) index to pair else null
             } else {
                 null
             }
         }.sortedByDescending { it.first }
 
         require(targets.isNotEmpty()) {
-            "在 NoticeLargeFragment\$ListAdapter.getView 中找不到預期的色碼常數"
+            "在 NotificationsFragment\$ListAdapter.getView 中找不到預期的色碼常數"
         }
 
-        targets.forEachIndexed { idx, (instIndex, targetReg, colors) ->
+        targets.forEachIndexed { idx, (instIndex, colors) ->
             val (lightColor, darkColor) = colors
-            val tempReg = if (targetReg == 4) 5 else 2
-            val labelSuffix = "notice_$idx"
+            val labelSuffix = "notif_$idx"
             val beforeCount = implementation.instructions.size
 
+            // 原始兩處指令皆為 const v1, <色碼>，此時 v2 已使用完畢，安全復用 v1 與 v2
             getViewMethod.addInstructionsWithLabels(
                 instIndex,
                 """
-                invoke-static {}, Landroid/content/res/Resources;->getSystem()Landroid/content/res/Resources;
-                move-result-object v$targetReg
-                invoke-virtual {v$targetReg}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
-                move-result-object v$targetReg
-                iget v$targetReg, v$targetReg, Landroid/content/res/Configuration;->uiMode:I
-                and-int/lit8 v$targetReg, v$targetReg, 0x30
-                const/16 v$tempReg, 0x20
-                if-ne v$targetReg, v$tempReg, :use_light_$labelSuffix
-                const v$targetReg, $darkColor
+                iget-object v1, p0, Lcom/xerox/service/ui/notifications/NotificationsFragment${'$'}ListAdapter;->this${'$'}0:Lcom/xerox/service/ui/notifications/NotificationsFragment;
+                invoke-virtual {v1}, Landroidx/fragment/app/Fragment;->getResources()Landroid/content/res/Resources;
+                move-result-object v1
+                invoke-virtual {v1}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+                move-result-object v1
+                iget v1, v1, Landroid/content/res/Configuration;->uiMode:I
+                and-int/lit8 v1, v1, 0x30
+                const/16 v2, 0x20
+                if-ne v1, v2, :use_light_$labelSuffix
+                const v1, $darkColor
                 goto :done_$labelSuffix
                 :use_light_$labelSuffix
-                const v$targetReg, $lightColor
+                const v1, $lightColor
                 :done_$labelSuffix
                 nop
                 """.trimIndent(),
@@ -94,22 +90,5 @@ val noticeLargeDarkModePatch = bytecodePatch(
             val insertedCount = implementation.instructions.size - beforeCount
             getViewMethod.removeInstruction(instIndex + insertedCount)
         }
-
-        // 在 return-object p2 前呼叫 setForceDarkAllowed(false)，防止 One UI 再次反轉整列卡片顏色
-        val returnIndex = implementation.instructions.indexOfLast {
-            it.opcode == Opcode.RETURN_OBJECT
-        }
-        getViewMethod.addInstructionsWithLabels(
-            returnIndex,
-            """
-            sget v0, Landroid/os/Build${'$'}VERSION;->SDK_INT:I
-            const/16 v1, 0x1d
-            if-lt v0, v1, :skip_force_dark_off
-            const/4 v0, 0x0
-            invoke-virtual {p2, v0}, Landroid/view/View;->setForceDarkAllowed(Z)V
-            :skip_force_dark_off
-            nop
-            """.trimIndent(),
-        )
     }
 }
