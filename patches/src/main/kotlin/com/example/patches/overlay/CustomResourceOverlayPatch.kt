@@ -91,7 +91,6 @@ val customResourceOverlayPatch = resourcePatch(
             localIcon.copyTo(iconDestFile, overwrite = true)
         }
 
-
         // 同步覆蓋 APK 內所有解析度資料夾中的舊版 service_icon（例如 drawable-xxhdpi）
         val resDir = get("res")
         resDir.listFiles()
@@ -131,8 +130,10 @@ val customResourceOverlayPatch = resourcePatch(
             doc.upsertColor("custom_task_value_text", "#FF000000") // 純黑內容字
             doc.upsertColor("custom_task_link_text", "#FF0066CC")  // 深藍行動日報字
             doc.upsertColor("custom_app_background", "#FFD5D9E0")  // 明亮模式全局淺灰底色
-            doc.upsertColor("custom_textview_bg", "#FFFFFFFF")     // 明亮模式輸入框白底
-            doc.upsertColor("custom_textview_stroke", "#FFCCCCCC") // 明亮模式輸入框邊框
+            doc.upsertColor("custom_textview_bg", "#FFFFFFFF")     // 明亮模式資料框白底
+            doc.upsertColor("custom_textview_stroke", "#FFCCCCCC") // 明亮模式資料框邊框
+            doc.upsertColor("custom_edittext_bg", "#FFE3F2FD")     // 明亮模式可編輯輸入框淡藍底
+            doc.upsertColor("custom_edittext_stroke", "#FF64B5F6") // 明亮模式可編輯輸入框藍邊框
         }
 
         // 暗黑模式色碼
@@ -149,6 +150,8 @@ val customResourceOverlayPatch = resourcePatch(
                     <color name="custom_app_background">#FF121212</color>
                     <color name="custom_textview_bg">#FF252528</color>
                     <color name="custom_textview_stroke">#FF3A3A3C</color>
+                    <color name="custom_edittext_bg">#FF1B3A4B</color>
+                    <color name="custom_edittext_stroke">#FF4FC3F7</color>
                 </resources>
                 """.trimIndent(),
             )
@@ -158,13 +161,15 @@ val customResourceOverlayPatch = resourcePatch(
                 doc.upsertColor("custom_task_value_text", "#FFFFFFFF") // 純白內容字
                 doc.upsertColor("custom_task_link_text", "#FF64B5F6")  // 高對比亮藍行動日報字
                 doc.upsertColor("custom_app_background", "#FF121212")  // 暗黑模式全局深色底色
-                doc.upsertColor("custom_textview_bg", "#FF252528")     // 暗黑模式輸入框深灰底
-                doc.upsertColor("custom_textview_stroke", "#FF3A3A3C") // 暗黑模式輸入框邊框
+                doc.upsertColor("custom_textview_bg", "#FF252528")     // 暗黑模式資料框深灰底
+                doc.upsertColor("custom_textview_stroke", "#FF3A3A3C") // 暗黑模式資料框邊框
+                doc.upsertColor("custom_edittext_bg", "#FF1B3A4B")     // 暗黑模式可編輯輸入框深青藍底
+                doc.upsertColor("custom_edittext_stroke", "#FF4FC3F7") // 暗黑模式可編輯輸入框亮青藍邊框
             }
         }
 
         // =================================================================
-        // 步驟 2.5：直接修改 APK 原本的 res/drawable/textview_style.xml（不整份覆蓋）
+        // 步驟 2.5：直接修改 textview_style.xml 與 edittext_style.xml（不整份覆蓋）
         // =================================================================
         val textviewStyleFile = get("res/drawable/textview_style.xml")
         if (textviewStyleFile.exists()) {
@@ -174,6 +179,25 @@ val customResourceOverlayPatch = resourcePatch(
 
                 val stroke = doc.getElementsByTagName("stroke").item(0) as? Element
                 stroke?.setAttribute("android:color", "@color/custom_textview_stroke")
+            }
+        }
+
+        val edittextStyleFile = get("res/drawable/edittext_style.xml")
+        if (edittextStyleFile.exists()) {
+            document("res/drawable/edittext_style.xml").use { doc ->
+                val solid = doc.getElementsByTagName("solid").item(0) as? Element
+                solid?.setAttribute("android:color", "@color/custom_edittext_bg")
+
+                val stroke = doc.getElementsByTagName("stroke").item(0) as? Element
+                if (stroke != null) {
+                    stroke.setAttribute("android:color", "@color/custom_edittext_stroke")
+                } else {
+                    val newStroke = doc.createElement("stroke").apply {
+                        setAttribute("android:width", "1.0dip")
+                        setAttribute("android:color", "@color/custom_edittext_stroke")
+                    }
+                    doc.documentElement.appendChild(newStroke)
+                }
             }
         }
 
@@ -258,6 +282,90 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
+        // 步驟 3.5：將相同配色套用至 res/layout/large_item.xml 與 res/layout/qrcode.xml
+        // =================================================================
+        val largeItemFile = get("res/layout/large_item.xml")
+        if (largeItemFile.exists()) {
+            document("res/layout/large_item.xml").use { doc ->
+                val scrollView = doc.documentElement
+                scrollView.setAttribute("android:background", "@color/custom_app_background")
+
+                val rootLayout = scrollView.getElementsByTagName("LinearLayout").item(0) as? Element
+                rootLayout?.apply {
+                    setAttribute("android:background", "@color/custom_app_background")
+                    setAttribute("android:paddingLeft", "10.0dip")
+                    setAttribute("android:paddingRight", "10.0dip")
+                    setAttribute("android:paddingTop", "6.0dip")
+                    setAttribute("android:paddingBottom", "80.0dip")
+                }
+
+                val textViews = doc.getElementsByTagName("TextView")
+                for (i in 0 until textViews.length) {
+                    val tv = textViews.item(i) as? Element ?: continue
+                    val id = tv.getAttribute("android:id")
+
+                    // 左側標籤改用動態色碼
+                    if (id.isEmpty() && tv.getAttribute("android:text").startsWith("@string/")) {
+                        tv.setAttribute("android:textColor", "@color/custom_task_label_text")
+                    }
+
+                    // 資料顯示框改用動態色碼與一致內距
+                    if (id.startsWith("@id/large_data_")) {
+                        tv.setAttribute("android:paddingLeft", "8.0dip")
+                        tv.setAttribute("android:paddingRight", "8.0dip")
+                        tv.setAttribute("android:paddingTop", "4.0dip")
+                        tv.setAttribute("android:paddingBottom", "4.0dip")
+                        tv.setAttribute("android:textColor", "@color/custom_task_value_text")
+                    }
+                }
+
+                // 回收地址 (@id/large_data_04) 與聯絡方式 (@id/large_data_05, @id/large_data_06) 輸入框提高對比
+                val editTexts = doc.getElementsByTagName("EditText")
+                for (i in 0 until editTexts.length) {
+                    val et = editTexts.item(i) as? Element ?: continue
+                    et.setAttribute("android:paddingLeft", "8.0dip")
+                    et.setAttribute("android:paddingRight", "8.0dip")
+                    et.setAttribute("android:paddingTop", "4.0dip")
+                    et.setAttribute("android:paddingBottom", "4.0dip")
+                    et.setAttribute("android:textColor", "@color/custom_task_value_text")
+                    et.setAttribute("android:textColorHint", "@color/custom_task_label_text")
+                }
+            }
+        }
+
+        val qrcodeFile = get("res/layout/qrcode.xml")
+        if (qrcodeFile.exists()) {
+            document("res/layout/qrcode.xml").use { doc ->
+                val rootLayout = doc.documentElement
+                rootLayout.setAttribute("android:background", "@color/custom_app_background")
+                rootLayout.setAttribute("android:paddingLeft", "10.0dip")
+                rootLayout.setAttribute("android:paddingRight", "10.0dip")
+                rootLayout.setAttribute("android:paddingTop", "6.0dip")
+                rootLayout.setAttribute("android:paddingBottom", "80.0dip")
+
+                val textViews = doc.getElementsByTagName("TextView")
+                for (i in 0 until textViews.length) {
+                    val tv = textViews.item(i) as? Element ?: continue
+                    val id = tv.getAttribute("android:id")
+
+                    // 頂部「點擊後 開始掃描」與左側標籤改用動態色碼
+                    if (id == "@id/qrcode_00" || (id.isEmpty() && tv.getAttribute("android:text").startsWith("@string/"))) {
+                        tv.setAttribute("android:textColor", "@color/custom_task_label_text")
+                    }
+
+                    // 資料顯示框 (@id/qrcode_01 ~ @id/qrcode_06) 覆蓋原本寫死的 #ff404040
+                    if (id.startsWith("@id/qrcode_") && id != "@id/qrcode_00") {
+                        tv.setAttribute("android:paddingLeft", "8.0dip")
+                        tv.setAttribute("android:paddingRight", "8.0dip")
+                        tv.setAttribute("android:paddingTop", "4.0dip")
+                        tv.setAttribute("android:paddingBottom", "4.0dip")
+                        tv.setAttribute("android:textColor", "@color/custom_task_value_text")
+                    }
+                }
+            }
+        }
+
+        // =================================================================
         // 步驟 4：優化 tab2.xml、main.xml 與 listview_item.xml
         // =================================================================
         listOf("res/layout/tab2.xml", "res/layout/main.xml").forEach { layoutPath ->
@@ -294,62 +402,4 @@ val customResourceOverlayPatch = resourcePatch(
                 for (i in 0 until textViews.length) {
                     val tv = textViews.item(i) as? Element ?: continue
                     if (tv.getAttribute("android:id") in itemTextIds) {
-                        tv.setAttribute("android:textColor", "@color/custom_task_value_text")
-                    }
-                }
-            }
-        }
-
-        val nightListStyleFile = get("res/drawable-night/listview_style.xml")
-        if (!nightListStyleFile.exists()) {
-            nightListStyleFile.parentFile?.mkdirs()
-            nightListStyleFile.writeText(
-                """
-                <?xml version="1.0" encoding="utf-8"?>
-                <shape xmlns:android="http://schemas.android.com/apk/res/android">
-                    <solid android:color="#ff252528" />
-                    <corners android:radius="2.0dip" />
-                    <padding
-                        android:left="5.0dip"
-                        android:right="5.0dip" />
-                </shape>
-                """.trimIndent(),
-            )
-        }
-
-        // =================================================================
-        // 步驟 5：修改全局主題底色（明亮淺灰／暗黑深灰）
-        // =================================================================
-        fun Element.upsertStyleItem(doc: Document, name: String, value: String) {
-            val items = getElementsByTagName("item")
-            for (j in 0 until items.length) {
-                val item = items.item(j) as? Element ?: continue
-                if (item.getAttribute("name") == name) {
-                    item.textContent = value
-                    return
-                }
-            }
-            val newItem = doc.createElement("item").apply {
-                setAttribute("name", name)
-                textContent = value
-            }
-            appendChild(newItem)
-        }
-
-        val stylesFile = get("res/values/styles.xml")
-        if (stylesFile.exists()) {
-            document("res/values/styles.xml").use { doc ->
-                val styles = doc.getElementsByTagName("style")
-                for (i in 0 until styles.length) {
-                    val style = styles.item(i) as? Element ?: continue
-                    val name = style.getAttribute("name")
-                    val parent = style.getAttribute("parent")
-                    if (parent.contains("DayNight") || parent.contains("Theme.") || name.contains("Theme")) {
-                        style.upsertStyleItem(doc, "android:windowBackground", "@color/custom_app_background")
-                        style.upsertStyleItem(doc, "android:colorBackground", "@color/custom_app_background")
-                    }
-                }
-            }
-        }
-    }
-}
+                        tv.setAttribute("android:textColor", "@color
