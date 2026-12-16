@@ -1,3 +1,9 @@
+## [1.7.18](https://github.com/henry10100/Fujifilm-app/compare/v1.7.17...v1.7.18) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* 大型零件通知修改 ([039a671](https://github.com/henry10100/Fujifilm-app/commit/039a671ef0c7df1fd13ad48d2294b122fa4c6973))
+
 ## [1.7.17](https://github.com/henry10100/Fujifilm-app/compare/v1.7.16...v1.7.17) (2026-12-16)
 
 ### 🐛 Bug Fixes
