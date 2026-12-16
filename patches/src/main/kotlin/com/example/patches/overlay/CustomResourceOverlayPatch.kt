@@ -324,7 +324,6 @@ val customResourceOverlayPatch = resourcePatch(
                     }
                 }
 
-
                 // 回收地址 (@id/large_data_04) 與聯絡方式 (@id/large_data_05, @id/large_data_06) 輸入框提高對比
                 val editTexts = doc.getElementsByTagName("EditText")
                 for (i in 0 until editTexts.length) {
@@ -372,8 +371,16 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
-        // 步驟 4：優化 tab2.xml、main.xml 與 listview_item.xml
+        // 步驟 4：優化 activity_main.xml、tab2.xml、main.xml 與 listview_item.xml
         // =================================================================
+        val activityMainFile = get("res/layout/activity_main.xml")
+        if (activityMainFile.exists()) {
+            document("res/layout/activity_main.xml").use { doc ->
+                // 移除外層容器原本的 10dip 上方留白
+                (doc.documentElement as? Element)?.setAttribute("android:paddingTop", "0.0dip")
+            }
+        }
+
         listOf("res/layout/tab2.xml", "res/layout/main.xml").forEach { layoutPath ->
             val layoutFile = get(layoutPath)
             if (layoutFile.exists()) {
@@ -387,6 +394,10 @@ val customResourceOverlayPatch = resourcePatch(
                     for (i in 0 until radioButtons.length) {
                         val rb = radioButtons.item(i) as? Element ?: continue
                         rb.setAttribute("android:textColor", "@color/custom_task_label_text")
+                        rb.setAttribute("android:minHeight", "0.0dip")
+                        rb.setAttribute("android:layout_height", "32.0dip")
+                        rb.setAttribute("android:paddingTop", "0.0dip")
+                        rb.setAttribute("android:paddingBottom", "0.0dip")
                     }
 
                     val textViews = doc.getElementsByTagName("TextView")
@@ -407,7 +418,6 @@ val customResourceOverlayPatch = resourcePatch(
                             }
                         }
                     }
-
                 }
             }
         }
