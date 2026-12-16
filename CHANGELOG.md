@@ -1,3 +1,9 @@
+## [1.7.14](https://github.com/henry10100/Fujifilm-app/compare/v1.7.13...v1.7.14) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* 縮減標題間距 ([0953ad1](https://github.com/henry10100/Fujifilm-app/commit/0953ad10947c5ff8dbc3f5c81332faea984e0fcc))
+
 ## [1.7.13](https://github.com/henry10100/Fujifilm-app/compare/v1.7.12...v1.7.13) (2026-12-16)
 
 ### 🐛 Bug Fixes
