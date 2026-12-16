@@ -538,6 +538,28 @@ val customResourceOverlayPatch = resourcePatch(
                 }
             }
         }
+        // 移除大型零件通知外層 (fragment_notifications.xml) 的左側單邊空隙
+        val fragNotifFile = get("res/layout/fragment_notifications.xml")
+        if (fragNotifFile.exists()) {
+            document("res/layout/fragment_notifications.xml").use { doc ->
+                val root = doc.documentElement
+                root.setAttribute("android:paddingLeft", "0.0dip")
+                root.setAttribute("android:paddingRight", "0.0dip")
+                root.setAttribute("android:paddingStart", "0.0dip")
+                root.setAttribute("android:paddingEnd", "0.0dip")
+
+                val listViews = doc.getElementsByTagName("ListView")
+                for (i in 0 until listViews.length) {
+                    val lv = listViews.item(i) as? Element ?: continue
+                    lv.setAttribute("android:layout_marginLeft", "0.0dip")
+                    lv.setAttribute("android:layout_marginRight", "0.0dip")
+                    lv.setAttribute("android:layout_marginStart", "0.0dip")
+                    lv.setAttribute("android:layout_marginEnd", "0.0dip")
+                    lv.setAttribute("android:paddingLeft", "0.0dip")
+                    lv.setAttribute("android:paddingRight", "0.0dip")
+                }
+            }
+        }
 
         val nightListStyleFile = get("res/drawable-night/listview_style.xml")
         if (!nightListStyleFile.exists()) {
