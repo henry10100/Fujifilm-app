@@ -1,3 +1,9 @@
+## [1.7.16](https://github.com/henry10100/Fujifilm-app/compare/v1.7.15...v1.7.16) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* 將 listview01.png 替換 ([ec70be2](https://github.com/henry10100/Fujifilm-app/commit/ec70be26673a554a518c232b9f67b8b74a05b4c6))
+
 ## [1.7.15](https://github.com/henry10100/Fujifilm-app/compare/v1.7.14...v1.7.15) (2026-12-16)
 
 ### 🐛 Bug Fixes
