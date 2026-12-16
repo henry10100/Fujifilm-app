@@ -1,12 +1,15 @@
 package com.example.patches.bytecode
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.removeInstruction
 import app.morphe.patcher.fingerprint
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.example.patches.overlay.customResourceOverlayPatch
 
 private const val TARGET_PACKAGE_NAME = "com.xerox.service"
@@ -24,7 +27,7 @@ private val notificationsListAdapterGetViewFingerprint = fingerprint {
 @Suppress("unused")
 val noticeLargeDarkModePatch = bytecodePatch(
     name = "Notice Large Dark Mode",
-    description = "修正大型零件通知列表 (NotificationsFragment\$ListAdapter) 在深／淺色模式下的文字對比度",
+    description = "修正大型零件通知列表 (NotificationsFragment\$ListAdapter) 深／淺色字色並移除客戶名稱前多餘冒號",
 ) {
     compatibleWith(
         Compatibility(
@@ -39,13 +42,12 @@ val noticeLargeDarkModePatch = bytecodePatch(
         val getViewMethod = notificationsListAdapterGetViewFingerprint.method
         val implementation = getViewMethod.implementation!!
 
-        // 原始色碼常數 -> Pair(明亮模式色碼, 暗黑模式色碼)
+        // 1. 修正深／淺色模式文字顏色
         val colorPairs = mapOf(
-            -0xbfbfc0 to (-0xe3e3e2 to -0x1),       // 一般通知：深灰 (#FF404040) -> 深炭黑 (#FF1C1C1E) / 純白 (#FFFFFFFF)
-            -0xcb3004 to (-0xff9934 to -0x9b4a0a),  // FXTW_SR 通知：亮青藍 (#FF34CFFC) -> 深藍 (#FF0066CC) / 亮天藍 (#FF64B5F6)
+            -0xbfbfc0 to (-0xe3e3e2 to -0x1),       // 一般通知：深炭黑 (#FF1C1C1E) / 純白 (#FFFFFFFF)
+            -0xcb3004 to (-0xff9934 to -0x9b4a0a),  // FXTW_SR 通知：深藍 (#FF0066CC) / 亮天藍 (#FF64B5F6)
         )
 
-        // 由後往前替換，避免前方插入指令造成索引偏移
         val targets = implementation.instructions.mapIndexedNotNull { index, inst ->
             if (inst.opcode == Opcode.CONST && inst is WideLiteralInstruction) {
                 val literal = inst.wideLiteral.toInt()
@@ -65,7 +67,6 @@ val noticeLargeDarkModePatch = bytecodePatch(
             val labelSuffix = "notif_$idx"
             val beforeCount = implementation.instructions.size
 
-            // 原始兩處指令皆為 const v1, <色碼>，此時 v2 已使用完畢，安全復用 v1 與 v2
             getViewMethod.addInstructionsWithLabels(
                 instIndex,
                 """
@@ -89,6 +90,28 @@ val noticeLargeDarkModePatch = bytecodePatch(
 
             val insertedCount = implementation.instructions.size - beforeCount
             getViewMethod.removeInstruction(instIndex + insertedCount)
+        }
+
+        // 2. 移除「:客戶名稱:」前面多餘的冒號（在 replaceAll(" ", "\n") 與 move-result-object v3 之後插入）
+        val replaceAllIndex = implementation.instructions.indexOfFirst { inst ->
+            inst.opcode == Opcode.INVOKE_VIRTUAL &&
+                inst is ReferenceInstruction &&
+                (inst.reference as? MethodReference)?.let {
+                    it.definingClass == "Ljava/lang/String;" && it.name == "replaceAll"
+                } == true
+        }
+
+        if (replaceAllIndex != -1) {
+            getViewMethod.addInstructions(
+                replaceAllIndex + 2,
+                """
+                const-string v6, ":客戶名稱:"
+                const-string v4, "客戶名稱:"
+                invoke-virtual {v3, v6, v4}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+                move-result-object v3
+                const-string v4, "\n"
+                """.trimIndent(),
+            )
         }
     }
 }
