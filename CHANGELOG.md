@@ -1,3 +1,9 @@
+## [1.7.17](https://github.com/henry10100/Fujifilm-app/compare/v1.7.16...v1.7.17) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* 自動找出所有使用 @drawable/listview01 ([94de13d](https://github.com/henry10100/Fujifilm-app/commit/94de13d68f9431b14d378adda67d79900c20a5e8))
+
 ## [1.7.16](https://github.com/henry10100/Fujifilm-app/compare/v1.7.15...v1.7.16) (2026-12-16)
 
 ### 🐛 Bug Fixes
