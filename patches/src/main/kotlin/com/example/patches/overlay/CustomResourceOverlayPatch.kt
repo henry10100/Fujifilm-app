@@ -393,17 +393,40 @@ val customResourceOverlayPatch = resourcePatch(
                     val radioButtons = doc.getElementsByTagName("RadioButton")
                     for (i in 0 until radioButtons.length) {
                         val rb = radioButtons.item(i) as? Element ?: continue
-                        rb.setAttribute("android:textColor", "@color/custom_task_label_text")
-                        rb.setAttribute("android:minHeight", "0.0dip")
-                        rb.setAttribute("android:layout_height", "32.0dip")
-                        rb.setAttribute("android:paddingTop", "0.0dip")
-                        rb.setAttribute("android:paddingBottom", "0.0dip")
+                        when (rb.getAttribute("android:id")) {
+                            "@id/record" -> {
+                                // 隱藏「單筆」（不直接刪除節點，避免 Java 端 findViewById 閃退）
+                                rb.setAttribute("android:visibility", "gone")
+                            }
+                            "@id/page" -> {
+                                // 保留 RadioButton 型別避免轉型閃退，外觀改為「更新行程」按鈕
+                                rb.setAttribute("android:button", "@null")
+                                rb.setAttribute("android:text", "更新行程")
+                                rb.setAttribute("android:textSize", "16.0sp")
+                                rb.setAttribute("android:textColor", "@color/custom_task_value_text")
+                                rb.setAttribute("android:background", "@drawable/edittext_style")
+                                rb.setAttribute("android:gravity", "center")
+                                rb.setAttribute("android:minHeight", "0.0dip")
+                                rb.setAttribute("android:layout_height", "34.0dip")
+                                rb.setAttribute("android:paddingLeft", "14.0dip")
+                                rb.setAttribute("android:paddingRight", "14.0dip")
+                                rb.setAttribute("android:paddingTop", "0.0dip")
+                                rb.setAttribute("android:paddingBottom", "0.0dip")
+                                rb.setAttribute("android:layout_marginLeft", "8.0dip")
+                                rb.setAttribute("android:layout_marginTop", "4.0dip")
+                                rb.setAttribute("android:layout_marginBottom", "4.0dip")
+                            }
+                            else -> {
+                                rb.setAttribute("android:textColor", "@color/custom_task_label_text")
+                            }
+                        }
                     }
 
                     val textViews = doc.getElementsByTagName("TextView")
                     for (i in 0 until textViews.length) {
                         val tv = textViews.item(i) as? Element ?: continue
                         if (tv.getAttribute("android:id") == "@id/loadingTime") {
+                            tv.setAttribute("android:textSize", "16.0sp")
                             tv.setAttribute("android:textColor", "@color/custom_task_value_text")
                             tv.setAttribute("android:gravity", "right|center_vertical")
                             tv.setAttribute("android:layout_gravity", "center_vertical")
