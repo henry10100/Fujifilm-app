@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.7.8** (`main`) · **1 patch** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.7.9** (`main`) · **2 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -9,5 +9,6 @@
 | Patch | Details |
 |---|---|
 | **Custom Resource Overlay** | 覆蓋自訂圖示並以 DOM 修改色碼與版面，支援系統深／淺色自動切換、自訂手機內 App 圖示<br><sub>Options: 自訂 App 圖示路徑</sub> |
+| **Task List Dark Mode** | 修正工單列表 (TaskFragment$ListAdapter) 在深色模式下寫死淺灰底色與低對比深藍字的問題 |
 
 ---

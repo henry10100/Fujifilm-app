@@ -1,3 +1,10 @@
+## [1.7.9](https://github.com/henry10100/Fujifilm-app/compare/v1.7.8...v1.7.9) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* 修改行程表配色 ([44bb606](https://github.com/henry10100/Fujifilm-app/commit/44bb60612cde4f32f7d07b8d60fd33600ad7022b))
+* 修改行程表配色2 ([961bec3](https://github.com/henry10100/Fujifilm-app/commit/961bec3050dbe2ae6060c38ddfca5a8f44553edb))
+
 ## [1.7.8](https://github.com/henry10100/Fujifilm-app/compare/v1.7.7...v1.7.8) (2026-12-16)
 
 ### 🐛 Bug Fixes
