@@ -1,10 +1,10 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.7.4",
+  "version": "1.7.5",
   "patches": [
     {
       "name": "Custom Resource Overlay",
-      "description": "覆蓋自訂圖示並以 DOM 修改色碼與版面，支援系統深／淺色自動切換、自訂手機內 App 圖示",
+      "description": "覆蓋自訂圖示並以 DOM 修改色碼與版面，支援 3 種配色風格、系統深／淺色自動切換與自訂 App 圖示",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -29,9 +29,22 @@
       ],
       "options": [
         {
+          "key": "colorTheme",
+          "title": "介面配色風格",
+          "description": "選擇整體配色風格：經典石墨灰（graphite）、OLED 極致純黑（oled）或深海岩藍（slate_blue）。",
+          "required": false,
+          "type": "kotlin.String",
+          "default": "graphite",
+          "values": {
+            "經典石墨灰（預設）": "graphite",
+            "OLED 極致純黑": "oled",
+            "深海岩藍（商務專業）": "slate_blue"
+          }
+        },
+        {
           "key": "customIconPath",
-          "title": "自訂 App 圖示路徑",
-          "description": "輸入手機內 PNG 圖示的完整路徑（例如 /storage/emulated/0/Download/service_icon.png）。留空則使用內建預設圖示。",
+          "title": "自訂 App 圖示資料夾",
+          "description": "選擇存放自訂 PNG 圖示的資料夾（優先讀取資料夾內的 service_icon.png，否則讀取第一張 .png）。留空則使用內建預設圖示。",
           "required": false,
           "type": "kotlin.String",
           "default": "",

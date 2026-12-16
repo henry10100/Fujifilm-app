@@ -1,3 +1,9 @@
+## [1.7.5](https://github.com/henry10100/Fujifilm-app/compare/v1.7.4...v1.7.5) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* 新增3種配色 ([503d460](https://github.com/henry10100/Fujifilm-app/commit/503d460cd25fa277e5fb02751e3374871b3b995c))
+
 ## [1.7.4](https://github.com/henry10100/Fujifilm-app/compare/v1.7.3...v1.7.4) (2026-12-16)
 
 ### 🐛 Bug Fixes
