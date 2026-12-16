@@ -2,6 +2,7 @@ package com.example.patches.bytecode
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.fingerprint
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
@@ -9,6 +10,16 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.example.patches.overlay.customResourceOverlayPatch
 
 private const val TARGET_PACKAGE_NAME = "com.xerox.service"
+
+private val listAdapterGetViewFingerprint = fingerprint {
+    returns("Landroid/view/View;")
+    parameters("I", "Landroid/view/View;", "Landroid/view/ViewGroup;")
+    strings("SR_TASK_NUM", "TASK_STATUS_TW", "SS_SR_CUST_NAME")
+    custom { method, classDef ->
+        classDef.type == "Lcom/xerox/service/ui/home/TaskFragment\$ListAdapter;" &&
+            method.name == "getView"
+    }
+}
 
 @Suppress("unused")
 val taskListDarkModePatch = bytecodePatch(
@@ -25,35 +36,15 @@ val taskListDarkModePatch = bytecodePatch(
     dependsOn(customResourceOverlayPatch)
 
     execute {
-        val adapterClass = classes.find {
-            it.type == "Lcom/xerox/service/ui/home/TaskFragment\$ListAdapter;"
-        } ?: error("找不到 TaskFragment\$ListAdapter 類別")
+        val getViewMethod = listAdapterGetViewFingerprint.method
+        val instructions = listAdapterGetViewFingerprint.instructionMatches
 
-        val getViewMethod = adapterClass.methods.find {
-            it.name == "getView" &&
-                it.parameterTypes == listOf("I", "Landroid/view/View;", "Landroid/view/ViewGroup;")
-        } ?: error("找不到 ListAdapter.getView 方法")
-
-        val implementation = getViewMethod.implementation
-            ?: error("getView 方法沒有指令實作")
-
-        val returnIndex = implementation.instructions.indexOfLast {
+        val returnIndex = getViewMethod.implementation!!.instructions.indexOfLast {
             it.opcode == Opcode.RETURN_OBJECT
         }
         val viewReg = (getViewMethod.getInstruction(returnIndex) as OneRegisterInstruction).registerA
 
-        // 原始 getView 宣告了 .locals 7，加上 4 個參數 (p0~p3) 共 11 個暫存器
-        // 將暫存器總數擴充到 15 個，安全使用 v7, v8, v9, v10 不會蓋掉原有變數
-        val currentRegisterCount = implementation.registerCount
-        val neededRegisters = maxOf(currentRegisterCount, 15)
-        if (neededRegisters > currentRegisterCount) {
-            val field = implementation.javaClass.getDeclaredField("registerCount").apply {
-                isAccessible = true
-            }
-            field.setInt(implementation, neededRegisters)
-        }
-
-        // 在 return-object 之前注入深色模式判斷與動態上色邏輯
+        // Morphe Patcher 會自動重新分配新增的暫存器編號，並把 p0~p3 對應調整好，直接使用 v7~v10 即可
         getViewMethod.addInstructionsWithLabels(
             returnIndex,
             """
