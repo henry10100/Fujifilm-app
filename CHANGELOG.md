@@ -1,3 +1,9 @@
+## [1.7.13](https://github.com/henry10100/Fujifilm-app/compare/v1.7.12...v1.7.13) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* 多筆對齊時間 ([16c305d](https://github.com/henry10100/Fujifilm-app/commit/16c305d7a44edd78c6e0e3f66ebdeaabeb31f922))
+
 ## [1.7.12](https://github.com/henry10100/Fujifilm-app/compare/v1.7.11...v1.7.12) (2026-12-16)
 
 ### 🐛 Bug Fixes
