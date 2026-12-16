@@ -304,6 +304,11 @@ val customResourceOverlayPatch = resourcePatch(
                     val tv = textViews.item(i) as? Element ?: continue
                     val id = tv.getAttribute("android:id")
 
+                    // 隱藏底部多餘的佔位文字「領用狀態」
+                    if (id == "@id/blankView") {
+                        tv.setAttribute("android:visibility", "gone")
+                    }
+
                     // 左側標籤改用動態色碼
                     if (id.isEmpty() && tv.getAttribute("android:text").startsWith("@string/")) {
                         tv.setAttribute("android:textColor", "@color/custom_task_label_text")
@@ -318,6 +323,7 @@ val customResourceOverlayPatch = resourcePatch(
                         tv.setAttribute("android:textColor", "@color/custom_task_value_text")
                     }
                 }
+
 
                 // 回收地址 (@id/large_data_04) 與聯絡方式 (@id/large_data_05, @id/large_data_06) 輸入框提高對比
                 val editTexts = doc.getElementsByTagName("EditText")
