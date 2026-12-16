@@ -16,7 +16,7 @@ private const val RESOURCE_PREFIX = "custom-overlay/res"
 @Suppress("unused")
 val customResourceOverlayPatch = resourcePatch(
     name = "Custom Resource Overlay",
-    description = "覆蓋自訂圖示、App 名稱與色碼，支援系統深／淺色自動切換、自訂手機內 App 圖示並優化版面",
+    description = "覆蓋自訂圖示並以 DOM 修改色碼與版面，支援系統深／淺色自動切換、自訂手機內 App 圖示",
 ) {
     compatibleWith(
         Compatibility(
@@ -32,19 +32,11 @@ val customResourceOverlayPatch = resourcePatch(
         description = "輸入手機內 PNG 圖示的完整路徑（例如 /storage/emulated/0/Download/service_icon.png）。留空則使用內建預設圖示。",
     )
 
-    val customAppName by stringOption(
-        key = "customAppName",
-        default = "",
-        title = "自訂 App 名稱",
-        description = "輸入要顯示在桌面與系統資訊的 App 名稱。留空則保留原本名稱。",
-    )
-
     execute {
         // =================================================================
-        // 步驟 1：覆蓋 drawable、暗黑版 textview_style 與 colors.xml
+        // 步驟 1：僅覆蓋自訂 PNG 圖示（不再覆蓋任何 XML）
         // =================================================================
         val targetFiles = listOf(
-            // drawable (明亮 / 共用)
             "drawable/service_icon.png",
             "drawable/button03.png",
             "drawable/button05.png",
@@ -54,7 +46,6 @@ val customResourceOverlayPatch = resourcePatch(
             "drawable/large04.png",
             "drawable/large05.png",
             "drawable/large06.png",
-            "drawable/textview_style.xml",
             "drawable/t_call_ahead.png",
             "drawable/t_cancel.png",
             "drawable/t_debrief.png",
@@ -65,12 +56,6 @@ val customResourceOverlayPatch = resourcePatch(
             "drawable/t_reject.png",
             "drawable/t_time_in.png",
             "drawable/t_time_out.png",
-
-            // drawable-night (暗黑模式專用輸入框)
-            "drawable-night/textview_style.xml",
-
-            // values
-            "values/colors.xml",
         )
 
         val classLoader = object {}.javaClass.classLoader
@@ -111,7 +96,7 @@ val customResourceOverlayPatch = resourcePatch(
             }
 
         // =================================================================
-        // 步驟 2：寫入明亮 (values) 與暗黑 (values-night) 字體與底色色碼
+        // 步驟 2：在原檔基礎上新增明亮 (values) 與暗黑 (values-night) 色碼
         // =================================================================
         fun Document.upsertColor(name: String, value: String) {
             val colors = getElementsByTagName("color")
@@ -129,15 +114,17 @@ val customResourceOverlayPatch = resourcePatch(
             documentElement.appendChild(newColor)
         }
 
-        // 明亮模式字色與底色
+        // 明亮模式色碼（直接修改 APK 原本的 res/values/colors.xml）
         document("res/values/colors.xml").use { doc ->
             doc.upsertColor("custom_task_label_text", "#FF1C1C1E") // 深炭黑標籤
             doc.upsertColor("custom_task_value_text", "#FF000000") // 純黑內容字
             doc.upsertColor("custom_task_link_text", "#FF0066CC")  // 深藍行動日報字
             doc.upsertColor("custom_app_background", "#FFD5D9E0")  // 明亮模式全局淺灰底色
+            doc.upsertColor("custom_textview_bg", "#FFFFFFFF")     // 明亮模式輸入框白底
+            doc.upsertColor("custom_textview_stroke", "#FFCCCCCC") // 明亮模式輸入框邊框
         }
 
-        // 暗黑模式字色與底色
+        // 暗黑模式色碼
         val nightColorsFile = get("res/values-night/colors.xml")
         if (!nightColorsFile.exists()) {
             nightColorsFile.parentFile?.mkdirs()
@@ -149,6 +136,8 @@ val customResourceOverlayPatch = resourcePatch(
                     <color name="custom_task_value_text">#FFFFFFFF</color>
                     <color name="custom_task_link_text">#FF64B5F6</color>
                     <color name="custom_app_background">#FF121212</color>
+                    <color name="custom_textview_bg">#FF252528</color>
+                    <color name="custom_textview_stroke">#FF3A3A3C</color>
                 </resources>
                 """.trimIndent(),
             )
@@ -158,6 +147,22 @@ val customResourceOverlayPatch = resourcePatch(
                 doc.upsertColor("custom_task_value_text", "#FFFFFFFF") // 純白內容字
                 doc.upsertColor("custom_task_link_text", "#FF64B5F6")  // 高對比亮藍行動日報字
                 doc.upsertColor("custom_app_background", "#FF121212")  // 暗黑模式全局深色底色
+                doc.upsertColor("custom_textview_bg", "#FF252528")     // 暗黑模式輸入框深灰底
+                doc.upsertColor("custom_textview_stroke", "#FF3A3A3C") // 暗黑模式輸入框邊框
+            }
+        }
+
+        // =================================================================
+        // 步驟 2.5：直接修改 APK 原本的 res/drawable/textview_style.xml（不整份覆蓋）
+        // =================================================================
+        val textviewStyleFile = get("res/drawable/textview_style.xml")
+        if (textviewStyleFile.exists()) {
+            document("res/drawable/textview_style.xml").use { doc ->
+                val solid = doc.getElementsByTagName("solid").item(0) as? Element
+                solid?.setAttribute("android:color", "@color/custom_textview_bg")
+
+                val stroke = doc.getElementsByTagName("stroke").item(0) as? Element
+                stroke?.setAttribute("android:color", "@color/custom_textview_stroke")
             }
         }
 
@@ -331,45 +336,6 @@ val customResourceOverlayPatch = resourcePatch(
                     if (parent.contains("DayNight") || parent.contains("Theme.") || name.contains("Theme")) {
                         style.upsertStyleItem(doc, "android:windowBackground", "@color/custom_app_background")
                         style.upsertStyleItem(doc, "android:colorBackground", "@color/custom_app_background")
-                    }
-                }
-            }
-        }
-
-        // =================================================================
-        // 步驟 6：覆蓋自訂 App 名稱（若使用者有填寫）
-        // =================================================================
-        val userAppName = customAppName?.trim().orEmpty()
-        if (userAppName.isNotEmpty()) {
-            val targetNameKeys = setOf("app_name", "title_activity_activity_login")
-
-            resDir.listFiles()
-                ?.filter { it.isDirectory && (it.name == "values" || it.name.startsWith("values-")) }
-                ?.forEach { dir ->
-                    dir.listFiles()
-                        ?.filter { f -> f.isFile && f.name.startsWith("strings") && f.name.endsWith(".xml") }
-                        ?.forEach { stringsFile ->
-                            document("res/${dir.name}/${stringsFile.name}").use { doc ->
-                                val stringNodes = doc.getElementsByTagName("string")
-                                for (i in 0 until stringNodes.length) {
-                                    val item = stringNodes.item(i) as? Element ?: continue
-                                    if (item.getAttribute("name") in targetNameKeys) {
-                                        item.textContent = userAppName
-                                    }
-                                }
-                            }
-                        }
-                }
-
-            val manifestFile = get("AndroidManifest.xml")
-            if (manifestFile.exists()) {
-                document("AndroidManifest.xml").use { doc ->
-                    val appNode = doc.getElementsByTagName("application").item(0) as? Element
-                    if (appNode != null && appNode.hasAttribute("android:label")) {
-                        val currentLabel = appNode.getAttribute("android:label")
-                        if (!currentLabel.startsWith("@string/")) {
-                            appNode.setAttribute("android:label", userAppName)
-                        }
                     }
                 }
             }
