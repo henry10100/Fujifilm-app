@@ -73,16 +73,24 @@ val customResourceOverlayPatch = resourcePatch(
             }
         }
 
-        // 若使用者有填寫手機內自訂圖示路徑，覆蓋內建預設的 service_icon.png
+        // 若使用者有填寫手機內自訂圖示路徑（支援直接填 .png 路徑，或選擇包含 service_icon.png 的資料夾）
         val iconDestFile = get("res/drawable/service_icon.png")
         val userPath = customIconPath?.trim().orEmpty()
         if (userPath.isNotEmpty()) {
-            val localIcon = File(userPath)
-            if (!localIcon.exists() || !localIcon.isFile) {
-                throw PatchException("找不到自訂圖示檔案，請確認路徑與存取權限：$userPath")
+            val target = File(userPath)
+            val localIcon = when {
+                target.isFile -> target
+                target.isDirectory -> {
+                    // 優先找資料夾內的 service_icon.png，找不到則抓該資料夾內第一個 .png 檔
+                    target.resolve("service_icon.png").takeIf { it.isFile }
+                        ?: target.listFiles()?.firstOrNull { it.isFile && it.extension.equals("png", ignoreCase = true) }
+                        ?: throw PatchException("資料夾內找不到 service_icon.png 或任何 PNG 檔案：$userPath")
+                }
+                else -> throw PatchException("找不到自訂圖示檔案或資料夾，請確認路徑與存取權限：$userPath")
             }
             localIcon.copyTo(iconDestFile, overwrite = true)
         }
+
 
         // 同步覆蓋 APK 內所有解析度資料夾中的舊版 service_icon（例如 drawable-xxhdpi）
         val resDir = get("res")
