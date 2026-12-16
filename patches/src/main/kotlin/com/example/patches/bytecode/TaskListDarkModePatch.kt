@@ -37,14 +37,12 @@ val taskListDarkModePatch = bytecodePatch(
 
     execute {
         val getViewMethod = listAdapterGetViewFingerprint.method
-        val instructions = listAdapterGetViewFingerprint.instructionMatches
 
         val returnIndex = getViewMethod.implementation!!.instructions.indexOfLast {
             it.opcode == Opcode.RETURN_OBJECT
         }
         val viewReg = (getViewMethod.getInstruction(returnIndex) as OneRegisterInstruction).registerA
 
-        // Morphe Patcher 會自動重新分配新增的暫存器編號，並把 p0~p3 對應調整好，直接使用 v7~v10 即可
         getViewMethod.addInstructionsWithLabels(
             returnIndex,
             """
