@@ -1,3 +1,10 @@
+## [1.7.7](https://github.com/henry10100/Fujifilm-app/compare/v1.7.6...v1.7.7) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* 修改其他頁面配色 ([e4ef03b](https://github.com/henry10100/Fujifilm-app/commit/e4ef03b0b48445211b8712a38a2d6b3903d91f54))
+* 修改其他頁面配色2 ([9969779](https://github.com/henry10100/Fujifilm-app/commit/9969779442fa8e407356869e4d0c3f0964385924))
+
 ## [1.7.6](https://github.com/henry10100/Fujifilm-app/compare/v1.7.5...v1.7.6) (2026-12-16)
 
 ### 🐛 Bug Fixes
