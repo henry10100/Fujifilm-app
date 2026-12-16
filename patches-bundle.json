@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-16T16:42:03",
-  "description": "## [1.7.21](https://github.com/henry10100/Fujifilm-app/compare/v1.7.20...v1.7.21) (2026-12-16)\n\n### 🐛 Bug Fixes\n\n* 大型零件通知修改4 ([f1ce439](https://github.com/henry10100/Fujifilm-app/commit/f1ce4396b80851f152ccf9bac3ce74269aa5985f))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.21/patches-1.7.21.mpp",
+  "created_at": "2026-12-16T16:51:53",
+  "description": "## [1.7.22](https://github.com/henry10100/Fujifilm-app/compare/v1.7.21...v1.7.22) (2026-12-16)\n\n### 🐛 Bug Fixes\n\n* 移除大型零件通知外層 ([00695b5](https://github.com/henry10100/Fujifilm-app/commit/00695b50d12b879827766c10309fe36b48d6ee2f))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.22/patches-1.7.22.mpp",
   "signature_download_url": "",
-  "version": "1.7.21"
+  "version": "1.7.22"
 }
