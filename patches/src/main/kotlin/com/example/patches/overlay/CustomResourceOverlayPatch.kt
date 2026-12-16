@@ -394,8 +394,20 @@ val customResourceOverlayPatch = resourcePatch(
                         val tv = textViews.item(i) as? Element ?: continue
                         if (tv.getAttribute("android:id") == "@id/loadingTime") {
                             tv.setAttribute("android:textColor", "@color/custom_task_value_text")
+                            tv.setAttribute("android:gravity", "right|center_vertical")
+                            tv.setAttribute("android:layout_gravity", "center_vertical")
+
+                            val rowLayout = tv.parentNode as? Element
+                            if (rowLayout != null &&
+                                rowLayout.tagName == "LinearLayout" &&
+                                rowLayout.getAttribute("android:orientation") == "horizontal"
+                            ) {
+                                rowLayout.setAttribute("android:gravity", "center_vertical")
+                                rowLayout.setAttribute("android:baselineAligned", "false")
+                            }
                         }
                     }
+
                 }
             }
         }
