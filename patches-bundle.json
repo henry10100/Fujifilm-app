@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-16T15:48:36",
-  "description": "## [1.7.17](https://github.com/henry10100/Fujifilm-app/compare/v1.7.16...v1.7.17) (2026-12-16)\n\n### 🐛 Bug Fixes\n\n* 自動找出所有使用 @drawable/listview01 ([94de13d](https://github.com/henry10100/Fujifilm-app/commit/94de13d68f9431b14d378adda67d79900c20a5e8))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.17/patches-1.7.17.mpp",
+  "created_at": "2026-12-16T16:05:53",
+  "description": "## [1.7.18](https://github.com/henry10100/Fujifilm-app/compare/v1.7.17...v1.7.18) (2026-12-16)\n\n### 🐛 Bug Fixes\n\n* 大型零件通知修改 ([039a671](https://github.com/henry10100/Fujifilm-app/commit/039a671ef0c7df1fd13ad48d2294b122fa4c6973))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.18/patches-1.7.18.mpp",
   "signature_download_url": "",
-  "version": "1.7.17"
+  "version": "1.7.18"
 }
