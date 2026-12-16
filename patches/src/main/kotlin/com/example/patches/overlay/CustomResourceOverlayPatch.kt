@@ -527,6 +527,7 @@ val customResourceOverlayPatch = resourcePatch(
                 rootLayout.setAttribute("android:paddingTop", "6.0dip")
                 rootLayout.setAttribute("android:paddingBottom", "6.0dip")
                 rootLayout.setAttribute("android:paddingRight", "8.0dip")
+                rootLayout.setAttribute("android:forceDarkAllowed", "false")
 
                 val textViews = doc.getElementsByTagName("TextView")
                 for (i in 0 until textViews.length) {
@@ -585,6 +586,7 @@ val customResourceOverlayPatch = resourcePatch(
                     if (parent.contains("DayNight") || parent.contains("Theme.") || name.contains("Theme")) {
                         style.upsertStyleItem(doc, "android:windowBackground", "@color/custom_app_background")
                         style.upsertStyleItem(doc, "android:colorBackground", "@color/custom_app_background")
+                        style.upsertStyleItem(doc, "android:forceDarkAllowed", "false")
                     }
                 }
             }
