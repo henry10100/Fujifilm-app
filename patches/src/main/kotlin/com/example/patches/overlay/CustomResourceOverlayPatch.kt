@@ -96,7 +96,7 @@ val customResourceOverlayPatch = resourcePatch(
             }
 
         // =================================================================
-        // 步驟 2：在原檔基礎上新增明亮 (values) 與暗黑 (values-night) 色碼
+        // 步驟 2：在原檔基礎上新增／更新明亮 (values) 與暗黑 (values-night) 色碼
         // =================================================================
         fun Document.upsertColor(name: String, value: String) {
             val colors = getElementsByTagName("color")
@@ -114,8 +114,11 @@ val customResourceOverlayPatch = resourcePatch(
             documentElement.appendChild(newColor)
         }
 
-        // 明亮模式色碼（直接修改 APK 原本的 res/values/colors.xml）
+        // 明亮模式與主題基礎色碼（直接修改 APK 原本的 res/values/colors.xml）
         document("res/values/colors.xml").use { doc ->
+            doc.upsertColor("purple_200", "#FFFFFFFF")
+            doc.upsertColor("purple_500", "#EC404040")
+            doc.upsertColor("purple_700", "#FF000000")
             doc.upsertColor("custom_task_label_text", "#FF1C1C1E") // 深炭黑標籤
             doc.upsertColor("custom_task_value_text", "#FF000000") // 純黑內容字
             doc.upsertColor("custom_task_link_text", "#FF0066CC")  // 深藍行動日報字
