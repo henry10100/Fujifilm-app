@@ -558,6 +558,8 @@ val customResourceOverlayPatch = resourcePatch(
                     lv.setAttribute("android:layout_marginEnd", "0.0dip")
                     lv.setAttribute("android:paddingLeft", "0.0dip")
                     lv.setAttribute("android:paddingRight", "0.0dip")
+                    lv.setAttribute("android:paddingBottom", "72.0dip")
+                    lv.setAttribute("android:clipToPadding", "false")
                 }
             }
         }
