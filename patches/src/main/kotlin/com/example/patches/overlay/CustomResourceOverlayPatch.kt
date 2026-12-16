@@ -228,6 +228,19 @@ val customResourceOverlayPatch = resourcePatch(
             </shape>
             """.trimIndent(),
         )
+        // 自動找出所有使用 @drawable/listview01 的版面，將文字改為高對比動態色碼
+        val layoutDir = get("res/layout")
+        layoutDir.listFiles()
+            ?.filter { it.isFile && it.extension == "xml" && it.readText().contains("@drawable/listview01") }
+            ?.forEach { layoutFile ->
+                document("res/layout/${layoutFile.name}").use { doc ->
+                    val textViews = doc.getElementsByTagName("TextView")
+                    for (i in 0 until textViews.length) {
+                        val tv = textViews.item(i) as? Element ?: continue
+                        tv.setAttribute("android:textColor", "@color/custom_task_value_text")
+                    }
+                }
+            }
 
         // =================================================================
         // 步驟 3：使用 DOM 局部優化 res/layout/task_detail.xml（保留原始字體大小）
