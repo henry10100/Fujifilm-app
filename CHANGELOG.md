@@ -1,3 +1,9 @@
+## [1.7.4](https://github.com/henry10100/Fujifilm-app/compare/v1.7.3...v1.7.4) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* 自訂icon修正.刪除多餘xml ([02f3ad9](https://github.com/henry10100/Fujifilm-app/commit/02f3ad9f839448cd7b651f08c9d2011eea7af704))
+
 ## [1.7.3](https://github.com/henry10100/Fujifilm-app/compare/v1.7.2...v1.7.3) (2026-12-16)
 
 ### 🐛 Bug Fixes
