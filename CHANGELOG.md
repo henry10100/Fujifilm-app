@@ -1,3 +1,9 @@
+## [1.7.23](https://github.com/henry10100/Fujifilm-app/compare/v1.7.22...v1.7.23) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* 移除大型零件通知外層2 ([0c1bf8a](https://github.com/henry10100/Fujifilm-app/commit/0c1bf8a1b0c3772d9457903577c867d7ba0716d2))
+
 ## [1.7.22](https://github.com/henry10100/Fujifilm-app/compare/v1.7.21...v1.7.22) (2026-12-16)
 
 ### 🐛 Bug Fixes
