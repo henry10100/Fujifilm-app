@@ -1,3 +1,9 @@
+## [1.7.28](https://github.com/henry10100/Fujifilm-app/compare/v1.7.27...v1.7.28) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* FTR介面修改5 ([24be5b1](https://github.com/henry10100/Fujifilm-app/commit/24be5b16171abca442ce2cadfbad0e4a07ffd530))
+
 ## [1.7.27](https://github.com/henry10100/Fujifilm-app/compare/v1.7.26...v1.7.27) (2026-12-17)
 
 ### 🐛 Bug Fixes
