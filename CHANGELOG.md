@@ -1,3 +1,10 @@
+## [1.7.38](https://github.com/henry10100/Fujifilm-app/compare/v1.7.37...v1.7.38) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* 新增日報除錯 ([5e0d218](https://github.com/henry10100/Fujifilm-app/commit/5e0d218cb61dbc151c5e275b8517a95576cc452f))
+* 新增日報除錯2 ([e6d729e](https://github.com/henry10100/Fujifilm-app/commit/e6d729e3a096dd67fb7749a2d04f2a7c0cce6aa1))
+
 ## [1.7.37](https://github.com/henry10100/Fujifilm-app/compare/v1.7.36...v1.7.37) (2026-12-17)
 
 ### 🐛 Bug Fixes
