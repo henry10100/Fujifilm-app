@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-17T13:42:32",
-  "description": "## [1.7.48](https://github.com/henry10100/Fujifilm-app/compare/v1.7.47...v1.7.48) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* 修改錶數按鈕 ([ccbcdfe](https://github.com/henry10100/Fujifilm-app/commit/ccbcdfecd9f0034eae4dee55c2a49a78b157ae08))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.48/patches-1.7.48.mpp",
+  "created_at": "2026-12-17T14:11:43",
+  "description": "## [1.7.49](https://github.com/henry10100/Fujifilm-app/compare/v1.7.48...v1.7.49) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* 修改備品按鈕 ([8e30c64](https://github.com/henry10100/Fujifilm-app/commit/8e30c645c65e391b3da7106c417fe5e86dc020e2))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.49/patches-1.7.49.mpp",
   "signature_download_url": "",
-  "version": "1.7.48"
+  "version": "1.7.49"
 }
