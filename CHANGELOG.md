@@ -1,3 +1,10 @@
+## [1.7.41](https://github.com/henry10100/Fujifilm-app/compare/v1.7.40...v1.7.41) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* 預設關閉DebugDebriefPatch ([5dbc60d](https://github.com/henry10100/Fujifilm-app/commit/5dbc60ddd561250b7615d532b2b8633fa1b2e6d4))
+* 預設關閉DebugDebriefPatch2 ([3a12848](https://github.com/henry10100/Fujifilm-app/commit/3a1284810586468c8b12f4892cc35db359e64633))
+
 ## [1.7.40](https://github.com/henry10100/Fujifilm-app/compare/v1.7.39...v1.7.40) (2026-12-17)
 
 ### 🐛 Bug Fixes

@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.7.40",
+  "version": "1.7.41",
   "patches": [
     {
       "name": "Custom Resource Overlay",
@@ -78,7 +78,7 @@
     {
       "name": "Debug Debrief Entry",
       "description": "除錯用：點擊「日報作業 (taskDebrief)」時無條件帶入假資料直接進入 DebriefActivity（含 fragment_labor）",
-      "default": true,
+      "default": false,
       "category": null,
       "compatiblePackages": [
         {
