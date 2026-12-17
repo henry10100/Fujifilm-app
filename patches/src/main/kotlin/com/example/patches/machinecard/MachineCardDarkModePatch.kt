@@ -56,13 +56,14 @@ val machineCardDarkModePatch = resourcePatch(
                         }
                     }
 
-                    // 讓主主題的 colorOnPrimary 固定為系統純白，避免藍底上的文字變暗
+                    // 修正主主題：固定白字與黑色狀態列，避免狀態列變淺灰導致白字看不見
                     styleName == "Theme.MachineCard" -> {
                         val items = style.getElementsByTagName("item")
                         for (j in 0 until items.length) {
                             val item = items.item(j) as Element
-                            if (item.getAttribute("name") == "colorOnPrimary") {
-                                item.textContent = "@android:color/white"
+                            when (item.getAttribute("name")) {
+                                "colorOnPrimary" -> item.textContent = "@android:color/white"
+                                "colorPrimaryVariant" -> item.textContent = "@android:color/black"
                             }
                         }
                     }
@@ -78,7 +79,7 @@ val machineCardDarkModePatch = resourcePatch(
             }
         }
 
-        // 3. 修正 fragment_sign.xml 中不應反轉的元件
+        // 3. 修正 fragment_sign.xml 中不應反轉的元件與標題圖示著色
         document("res/layout/fragment_sign.xml").use { doc ->
             val nodes = doc.getElementsByTagName("*")
             for (i in 0 until nodes.length) {
@@ -92,6 +93,35 @@ val machineCardDarkModePatch = resourcePatch(
                     "@id/iv_sign" -> {
                         el.setAttribute("android:background", "@android:color/white")
                     }
+                    // 客戶簽名旁的筆圖示，確保深色模式自動變亮（兼容 PNG 與 XML）
+                    "@id/iv_customerSign" -> {
+                        el.setAttribute("android:tint", "@color/black")
+                    }
+                    // 各區塊標題左側圖示，確保深色模式自動變亮
+                    "@id/tv_basicInfoTitle",
+                    "@id/tv_meterInfoTitle",
+                    "@id/tv_taskInfoTitle",
+                    "@id/tv_otherTaskTitle" -> {
+                        el.setAttribute("app:drawableTint", "@color/black")
+                    }
+                }
+            }
+        }
+
+        // 4. 自動掃描 res/drawable/ 下的 ic_*.xml 向量圖示，將寫死的純黑改為 @color/black
+        val drawableDir = get("res/drawable")
+        if (drawableDir.exists() && drawableDir.isDirectory) {
+            drawableDir.listFiles { file ->
+                file.isFile && file.name.startsWith("ic_") && file.name.endsWith(".xml")
+            }?.forEach { iconFile ->
+                val content = iconFile.readText()
+                if (content.contains("#ff000000", ignoreCase = true) ||
+                    content.contains("#000000", ignoreCase = true)
+                ) {
+                    val updated = content
+                        .replace("\"#ff000000\"", "\"@color/black\"", ignoreCase = true)
+                        .replace("\"#000000\"", "\"@color/black\"", ignoreCase = true)
+                    iconFile.writeText(updated)
                 }
             }
         }
