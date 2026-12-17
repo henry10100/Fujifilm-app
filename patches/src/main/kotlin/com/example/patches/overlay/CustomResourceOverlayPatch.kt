@@ -2,6 +2,7 @@ package com.example.patches.overlay
 
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.patch.stringOption
 import org.w3c.dom.Document
@@ -30,6 +31,13 @@ val customResourceOverlayPatch = resourcePatch(
         default = "",
         title = "自訂 App 圖示路徑",
         description = "輸入手機內 PNG 圖示的完整路徑（例如 /storage/emulated/0/Download/service_icon.png）。留空則使用內建預設圖示。",
+    )
+
+    val showSingleRecordButton by booleanOption(
+        key = "showSingleRecordButton",
+        default = false,
+        title = "顯示「單筆」按鈕",
+        description = "在行程管理頁面上方顯示「單筆」按鈕（方便在無行程時進入詳細頁面除錯）。預設關閉。",
     )
 
     execute {
@@ -531,9 +539,10 @@ val customResourceOverlayPatch = resourcePatch(
                     if (id == "@id/debriefFtr_01" || id == "@id/debriefFtr_02") {
                         et.setAttribute("android:layout_width", "0.0dip")
                     }
-                    // 多行輸入框（問題說明、問題處置）文字靠左上對齊
+                    // 多行輸入框（問題說明、問題處置）文字靠左上對齊，並由 80dip 加高約 1.2 行至 112dip
                     if (id == "@id/debriefFtr_07" || id == "@id/debriefFtr_08") {
                         et.setAttribute("android:gravity", "top|left")
+                        et.setAttribute("android:layout_height", "112.0dip")
                     }
                 }
 
@@ -621,8 +630,28 @@ val customResourceOverlayPatch = resourcePatch(
                         val rb = radioButtons.item(i) as? Element ?: continue
                         when (rb.getAttribute("android:id")) {
                             "@id/record" -> {
-                                // 隱藏「單筆」（不直接刪除節點，避免 Java 端 findViewById 閃退）
-                                rb.setAttribute("android:visibility", "gone")
+                                if (showSingleRecordButton == true) {
+                                    // 開啟選項時：將「單筆」美化為低調的次要按鈕，方便無行程時進入除錯
+                                    rb.setAttribute("android:visibility", "visible")
+                                    rb.setAttribute("android:button", "@null")
+                                    rb.setAttribute("android:text", "單筆")
+                                    rb.setAttribute("android:textSize", "16.0sp")
+                                    rb.setAttribute("android:textColor", "@color/custom_task_value_text")
+                                    rb.setAttribute("android:background", "@drawable/textview_style")
+                                    rb.setAttribute("android:gravity", "center")
+                                    rb.setAttribute("android:minHeight", "0.0dip")
+                                    rb.setAttribute("android:layout_height", "34.0dip")
+                                    rb.setAttribute("android:paddingLeft", "14.0dip")
+                                    rb.setAttribute("android:paddingRight", "14.0dip")
+                                    rb.setAttribute("android:paddingTop", "0.0dip")
+                                    rb.setAttribute("android:paddingBottom", "0.0dip")
+                                    rb.setAttribute("android:layout_marginLeft", "8.0dip")
+                                    rb.setAttribute("android:layout_marginTop", "4.0dip")
+                                    rb.setAttribute("android:layout_marginBottom", "4.0dip")
+                                } else {
+                                    // 預設關閉：隱藏「單筆」（不直接刪除節點，避免 Java 端 findViewById 閃退）
+                                    rb.setAttribute("android:visibility", "gone")
+                                }
                             }
                             "@id/page" -> {
                                 // 保留 RadioButton 型別避免轉型閃退，外觀改為「更新行程」按鈕
