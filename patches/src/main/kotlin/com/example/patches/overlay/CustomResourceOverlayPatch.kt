@@ -526,47 +526,53 @@ val customResourceOverlayPatch = resourcePatch(
             ?.filter { it.isFile && it.extension == "xml" }
             ?.forEach { layoutFile ->
                 document("res/layout/${layoutFile.name}").use { doc ->
-                    val imageViews = doc.getElementsByTagName("ImageView")
-                    // Array: [iv, label, textColor, isFullWidth]
                     val navTargets = mutableListOf<Array<Any>>()
-                    for (i in 0 until imageViews.length) {
-                        val iv = imageViews.item(i) as? Element ?: continue
-                        val src = iv.getAttribute("android:src")
-                        val bg = iv.getAttribute("android:background")
-                        when {
-                            src == "@drawable/mobile_front" || bg == "@drawable/mobile_front" ->
-                                navTargets.add(arrayOf(iv, "← 上一步", "@color/custom_task_value_text", false))
-                            src == "@drawable/mobile_next" || bg == "@drawable/mobile_next" ->
-                                navTargets.add(arrayOf(iv, "下一步 →", "@color/custom_task_link_text", false))
-                            src == "@drawable/mobile_fullfront" || bg == "@drawable/mobile_fullfront" ->
-                                navTargets.add(arrayOf(iv, "← 上一步", "@color/custom_task_value_text", true))
-                            src == "@drawable/mobile_fullnext" || bg == "@drawable/mobile_fullnext" ->
-                                navTargets.add(arrayOf(iv, "下一步 →", "@color/custom_task_link_text", true))
+
+                    // 同時掃描 ImageView、ImageButton 與 Button
+                    listOf("ImageView", "ImageButton", "Button").forEach { tagName ->
+                        val nodes = doc.getElementsByTagName(tagName)
+                        for (i in 0 until nodes.length) {
+                            val el = nodes.item(i) as? Element ?: continue
+                            val attrs = listOf(
+                                el.getAttribute("android:src"),
+                                el.getAttribute("android:background"),
+                                el.getAttribute("app:srcCompat"),
+                            )
+                            when {
+                                attrs.any { it.endsWith("/mobile_front") } ->
+                                    navTargets.add(arrayOf(el, "← 上一步", "@color/custom_task_value_text", false))
+                                attrs.any { it.endsWith("/mobile_next") } ->
+                                    navTargets.add(arrayOf(el, "下一步 →", "@color/custom_task_link_text", false))
+                                attrs.any { it.endsWith("/mobile_fullfront") } ->
+                                    navTargets.add(arrayOf(el, "← 上一步", "@color/custom_task_value_text", true))
+                                attrs.any { it.endsWith("/mobile_fullnext") } ->
+                                    navTargets.add(arrayOf(el, "下一步 →", "@color/custom_task_link_text", true))
+                            }
                         }
                     }
 
                     navTargets.forEach { target ->
-                        val iv = target[0] as Element
+                        val btn = target[0] as Element
                         val label = target[1] as String
                         val textColor = target[2] as String
                         val isFullWidth = target[3] as Boolean
-                        val parent = iv.parentNode as? Element ?: return@forEach
+                        val parent = btn.parentNode as? Element ?: return@forEach
 
-                        val hasWeight = iv.getAttribute("android:layout_weight").isNotEmpty()
-                        val origMarginTop = iv.getAttribute("android:layout_marginTop").ifEmpty { "20.0dip" }
-                        val origMarginBottom = iv.getAttribute("android:layout_marginBottom").ifEmpty { "50.0dip" }
+                        val hasWeight = btn.getAttribute("android:layout_weight").isNotEmpty()
+                        val origMarginTop = btn.getAttribute("android:layout_marginTop").ifEmpty { "20.0dip" }
+                        val origMarginBottom = btn.getAttribute("android:layout_marginBottom").ifEmpty { "50.0dip" }
 
                         val frame = doc.createElement("FrameLayout").apply {
                             when {
                                 isFullWidth -> {
                                     setAttribute("android:layout_width", "fill_parent")
                                     if (hasWeight) {
-                                        setAttribute("android:layout_weight", iv.getAttribute("android:layout_weight"))
+                                        setAttribute("android:layout_weight", btn.getAttribute("android:layout_weight"))
                                     }
                                 }
                                 hasWeight -> {
                                     setAttribute("android:layout_width", "0.0dip")
-                                    setAttribute("android:layout_weight", iv.getAttribute("android:layout_weight"))
+                                    setAttribute("android:layout_weight", btn.getAttribute("android:layout_weight"))
                                 }
                                 else -> {
                                     setAttribute("android:layout_width", "140.0dip")
@@ -584,14 +590,17 @@ val customResourceOverlayPatch = resourcePatch(
                             }
                         }
 
-                        parent.replaceChild(frame, iv)
-                        iv.setAttribute("android:layout_width", "fill_parent")
-                        iv.setAttribute("android:layout_height", "fill_parent")
-                        iv.removeAttribute("android:layout_weight")
-                        iv.removeAttribute("android:layout_marginTop")
-                        iv.removeAttribute("android:layout_marginBottom")
-                        iv.setAttribute("android:scaleType", "fitXY")
-                        frame.appendChild(iv)
+                        parent.replaceChild(frame, btn)
+                        btn.setAttribute("android:layout_width", "fill_parent")
+                        btn.setAttribute("android:layout_height", "fill_parent")
+                        btn.setAttribute("android:padding", "0.0dip")
+                        btn.removeAttribute("android:layout_weight")
+                        btn.removeAttribute("android:layout_marginTop")
+                        btn.removeAttribute("android:layout_marginBottom")
+                        if (btn.tagName != "Button") {
+                            btn.setAttribute("android:scaleType", "fitXY")
+                        }
+                        frame.appendChild(btn)
 
                         val tv = doc.createElement("TextView").apply {
                             setAttribute("android:layout_width", "fill_parent")
