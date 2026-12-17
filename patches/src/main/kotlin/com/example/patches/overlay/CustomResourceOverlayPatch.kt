@@ -470,8 +470,9 @@ val customResourceOverlayPatch = resourcePatch(
                     val tv = textViews.item(i) as? Element ?: continue
                     val id = tv.getAttribute("android:id")
 
-                    // 縮減左側標題欄寬度並改為靠左對齊（84dip 剛好容納 18sp 的 4 個中文字不換行）
-                    if (tv.getAttribute("android:layout_width") == "95.0dip") {
+                    // 縮減左側標題欄寬度並改為靠左對齊（相容 95dp / 95.0dp / 95.0dip）
+                    val widthAttr = tv.getAttribute("android:layout_width")
+                    if (widthAttr.startsWith("95") || tv.getAttribute("android:gravity").contains("right")) {
                         tv.setAttribute("android:layout_width", "84.0dip")
                         tv.setAttribute("android:gravity", "left")
                     }
