@@ -510,6 +510,9 @@ val customResourceOverlayPatch = resourcePatch(
         val targetLayoutNames = linkedSetOf(
             "fragment_labor.xml",
             "fragment_ftr.xml",
+            "fragment_epbb_reply.xml",
+            "fragment_paper_notes.xml",
+            "fragment_supermarket.xml",
         )
         layoutDir.listFiles()
             ?.filter { it.isFile && it.extension == "xml" }
