@@ -1,3 +1,9 @@
+## [1.7.40](https://github.com/henry10100/Fujifilm-app/compare/v1.7.39...v1.7.40) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* 簡化補丁開關 ([1c456f2](https://github.com/henry10100/Fujifilm-app/commit/1c456f2a96709b2a550470a241ba8c0e7ea51ada))
+
 ## [1.7.39](https://github.com/henry10100/Fujifilm-app/compare/v1.7.38...v1.7.39) (2026-12-17)
 
 ### 🐛 Bug Fixes
