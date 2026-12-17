@@ -1,3 +1,9 @@
+## [1.7.39](https://github.com/henry10100/Fujifilm-app/compare/v1.7.38...v1.7.39) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* 新增日報作業直接返回 ([17ae560](https://github.com/henry10100/Fujifilm-app/commit/17ae5609320a7819f76ce5294cc76c1de708dc52))
+
 ## [1.7.38](https://github.com/henry10100/Fujifilm-app/compare/v1.7.37...v1.7.38) (2026-12-17)
 
 ### 🐛 Bug Fixes
