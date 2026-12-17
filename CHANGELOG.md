@@ -1,3 +1,9 @@
+## [1.7.42](https://github.com/henry10100/Fujifilm-app/compare/v1.7.41...v1.7.42) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* 獨立單筆補丁 ([275bb2a](https://github.com/henry10100/Fujifilm-app/commit/275bb2acee22b9a495e6fefe9b4b94521a2c5f5e))
+
 ## [1.7.41](https://github.com/henry10100/Fujifilm-app/compare/v1.7.40...v1.7.41) (2026-12-17)
 
 ### 🐛 Bug Fixes

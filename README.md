@@ -19,11 +19,11 @@ Click the button below, or manually add this repo url to Morphe Manager: https:/
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.7.41](https://github.com/henry10100/Fujifilm-app/releases/tag/v1.7.41)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**5 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.7.42](https://github.com/henry10100/Fujifilm-app/releases/tag/v1.7.42)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**6 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | [**Xerox Service**](PATCHES.md#xerox-service-comxeroxservice) | 5 | — | [`com.xerox.service`](https://play.google.com/store/apps/details?id=com.xerox.service) |
+| 1 | [**Xerox Service**](PATCHES.md#xerox-service-comxeroxservice) | 6 | — | [`com.xerox.service`](https://play.google.com/store/apps/details?id=com.xerox.service) |
 <!-- PATCHES_END -->
 
 ### 🛠️ Building locally
