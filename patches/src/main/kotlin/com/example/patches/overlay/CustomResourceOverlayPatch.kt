@@ -212,8 +212,6 @@ val customResourceOverlayPatch = resourcePatch(
         // =================================================================
         // 步驟 2.6：將 listview01.png 與 listview02.png 替換為支援深／淺色自動切換的 XML
         // =================================================================
-        // 1. 必須先刪除所有 drawable 資料夾裡的舊版 PNG（含 .9.png），
-        //    否則打包時 AAPT2 會報「重複資源 (Duplicate resource)」錯誤
         resDir.listFiles()
             ?.filter { it.isDirectory && (it.name == "drawable" || it.name.startsWith("drawable-")) }
             ?.forEach { dir ->
@@ -223,7 +221,6 @@ val customResourceOverlayPatch = resourcePatch(
                 dir.resolve("listview02.9.png").takeIf { it.exists() }?.delete()
             }
 
-        // 2. 建立平時狀態動態色碼的 res/drawable/listview01.xml
         val listview01Xml = get("res/drawable/listview01.xml")
         listview01Xml.parentFile?.mkdirs()
         listview01Xml.writeText(
@@ -239,7 +236,6 @@ val customResourceOverlayPatch = resourcePatch(
             """.trimIndent(),
         )
 
-        // 3. 建立按壓／選取狀態動態色碼的 res/drawable/listview02.xml
         val listview02Xml = get("res/drawable/listview02.xml")
         listview02Xml.parentFile?.mkdirs()
         listview02Xml.writeText(
@@ -255,7 +251,6 @@ val customResourceOverlayPatch = resourcePatch(
             """.trimIndent(),
         )
 
-        // 自動找出所有直接使用 @drawable/listview01 的版面，將文字改為高對比動態色碼
         val layoutDir = get("res/layout")
         layoutDir.listFiles()
             ?.filter { it.isFile && it.extension == "xml" && it.readText().contains("@drawable/listview01") }
@@ -295,12 +290,10 @@ val customResourceOverlayPatch = resourcePatch(
                     tv.setAttribute("android:visibility", "gone")
                 }
 
-                // 左側標籤改用動態色碼
                 if (id.isEmpty() && tv.getAttribute("android:text").startsWith("@string/")) {
                     tv.setAttribute("android:textColor", "@color/custom_task_label_text")
                 }
 
-                // 資料顯示框改用動態色碼
                 if (id.startsWith("@id/taskDetail_")) {
                     tv.setAttribute("android:paddingLeft", "8.0dip")
                     tv.setAttribute("android:paddingRight", "8.0dip")
@@ -309,7 +302,6 @@ val customResourceOverlayPatch = resourcePatch(
                     tv.setAttribute("android:textColor", "@color/custom_task_value_text")
                 }
 
-                // 「行動日報」欄位改用動態亮／深藍
                 if (id == "@id/taskDetail_10") {
                     tv.setAttribute("android:textColor", "@color/custom_task_link_text")
                 }
@@ -372,17 +364,14 @@ val customResourceOverlayPatch = resourcePatch(
                     val tv = textViews.item(i) as? Element ?: continue
                     val id = tv.getAttribute("android:id")
 
-                    // 隱藏底部多餘的佔位文字「領用狀態」
                     if (id == "@id/blankView") {
                         tv.setAttribute("android:visibility", "gone")
                     }
 
-                    // 左側標籤改用動態色碼
                     if (id.isEmpty() && tv.getAttribute("android:text").startsWith("@string/")) {
                         tv.setAttribute("android:textColor", "@color/custom_task_label_text")
                     }
 
-                    // 資料顯示框改用動態色碼與一致內距
                     if (id.startsWith("@id/large_data_")) {
                         tv.setAttribute("android:paddingLeft", "8.0dip")
                         tv.setAttribute("android:paddingRight", "8.0dip")
@@ -392,7 +381,6 @@ val customResourceOverlayPatch = resourcePatch(
                     }
                 }
 
-                // 回收地址 (@id/large_data_04) 與聯絡方式 (@id/large_data_05, @id/large_data_06) 輸入框提高對比
                 val editTexts = doc.getElementsByTagName("EditText")
                 for (i in 0 until editTexts.length) {
                     val et = editTexts.item(i) as? Element ?: continue
@@ -421,12 +409,10 @@ val customResourceOverlayPatch = resourcePatch(
                     val tv = textViews.item(i) as? Element ?: continue
                     val id = tv.getAttribute("android:id")
 
-                    // 頂部「點擊後 開始掃描」與左側標籤改用動態色碼
                     if (id == "@id/qrcode_00" || (id.isEmpty() && tv.getAttribute("android:text").startsWith("@string/"))) {
                         tv.setAttribute("android:textColor", "@color/custom_task_label_text")
                     }
 
-                    // 資料顯示框 (@id/qrcode_01 ~ @id/qrcode_06) 覆蓋原本寫死的 #ff404040
                     if (id.startsWith("@id/qrcode_") && id != "@id/qrcode_00") {
                         tv.setAttribute("android:paddingLeft", "8.0dip")
                         tv.setAttribute("android:paddingRight", "8.0dip")
@@ -521,34 +507,42 @@ val customResourceOverlayPatch = resourcePatch(
             }
         }
 
-        // 3. 透過 document() 解碼掃描所有 res/layout/*.xml，一次替換 4 種上下一步按鈕
+        // 3. 透過 document() 解碼掃描所有 res/layout/*.xml（全標籤 + 全屬性 + ID 備援 + 底部防遮擋留白）
         layoutDir.listFiles()
             ?.filter { it.isFile && it.extension == "xml" }
             ?.forEach { layoutFile ->
                 document("res/layout/${layoutFile.name}").use { doc ->
                     val navTargets = mutableListOf<Array<Any>>()
+                    val allNodes = doc.getElementsByTagName("*")
 
-                    // 同時掃描 ImageView、ImageButton 與 Button
-                    listOf("ImageView", "ImageButton", "Button").forEach { tagName ->
-                        val nodes = doc.getElementsByTagName(tagName)
-                        for (i in 0 until nodes.length) {
-                            val el = nodes.item(i) as? Element ?: continue
-                            val attrs = listOf(
-                                el.getAttribute("android:src"),
-                                el.getAttribute("android:background"),
-                                el.getAttribute("app:srcCompat"),
-                            )
-                            when {
-                                attrs.any { it.endsWith("/mobile_front") } ->
-                                    navTargets.add(arrayOf(el, "← 上一步", "@color/custom_task_value_text", false))
-                                attrs.any { it.endsWith("/mobile_next") } ->
-                                    navTargets.add(arrayOf(el, "下一步 →", "@color/custom_task_link_text", false))
-                                attrs.any { it.endsWith("/mobile_fullfront") } ->
-                                    navTargets.add(arrayOf(el, "← 上一步", "@color/custom_task_value_text", true))
-                                attrs.any { it.endsWith("/mobile_fullnext") } ->
-                                    navTargets.add(arrayOf(el, "下一步 →", "@color/custom_task_link_text", true))
-                            }
+                    for (i in 0 until allNodes.length) {
+                        val el = allNodes.item(i) as? Element ?: continue
+                        if (el.tagName.endsWith("Layout") || el.tagName.endsWith("ScrollView")) continue
+
+                        val attrValues = mutableListOf<String>()
+                        val attrs = el.attributes
+                        for (j in 0 until attrs.length) {
+                            attrValues.add(attrs.item(j).nodeValue.orEmpty())
                         }
+                        val idLower = el.getAttribute("android:id").lowercase()
+
+                        when {
+                            attrValues.any { it.contains("mobile_fullfront") } ->
+                                navTargets.add(arrayOf(el, "← 上一步", "@color/custom_task_value_text", true))
+                            attrValues.any { it.contains("mobile_fullnext") } ->
+                                navTargets.add(arrayOf(el, "下一步 →", "@color/custom_task_link_text", true))
+                            attrValues.any { it.contains("mobile_front") } || idLower.contains("frontbtn") ->
+                                navTargets.add(arrayOf(el, "← 上一步", "@color/custom_task_value_text", false))
+                            attrValues.any { it.contains("mobile_next") } || idLower.contains("nextbtn") ->
+                                navTargets.add(arrayOf(el, "下一步 →", "@color/custom_task_link_text", false))
+                        }
+                    }
+
+                    if (navTargets.isNotEmpty()) {
+                        // 為所有包含上下一步按鈕的頁面加上底部留白，避免被底部導覽列遮擋
+                        val root = doc.documentElement
+                        root.setAttribute("android:paddingBottom", "80.0dip")
+                        root.setAttribute("android:clipToPadding", "false")
                     }
 
                     navTargets.forEach { target ->
@@ -560,7 +554,6 @@ val customResourceOverlayPatch = resourcePatch(
 
                         val hasWeight = btn.getAttribute("android:layout_weight").isNotEmpty()
                         val origMarginTop = btn.getAttribute("android:layout_marginTop").ifEmpty { "20.0dip" }
-                        val origMarginBottom = btn.getAttribute("android:layout_marginBottom").ifEmpty { "50.0dip" }
 
                         val frame = doc.createElement("FrameLayout").apply {
                             when {
@@ -580,7 +573,7 @@ val customResourceOverlayPatch = resourcePatch(
                             }
                             setAttribute("android:layout_height", "48.0dip")
                             setAttribute("android:layout_marginTop", origMarginTop)
-                            setAttribute("android:layout_marginBottom", origMarginBottom)
+                            setAttribute("android:layout_marginBottom", "24.0dip")
                             if (!isFullWidth) {
                                 if (label.contains("上一步")) {
                                     setAttribute("android:layout_marginRight", "6.0dip")
@@ -597,7 +590,7 @@ val customResourceOverlayPatch = resourcePatch(
                         btn.removeAttribute("android:layout_weight")
                         btn.removeAttribute("android:layout_marginTop")
                         btn.removeAttribute("android:layout_marginBottom")
-                        if (btn.tagName != "Button") {
+                        if (!btn.tagName.endsWith("Button") || btn.tagName.endsWith("ImageButton")) {
                             btn.setAttribute("android:scaleType", "fitXY")
                         }
                         frame.appendChild(btn)
@@ -610,6 +603,7 @@ val customResourceOverlayPatch = resourcePatch(
                             setAttribute("android:textSize", "18.0sp")
                             setAttribute("android:textStyle", "bold")
                             setAttribute("android:textColor", textColor)
+                            setAttribute("android:elevation", "4.0dip")
                             setAttribute("android:clickable", "false")
                             setAttribute("android:focusable", "false")
                         }
@@ -643,7 +637,6 @@ val customResourceOverlayPatch = resourcePatch(
                     val tv = textViews.item(i) as? Element ?: continue
                     val id = tv.getAttribute("android:id")
 
-                    // 縮減左側標題欄寬度並改為靠左對齊（相容 95dp / 95.0dp / 95.0dip）
                     val widthAttr = tv.getAttribute("android:layout_width")
                     if (widthAttr.startsWith("95") || tv.getAttribute("android:gravity").contains("right")) {
                         tv.setAttribute("android:layout_width", "84.0dip")
@@ -651,11 +644,9 @@ val customResourceOverlayPatch = resourcePatch(
                     }
 
                     when {
-                        // 隱藏頂部多餘的 20dp 空白佔位
                         id == "@id/debriefFtr_00" -> {
                             tv.setAttribute("android:visibility", "gone")
                         }
-                        // 左側標籤與區塊標題（「問題處置與說明(供客戶用)」）
                         id.startsWith("@id/debriefFtr_name_") ||
                             id == "@id/msg" ||
                             (id.isEmpty() && tv.getAttribute("android:text").startsWith("@string/")) -> {
@@ -666,7 +657,6 @@ val customResourceOverlayPatch = resourcePatch(
                                 tv.setAttribute("android:layout_marginBottom", "4.0dip")
                             }
                         }
-                        // 唯讀資料顯示框（故障原因、處理動作）
                         id in valueTextIds -> {
                             tv.setAttribute("android:textSize", ftrTextSize)
                             tv.setAttribute("android:textColor", "@color/custom_task_value_text")
@@ -675,7 +665,6 @@ val customResourceOverlayPatch = resourcePatch(
                             tv.setAttribute("android:paddingTop", "4.0dip")
                             tv.setAttribute("android:paddingBottom", "4.0dip")
                         }
-                        // 「CWIS回報，請點我」比照行動日報套用連結藍字
                         id == "@id/debriefFtr_09" -> {
                             tv.setAttribute("android:textSize", ftrTextSize)
                             tv.setAttribute("android:textColor", "@color/custom_task_link_text")
@@ -700,11 +689,9 @@ val customResourceOverlayPatch = resourcePatch(
                     et.setAttribute("android:paddingTop", "4.0dip")
                     et.setAttribute("android:paddingBottom", "4.0dip")
 
-                    // 問題位置左右兩格改為 0dip + weight=1，確保嚴格 50/50 等寬
                     if (id == "@id/debriefFtr_01" || id == "@id/debriefFtr_02") {
                         et.setAttribute("android:layout_width", "0.0dip")
                     }
-                    // 多行輸入框（問題說明、問題處置）文字靠左上對齊，並由 80dip 加高約 1.2 行至 112dip
                     if (id == "@id/debriefFtr_07" || id == "@id/debriefFtr_08") {
                         et.setAttribute("android:gravity", "top|left")
                         et.setAttribute("android:layout_height", "112.0dip")
@@ -742,7 +729,6 @@ val customResourceOverlayPatch = resourcePatch(
                     val firstRow = hasBtn.parentNode as? Element
                     val secondRow = noBtn.parentNode as? Element
                     if (firstRow != null && secondRow != null && firstRow != secondRow) {
-                        // 將「否」移至第一排右側並移除空的第二排
                         secondRow.removeChild(noBtn)
                         firstRow.appendChild(noBtn)
                         secondRow.parentNode?.removeChild(secondRow)
@@ -776,7 +762,6 @@ val customResourceOverlayPatch = resourcePatch(
         val activityMainFile = get("res/layout/activity_main.xml")
         if (activityMainFile.exists()) {
             document("res/layout/activity_main.xml").use { doc ->
-                // 移除外層容器原本的 10dip 上方留白
                 (doc.documentElement as? Element)?.setAttribute("android:paddingTop", "0.0dip")
             }
         }
@@ -796,7 +781,6 @@ val customResourceOverlayPatch = resourcePatch(
                         when (rb.getAttribute("android:id")) {
                             "@id/record" -> {
                                 if (showSingleRecordButton == true) {
-                                    // 開啟選項時：將「單筆」美化為低調的次要按鈕，方便無行程時進入除錯
                                     rb.setAttribute("android:visibility", "visible")
                                     rb.setAttribute("android:button", "@null")
                                     rb.setAttribute("android:text", "單筆")
@@ -814,12 +798,10 @@ val customResourceOverlayPatch = resourcePatch(
                                     rb.setAttribute("android:layout_marginTop", "4.0dip")
                                     rb.setAttribute("android:layout_marginBottom", "4.0dip")
                                 } else {
-                                    // 預設關閉：隱藏「單筆」（不直接刪除節點，避免 Java 端 findViewById 閃退）
                                     rb.setAttribute("android:visibility", "gone")
                                 }
                             }
                             "@id/page" -> {
-                                // 保留 RadioButton 型別避免轉型閃退，外觀改為「更新行程」按鈕
                                 rb.setAttribute("android:button", "@null")
                                 rb.setAttribute("android:text", "更新行程")
                                 rb.setAttribute("android:textSize", "16.0sp")
@@ -862,7 +844,6 @@ val customResourceOverlayPatch = resourcePatch(
                         }
                     }
 
-                    // 為行程列表底部預留緩衝空間，避免最後一筆被底部導覽列遮擋
                     listOf("ListView", "ExpandableListView").forEach { tagName ->
                         val lists = doc.getElementsByTagName(tagName)
                         for (i in 0 until lists.length) {
@@ -889,7 +870,6 @@ val customResourceOverlayPatch = resourcePatch(
             }
         }
 
-        // 大型零件通知單列卡片 (notice_item.xml) 文字高對比與內距調整
         val noticeItemFile = get("res/layout/notice_item.xml")
         if (noticeItemFile.exists()) {
             document("res/layout/notice_item.xml").use { doc ->
@@ -909,7 +889,6 @@ val customResourceOverlayPatch = resourcePatch(
             }
         }
 
-        // 移除大型零件通知外層 (notice.xml) 的左側單邊空隙並統一底色
         val noticeLayoutFile = get("res/layout/notice.xml")
         if (noticeLayoutFile.exists()) {
             document("res/layout/notice.xml").use { doc ->
