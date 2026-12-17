@@ -17,7 +17,17 @@ val machineCardDarkModePatch = resourcePatch(
     )
 
     execute {
-        // 1. 建立 res/values-night/colors.xml
+        // 1. 在 res/values/colors.xml 補上次要按鈕專用色（淺色模式維持原色）
+        document("res/values/colors.xml").use { doc ->
+            val resources = doc.getElementsByTagName("resources").item(0) as Element
+            val btnSecondaryBg = doc.createElement("color").apply {
+                setAttribute("name", "btn_secondary_bg")
+                textContent = "#fff5f5f5"
+            }
+            resources.appendChild(btnSecondaryBg)
+        }
+
+        // 2. 建立 res/values-night/colors.xml
         val nightColorsFile: File = get("res/values-night/colors.xml")
         nightColorsFile.parentFile?.mkdirs()
         nightColorsFile.writeText(
@@ -33,11 +43,12 @@ val machineCardDarkModePatch = resourcePatch(
                 <color name="gray_565656">#ffb0b0b0</color>
                 <color name="gray_aaaaaa">#ff888888</color>
                 <color name="gray_dddddd">#ff333333</color>
+                <color name="btn_secondary_bg">#ff383838</color>
             </resources>
             """.trimIndent()
         )
 
-        // 2. 修正 res/values/styles.xml
+        // 3. 修正 res/values/styles.xml
         document("res/values/styles.xml").use { doc ->
             val styles = doc.getElementsByTagName("style")
             for (i in 0 until styles.length) {
@@ -45,7 +56,6 @@ val machineCardDarkModePatch = resourcePatch(
                 val styleName = style.getAttribute("name")
 
                 when {
-                    // 將寫死的 @android:color/black 改為 @color/black，才能跟著 values-night 切換
                     styleName.startsWith("black_") -> {
                         val items = style.getElementsByTagName("item")
                         for (j in 0 until items.length) {
@@ -58,7 +68,6 @@ val machineCardDarkModePatch = resourcePatch(
                         }
                     }
 
-                    // 修正主主題：固定白字與黑色狀態列
                     styleName == "Theme.MachineCard" -> {
                         val items = style.getElementsByTagName("item")
                         for (j in 0 until items.length) {
@@ -70,7 +79,6 @@ val machineCardDarkModePatch = resourcePatch(
                         }
                     }
 
-                    // 讓彈窗與底部選單也支援深淺色
                     styleName == "DialogCustom" -> {
                         style.setAttribute("parent", "@style/Theme.AppCompat.DayNight.Dialog.Alert")
                     }
@@ -81,7 +89,7 @@ val machineCardDarkModePatch = resourcePatch(
             }
         }
 
-        // 3. 修正 fragment_sign.xml（客戶簽名頁）
+        // 4. 修正 fragment_sign.xml（客戶簽名頁）
         document("res/layout/fragment_sign.xml").use { doc ->
             val nodes = doc.getElementsByTagName("*")
             for (i in 0 until nodes.length) {
@@ -94,26 +102,26 @@ val machineCardDarkModePatch = resourcePatch(
                     "@id/tv_meterInfoTitle",
                     "@id/tv_taskInfoTitle",
                     "@id/tv_otherTaskTitle" -> el.setAttribute("app:drawableTint", "@color/black")
+                    "@id/btn_addOtherTask",
+                    "@id/btn_addSign" -> el.setAttribute("app:backgroundTint", "@color/btn_secondary_bg")
                 }
             }
         }
 
-        // 4. 修正 activity_sign.xml（線上簽名頁）
+        // 5. 修正 activity_sign.xml（線上簽名頁）
         document("res/layout/activity_sign.xml").use { doc ->
             val nodes = doc.getElementsByTagName("*")
             for (i in 0 until nodes.length) {
                 val el = nodes.item(i) as? Element ?: continue
                 when (el.getAttribute("android:id")) {
-                    // 簽名區域改回純白底
                     "@id/cl_sign" -> el.setAttribute("android:background", "@android:color/white")
-                    // 關閉圖示與清除簽名圖示改為跟著深淺色切換
                     "@id/iv_signClose" -> el.setAttribute("android:tint", "@color/black")
                     "@id/tv_signClear" -> el.setAttribute("app:drawableTint", "@color/black")
                 }
             }
         }
 
-        // 5. 修正 fragment_card_info.xml（保養卡資料輸入頁）
+        // 6. 修正 fragment_card_info.xml（保養卡資料輸入頁）
         document("res/layout/fragment_card_info.xml").use { doc ->
             val nodes = doc.getElementsByTagName("*")
             for (i in 0 until nodes.length) {
