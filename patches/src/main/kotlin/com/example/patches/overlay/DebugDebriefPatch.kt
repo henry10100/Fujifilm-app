@@ -6,6 +6,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -36,9 +37,7 @@ val debugDebriefPatch = bytecodePatch(
         if (enableDebugDebrief != true) return@execute
 
         // 1. 確保無行程（masterVO == null）時，onCreateView 仍會初始化按鈕與點擊事件
-        val fragmentClass = classes.firstOrNull { it.type == TASK_DETAIL_FRAGMENT }
-            ?: throw PatchException("找不到 TaskDetailFragment")
-
+        val fragmentClass = mutableClassDefBy(TASK_DETAIL_FRAGMENT)
         val onCreateViewMethod = fragmentClass.methods.firstOrNull { it.name == "onCreateView" }
             ?: throw PatchException("找不到 TaskDetailFragment.onCreateView")
 
@@ -62,18 +61,28 @@ val debugDebriefPatch = bytecodePatch(
             """.trimIndent(),
         )
 
-        // 2. 找出 taskDebrief 對應的 OnClickListener 匿名類別（特徵：內部字串包含 "ACTION_TASK" 與 "superTask"）
-        val debriefClickClass = classes.firstOrNull { cls ->
-            cls.type.startsWith("Lcom/xerox/service/ui/home/TaskDetailFragment$") &&
-                cls.methods.any { method ->
+        // 2. 找出 taskDebrief 對應的 OnClickListener 匿名類別（特徵：內部字串包含 "superTask"）
+        var debriefClickClassDef: ClassDef? = null
+        classDefForEach { cls ->
+            if (debriefClickClassDef != null) return@classDefForEach
+            if (cls.type.startsWith("Lcom/xerox/service/ui/home/TaskDetailFragment$")) {
+                val hasSuperTask = cls.methods.any { method ->
                     method.name == "onClick" &&
                         method.implementation?.instructions?.any { inst ->
                             val ref = (inst as? ReferenceInstruction)?.reference as? StringReference
                             ref?.string == "superTask"
                         } == true
                 }
-        } ?: throw PatchException("找不到 taskDebrief 的 OnClickListener 匿名類別")
+                if (hasSuperTask) {
+                    debriefClickClassDef = cls
+                }
+            }
+        }
 
+        val targetClassDef = debriefClickClassDef
+            ?: throw PatchException("找不到 taskDebrief 的 OnClickListener 匿名類別")
+
+        val debriefClickClass = mutableClassDefBy(targetClassDef)
         val onClickMethod = debriefClickClass.methods.first { it.name == "onClick" }
         val outerField = debriefClickClass.fields.firstOrNull { it.type == TASK_DETAIL_FRAGMENT }
             ?: throw PatchException("找不到 ${debriefClickClass.type} 的外部類別參照欄位")
