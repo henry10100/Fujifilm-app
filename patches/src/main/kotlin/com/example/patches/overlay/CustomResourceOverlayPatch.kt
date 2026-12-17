@@ -40,7 +40,6 @@ val customResourceOverlayPatch = resourcePatch(
             "drawable/service_icon.png",
             "drawable/button03.png",
             "drawable/button05.png",
-            "drawable/button_meter.png",
             "drawable/large02.png",
             "drawable/large03.png",
             "drawable/large04.png",
@@ -336,7 +335,7 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
-        // 步驟 3.5：將相同配色套用至 large_item.xml、qrcode.xml、上下一步按鈕與 fragment_ftr.xml
+        // 步驟 3.5：將相同配色套用至 large_item.xml、qrcode.xml、上下一步／抄錶按鈕與 fragment_ftr.xml
         // =================================================================
         val largeItemFile = get("res/layout/large_item.xml")
         if (largeItemFile.exists()) {
@@ -433,8 +432,14 @@ val customResourceOverlayPatch = resourcePatch(
             )
         }
 
-        // 1. 刪除所有 drawable 資料夾內的 4 張舊版上下一步 PNG
-        val navDrawables = listOf("mobile_front", "mobile_next", "mobile_fullfront", "mobile_fullnext")
+        // 1. 刪除所有 drawable 資料夾內的舊版上下一步與儲存抄錶 PNG
+        val navDrawables = listOf(
+            "mobile_front",
+            "mobile_next",
+            "mobile_fullfront",
+            "mobile_fullnext",
+            "button_meter",
+        )
         resDir.listFiles()
             ?.filter { it.isDirectory && (it.name == "drawable" || it.name.startsWith("drawable-")) }
             ?.forEach { dir ->
@@ -443,7 +448,7 @@ val customResourceOverlayPatch = resourcePatch(
                 }
             }
 
-        // 2. 建立 4 份支援深／淺色自動切換的按鈕背景 XML（加上預設尺寸防止縮成 0dp）
+        // 2. 建立支援深／淺色自動切換的按鈕背景 XML（加上預設尺寸防止縮成 0dp）
         val frontBtnXmlContent = """
             <?xml version="1.0" encoding="utf-8"?>
             <selector xmlns:android="http://schemas.android.com/apk/res/android">
@@ -494,20 +499,23 @@ val customResourceOverlayPatch = resourcePatch(
                 writeText(frontBtnXmlContent)
             }
         }
-        listOf("mobile_next", "mobile_fullnext").forEach { name ->
+        listOf("mobile_next", "mobile_fullnext", "button_meter").forEach { name ->
             get("res/drawable/$name.xml").apply {
                 parentFile?.mkdirs()
                 writeText(nextBtnXmlContent)
             }
         }
 
-        // 3. 處理所有包含上下一步按鈕的頁面（明確包含已知頁面 + 自動掃描其餘頁面 + 底部防遮擋留白）
+        // 3. 處理所有包含上下一步／儲存抄錶按鈕的頁面（明確包含已知頁面 + 自動掃描其餘頁面 + 底部防遮擋留白）
         val targetLayoutNames = linkedSetOf(
             "fragment_labor.xml",
             "fragment_ftr.xml",
             "fragment_epbb_reply.xml",
             "fragment_paper_notes.xml",
             "fragment_supermarket.xml",
+            "meter.xml",
+            "activity_meter.xml",
+            "fragment_meter.xml",
         )
         layoutDir.listFiles()
             ?.filter { it.isFile && it.extension == "xml" }
@@ -536,6 +544,8 @@ val customResourceOverlayPatch = resourcePatch(
                             navTargets.add(arrayOf(iv, "← 上一步", "@color/custom_task_value_text", false))
                         src == "@drawable/mobile_next" || bg == "@drawable/mobile_next" || id == "@id/ftrNextBtn" ->
                             navTargets.add(arrayOf(iv, "下一步 →", "@color/custom_task_value_text", false))
+                        src == "@drawable/button_meter" || bg == "@drawable/button_meter" || id == "@id/meterBtn" ->
+                            navTargets.add(arrayOf(iv, "儲存抄錶作業", "@color/custom_task_value_text", true))
                     }
                 }
 
