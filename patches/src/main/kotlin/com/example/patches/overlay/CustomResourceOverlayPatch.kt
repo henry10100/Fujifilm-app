@@ -448,6 +448,8 @@ val customResourceOverlayPatch = resourcePatch(
         val ftrFile = get("res/layout/fragment_ftr.xml")
         if (ftrFile.exists()) {
             document("res/layout/fragment_ftr.xml").use { doc ->
+                val ftrTextSize = "18.0sp" // 若要再更大可直接改 "20.0sp"
+
                 val scrollView = doc.documentElement
                 scrollView.setAttribute("android:background", "@color/custom_app_background")
 
@@ -461,12 +463,18 @@ val customResourceOverlayPatch = resourcePatch(
                     setAttribute("android:paddingBottom", "80.0dip")
                 }
 
-                // 1. 統一 TextView（左側標籤、資料框與連結字）
+                // 1. 統一 TextView（左側標題靠左對齊、資料框與連結字放大）
                 val valueTextIds = setOf("@id/debriefFtr_03", "@id/debriefFtr_04")
                 val textViews = doc.getElementsByTagName("TextView")
                 for (i in 0 until textViews.length) {
                     val tv = textViews.item(i) as? Element ?: continue
                     val id = tv.getAttribute("android:id")
+
+                    // 縮減左側標題欄寬度並改為靠左對齊（84dip 剛好容納 18sp 的 4 個中文字不換行）
+                    if (tv.getAttribute("android:layout_width") == "95.0dip") {
+                        tv.setAttribute("android:layout_width", "84.0dip")
+                        tv.setAttribute("android:gravity", "left")
+                    }
 
                     when {
                         // 隱藏頂部多餘的 20dp 空白佔位
@@ -477,7 +485,7 @@ val customResourceOverlayPatch = resourcePatch(
                         id.startsWith("@id/debriefFtr_name_") ||
                             id == "@id/msg" ||
                             (id.isEmpty() && tv.getAttribute("android:text").startsWith("@string/")) -> {
-                            tv.setAttribute("android:textSize", "16.0sp")
+                            tv.setAttribute("android:textSize", ftrTextSize)
                             tv.setAttribute("android:textColor", "@color/custom_task_label_text")
                             if (id == "@id/msg") {
                                 tv.setAttribute("android:layout_marginTop", "16.0dip")
@@ -486,7 +494,7 @@ val customResourceOverlayPatch = resourcePatch(
                         }
                         // 唯讀資料顯示框（故障原因、處理動作）
                         id in valueTextIds -> {
-                            tv.setAttribute("android:textSize", "16.0sp")
+                            tv.setAttribute("android:textSize", ftrTextSize)
                             tv.setAttribute("android:textColor", "@color/custom_task_value_text")
                             tv.setAttribute("android:paddingLeft", "8.0dip")
                             tv.setAttribute("android:paddingRight", "8.0dip")
@@ -495,7 +503,7 @@ val customResourceOverlayPatch = resourcePatch(
                         }
                         // 「CWIS回報，請點我」比照行動日報套用連結藍字
                         id == "@id/debriefFtr_09" -> {
-                            tv.setAttribute("android:textSize", "16.0sp")
+                            tv.setAttribute("android:textSize", ftrTextSize)
                             tv.setAttribute("android:textColor", "@color/custom_task_link_text")
                             tv.setAttribute("android:paddingLeft", "8.0dip")
                             tv.setAttribute("android:paddingRight", "8.0dip")
@@ -505,12 +513,12 @@ val customResourceOverlayPatch = resourcePatch(
                     }
                 }
 
-                // 2. 統一 EditText（內距、字色、大小與對齊）
+                // 2. 統一 EditText（內距、字色、放大字體與對齊）
                 val editTexts = doc.getElementsByTagName("EditText")
                 for (i in 0 until editTexts.length) {
                     val et = editTexts.item(i) as? Element ?: continue
                     val id = et.getAttribute("android:id")
-                    et.setAttribute("android:textSize", "16.0sp")
+                    et.setAttribute("android:textSize", ftrTextSize)
                     et.setAttribute("android:textColor", "@color/custom_task_value_text")
                     et.setAttribute("android:textColorHint", "@color/custom_task_label_text")
                     et.setAttribute("android:paddingLeft", "8.0dip")
@@ -528,7 +536,7 @@ val customResourceOverlayPatch = resourcePatch(
                     }
                 }
 
-                // 3. 將「使用工具」(@id/has, @id/yes, @id/no) 合併為單列三格切換按鈕
+                // 3. 將「使用工具」(@id/has, @id/yes, @id/no) 合併為單列三格切換按鈕並同步放大
                 var hasBtn: Element? = null
                 var yesBtn: Element? = null
                 var noBtn: Element? = null
@@ -544,11 +552,11 @@ val customResourceOverlayPatch = resourcePatch(
                             rb.setAttribute("android:button", "@null")
                             rb.setAttribute("android:background", "@drawable/custom_radio_btn_bg")
                             rb.setAttribute("android:gravity", "center")
-                            rb.setAttribute("android:textSize", "16.0sp")
+                            rb.setAttribute("android:textSize", ftrTextSize)
                             rb.setAttribute("android:textColor", "@color/custom_task_value_text")
                             rb.setAttribute("android:layout_width", "0.0dip")
                             rb.setAttribute("android:minHeight", "0.0dip")
-                            rb.setAttribute("android:layout_height", "36.0dip")
+                            rb.setAttribute("android:layout_height", "40.0dip")
                             rb.setAttribute("android:paddingLeft", "6.0dip")
                             rb.setAttribute("android:paddingRight", "6.0dip")
                         }
@@ -573,12 +581,12 @@ val customResourceOverlayPatch = resourcePatch(
                         rb.setAttribute("android:button", "@null")
                         rb.setAttribute("android:background", "@drawable/custom_radio_btn_bg")
                         rb.setAttribute("android:gravity", "center")
-                        rb.setAttribute("android:textSize", "15.0sp")
+                        rb.setAttribute("android:textSize", "16.0sp")
                         rb.setAttribute("android:textColor", "@color/custom_task_value_text")
                         rb.setAttribute("android:layout_width", "0.0dip")
                         rb.setAttribute("android:layout_weight", weight)
                         rb.setAttribute("android:minHeight", "0.0dip")
-                        rb.setAttribute("android:layout_height", "36.0dip")
+                        rb.setAttribute("android:layout_height", "40.0dip")
                         rb.setAttribute("android:layout_marginTop", "5.0dip")
                         rb.setAttribute("android:paddingLeft", "4.0dip")
                         rb.setAttribute("android:paddingRight", "4.0dip")
