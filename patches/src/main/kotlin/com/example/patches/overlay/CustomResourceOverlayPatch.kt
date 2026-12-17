@@ -511,6 +511,83 @@ val customResourceOverlayPatch = resourcePatch(
             """.trimIndent(),
         )
 
+        // 自動掃描 res/layout 內所有用到 mobile_front / mobile_next 的頁面，一次套用原生按鈕與文字
+        layoutDir.listFiles()
+            ?.filter {
+                it.isFile && it.extension == "xml" &&
+                    it.readText().let { text ->
+                        text.contains("@drawable/mobile_front") || text.contains("@drawable/mobile_next")
+                    }
+            }
+            ?.forEach { layoutFile ->
+                document("res/layout/${layoutFile.name}").use { doc ->
+                    val imageViews = doc.getElementsByTagName("ImageView")
+                    val navTargets = mutableListOf<Triple<Element, String, String>>()
+                    for (i in 0 until imageViews.length) {
+                        val iv = imageViews.item(i) as? Element ?: continue
+                        val src = iv.getAttribute("android:src")
+                        val bg = iv.getAttribute("android:background")
+                        when {
+                            src == "@drawable/mobile_front" || bg == "@drawable/mobile_front" ->
+                                navTargets.add(Triple(iv, "← 上一步", "@color/custom_task_value_text"))
+                            src == "@drawable/mobile_next" || bg == "@drawable/mobile_next" ->
+                                navTargets.add(Triple(iv, "下一步 →", "@color/custom_task_link_text"))
+                        }
+                    }
+
+                    navTargets.forEach { (iv, label, textColor) ->
+                        val parent = iv.parentNode as? Element ?: return@forEach
+                        val hasWeight = iv.getAttribute("android:layout_weight").isNotEmpty()
+                        val origMarginTop = iv.getAttribute("android:layout_marginTop").ifEmpty { "20.0dip" }
+                        val origMarginBottom = iv.getAttribute("android:layout_marginBottom").ifEmpty { "50.0dip" }
+
+                        val frame = doc.createElement("FrameLayout").apply {
+                            if (hasWeight) {
+                                setAttribute("android:layout_width", "0.0dip")
+                                setAttribute("android:layout_weight", iv.getAttribute("android:layout_weight"))
+                            } else {
+                                // 若其他頁面沒有設 weight，給予固定最小寬度避免 XML shape 縮成 0
+                                val origWidth = iv.getAttribute("android:layout_width")
+                                setAttribute(
+                                    "android:layout_width",
+                                    if (origWidth == "wrap_content" || origWidth.isEmpty()) "140.0dip" else origWidth,
+                                )
+                            }
+                            setAttribute("android:layout_height", "48.0dip")
+                            setAttribute("android:layout_marginTop", origMarginTop)
+                            setAttribute("android:layout_marginBottom", origMarginBottom)
+                            if (label.contains("上一步")) {
+                                setAttribute("android:layout_marginRight", "6.0dip")
+                            } else {
+                                setAttribute("android:layout_marginLeft", "6.0dip")
+                            }
+                        }
+
+                        parent.replaceChild(frame, iv)
+                        iv.setAttribute("android:layout_width", "fill_parent")
+                        iv.setAttribute("android:layout_height", "fill_parent")
+                        iv.removeAttribute("android:layout_weight")
+                        iv.removeAttribute("android:layout_marginTop")
+                        iv.removeAttribute("android:layout_marginBottom")
+                        iv.setAttribute("android:scaleType", "fitXY")
+                        frame.appendChild(iv)
+
+                        val tv = doc.createElement("TextView").apply {
+                            setAttribute("android:layout_width", "fill_parent")
+                            setAttribute("android:layout_height", "fill_parent")
+                            setAttribute("android:gravity", "center")
+                            setAttribute("android:text", label)
+                            setAttribute("android:textSize", "18.0sp")
+                            setAttribute("android:textStyle", "bold")
+                            setAttribute("android:textColor", textColor)
+                            setAttribute("android:clickable", "false")
+                            setAttribute("android:focusable", "false")
+                        }
+                        frame.appendChild(tv)
+                    }
+                }
+            }
+
         val ftrFile = get("res/layout/fragment_ftr.xml")
         if (ftrFile.exists()) {
             document("res/layout/fragment_ftr.xml").use { doc ->
@@ -659,59 +736,6 @@ val customResourceOverlayPatch = resourcePatch(
                         rb.setAttribute("android:paddingLeft", "4.0dip")
                         rb.setAttribute("android:paddingRight", "4.0dip")
                     }
-                }
-
-                // 4. 將上一步 (@id/ftrFrontBtn) 與下一步 (@id/ftrNextBtn) 改用原生 XML 背景與清晰文字
-                val imageViews = doc.getElementsByTagName("ImageView")
-                val navTargets = mutableListOf<Triple<Element, String, String>>()
-                for (i in 0 until imageViews.length) {
-                    val iv = imageViews.item(i) as? Element ?: continue
-                    when (iv.getAttribute("android:id")) {
-                        "@id/ftrFrontBtn" -> navTargets.add(Triple(iv, "← 上一步", "@color/custom_task_value_text"))
-                        "@id/ftrNextBtn" -> navTargets.add(Triple(iv, "下一步 →", "@color/custom_task_link_text"))
-                    }
-                }
-
-                navTargets.forEach { (iv, label, textColor) ->
-                    val parent = iv.parentNode as? Element ?: return@forEach
-
-                    // 建立外層容器取代原本的 ImageView 位置（維持 weight=1 左右等寬）
-                    val frame = doc.createElement("FrameLayout").apply {
-                        setAttribute("android:layout_width", "0.0dip")
-                        setAttribute("android:layout_height", "48.0dip")
-                        setAttribute("android:layout_weight", "1.0")
-                        setAttribute("android:layout_marginTop", "20.0dip")
-                        setAttribute("android:layout_marginBottom", "50.0dip")
-                        if (label.contains("上一步")) {
-                            setAttribute("android:layout_marginRight", "6.0dip")
-                        } else {
-                            setAttribute("android:layout_marginLeft", "6.0dip")
-                        }
-                    }
-
-                    // 調整原本的 ImageView 填滿 FrameLayout（保留原始 ID 與點擊監聽）
-                    parent.replaceChild(frame, iv)
-                    iv.setAttribute("android:layout_width", "fill_parent")
-                    iv.setAttribute("android:layout_height", "fill_parent")
-                    iv.removeAttribute("android:layout_weight")
-                    iv.removeAttribute("android:layout_marginTop")
-                    iv.removeAttribute("android:layout_marginBottom")
-                    iv.setAttribute("android:scaleType", "fitXY")
-                    frame.appendChild(iv)
-
-                    // 在 ImageView 上方疊加置中文字（clickable=false 確保點擊直接透傳給底層 ImageView）
-                    val tv = doc.createElement("TextView").apply {
-                        setAttribute("android:layout_width", "fill_parent")
-                        setAttribute("android:layout_height", "fill_parent")
-                        setAttribute("android:gravity", "center")
-                        setAttribute("android:text", label)
-                        setAttribute("android:textSize", "18.0sp")
-                        setAttribute("android:textStyle", "bold")
-                        setAttribute("android:textColor", textColor)
-                        setAttribute("android:clickable", "false")
-                        setAttribute("android:focusable", "false")
-                    }
-                    frame.appendChild(tv)
                 }
             }
         }
