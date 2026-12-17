@@ -1,3 +1,9 @@
+## [1.7.48](https://github.com/henry10100/Fujifilm-app/compare/v1.7.47...v1.7.48) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* 修改錶數按鈕 ([ccbcdfe](https://github.com/henry10100/Fujifilm-app/commit/ccbcdfecd9f0034eae4dee55c2a49a78b157ae08))
+
 ## [1.7.47](https://github.com/henry10100/Fujifilm-app/compare/v1.7.46...v1.7.47) (2026-12-17)
 
 ### 🐛 Bug Fixes
