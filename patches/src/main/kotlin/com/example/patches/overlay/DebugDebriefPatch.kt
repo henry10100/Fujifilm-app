@@ -3,7 +3,6 @@ package com.example.patches.overlay
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -26,16 +25,7 @@ val debugDebriefPatch = bytecodePatch(
         )
     )
 
-    val enableDebugDebrief by booleanOption(
-        key = "enableDebugDebrief",
-        default = false,
-        title = "啟用「日報作業」除錯入口",
-        description = "開啟後，點擊任務詳情頁的「日報作業」按鈕將無條件使用假資料進入 DebriefActivity。正式使用時請關閉。",
-    )
-
     execute {
-        if (enableDebugDebrief != true) return@execute
-
         // 1. 確保無行程（masterVO == null）時，onCreateView 仍會初始化按鈕與點擊事件
         val fragmentClass = mutableClassDefBy(TASK_DETAIL_FRAGMENT)
         val onCreateViewMethod = fragmentClass.methods.firstOrNull { it.name == "onCreateView" }
