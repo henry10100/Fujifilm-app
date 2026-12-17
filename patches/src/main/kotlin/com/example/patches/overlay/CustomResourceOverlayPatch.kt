@@ -453,23 +453,23 @@ val customResourceOverlayPatch = resourcePatch(
             )
         }
 
-        // 刪除所有 drawable 資料夾內的舊版上下一步 PNG，避免與新建立的 XML 重複衝突
+        // 1. 刪除所有 drawable 資料夾內的 4 張舊版上下一步 PNG
+        val navDrawables = listOf("mobile_front", "mobile_next", "mobile_fullfront", "mobile_fullnext")
         resDir.listFiles()
             ?.filter { it.isDirectory && (it.name == "drawable" || it.name.startsWith("drawable-")) }
             ?.forEach { dir ->
-                dir.resolve("mobile_front.png").takeIf { it.exists() }?.delete()
-                dir.resolve("mobile_next.png").takeIf { it.exists() }?.delete()
+                navDrawables.forEach { name ->
+                    dir.resolve("$name.png").takeIf { it.exists() }?.delete()
+                }
             }
 
-        // 建立「上一步」背景 (res/drawable/mobile_front.xml)
-        val mobileFrontXml = get("res/drawable/mobile_front.xml")
-        mobileFrontXml.parentFile?.mkdirs()
-        mobileFrontXml.writeText(
-            """
+        // 2. 建立 4 份支援深／淺色自動切換的按鈕背景 XML（加上預設尺寸防止縮成 0dp）
+        val frontBtnXmlContent = """
             <?xml version="1.0" encoding="utf-8"?>
             <selector xmlns:android="http://schemas.android.com/apk/res/android">
                 <item android:state_pressed="true">
                     <shape android:shape="rectangle">
+                        <size android:width="140.0dip" android:height="48.0dip" />
                         <solid android:color="@color/custom_edittext_bg" />
                         <stroke android:width="1.5dip" android:color="@color/custom_edittext_stroke" />
                         <corners android:radius="10.0dip" />
@@ -477,24 +477,21 @@ val customResourceOverlayPatch = resourcePatch(
                 </item>
                 <item>
                     <shape android:shape="rectangle">
+                        <size android:width="140.0dip" android:height="48.0dip" />
                         <solid android:color="@color/custom_textview_bg" />
                         <stroke android:width="1.5dip" android:color="@color/custom_textview_stroke" />
                         <corners android:radius="10.0dip" />
                     </shape>
                 </item>
             </selector>
-            """.trimIndent(),
-        )
+        """.trimIndent()
 
-        // 建立「下一步」背景 (res/drawable/mobile_next.xml)
-        val mobileNextXml = get("res/drawable/mobile_next.xml")
-        mobileNextXml.parentFile?.mkdirs()
-        mobileNextXml.writeText(
-            """
+        val nextBtnXmlContent = """
             <?xml version="1.0" encoding="utf-8"?>
             <selector xmlns:android="http://schemas.android.com/apk/res/android">
                 <item android:state_pressed="true">
                     <shape android:shape="rectangle">
+                        <size android:width="140.0dip" android:height="48.0dip" />
                         <solid android:color="@color/custom_task_link_text" />
                         <stroke android:width="1.5dip" android:color="@color/custom_edittext_stroke" />
                         <corners android:radius="10.0dip" />
@@ -502,64 +499,88 @@ val customResourceOverlayPatch = resourcePatch(
                 </item>
                 <item>
                     <shape android:shape="rectangle">
+                        <size android:width="140.0dip" android:height="48.0dip" />
                         <solid android:color="@color/custom_edittext_bg" />
                         <stroke android:width="1.5dip" android:color="@color/custom_edittext_stroke" />
                         <corners android:radius="10.0dip" />
                     </shape>
                 </item>
             </selector>
-            """.trimIndent(),
-        )
+        """.trimIndent()
 
-        // 自動掃描 res/layout 內所有用到 mobile_front / mobile_next 的頁面，一次套用原生按鈕與文字
-        layoutDir.listFiles()
-            ?.filter {
-                it.isFile && it.extension == "xml" &&
-                    it.readText().let { text ->
-                        text.contains("@drawable/mobile_front") || text.contains("@drawable/mobile_next")
-                    }
+        listOf("mobile_front", "mobile_fullfront").forEach { name ->
+            get("res/drawable/$name.xml").apply {
+                parentFile?.mkdirs()
+                writeText(frontBtnXmlContent)
             }
+        }
+        listOf("mobile_next", "mobile_fullnext").forEach { name ->
+            get("res/drawable/$name.xml").apply {
+                parentFile?.mkdirs()
+                writeText(nextBtnXmlContent)
+            }
+        }
+
+        // 3. 透過 document() 解碼掃描所有 res/layout/*.xml，一次替換 4 種上下一步按鈕
+        layoutDir.listFiles()
+            ?.filter { it.isFile && it.extension == "xml" }
             ?.forEach { layoutFile ->
                 document("res/layout/${layoutFile.name}").use { doc ->
                     val imageViews = doc.getElementsByTagName("ImageView")
-                    val navTargets = mutableListOf<Triple<Element, String, String>>()
+                    // Array: [iv, label, textColor, isFullWidth]
+                    val navTargets = mutableListOf<Array<Any>>()
                     for (i in 0 until imageViews.length) {
                         val iv = imageViews.item(i) as? Element ?: continue
                         val src = iv.getAttribute("android:src")
                         val bg = iv.getAttribute("android:background")
                         when {
                             src == "@drawable/mobile_front" || bg == "@drawable/mobile_front" ->
-                                navTargets.add(Triple(iv, "← 上一步", "@color/custom_task_value_text"))
+                                navTargets.add(arrayOf(iv, "← 上一步", "@color/custom_task_value_text", false))
                             src == "@drawable/mobile_next" || bg == "@drawable/mobile_next" ->
-                                navTargets.add(Triple(iv, "下一步 →", "@color/custom_task_link_text"))
+                                navTargets.add(arrayOf(iv, "下一步 →", "@color/custom_task_link_text", false))
+                            src == "@drawable/mobile_fullfront" || bg == "@drawable/mobile_fullfront" ->
+                                navTargets.add(arrayOf(iv, "← 上一步", "@color/custom_task_value_text", true))
+                            src == "@drawable/mobile_fullnext" || bg == "@drawable/mobile_fullnext" ->
+                                navTargets.add(arrayOf(iv, "下一步 →", "@color/custom_task_link_text", true))
                         }
                     }
 
-                    navTargets.forEach { (iv, label, textColor) ->
+                    navTargets.forEach { target ->
+                        val iv = target[0] as Element
+                        val label = target[1] as String
+                        val textColor = target[2] as String
+                        val isFullWidth = target[3] as Boolean
                         val parent = iv.parentNode as? Element ?: return@forEach
+
                         val hasWeight = iv.getAttribute("android:layout_weight").isNotEmpty()
                         val origMarginTop = iv.getAttribute("android:layout_marginTop").ifEmpty { "20.0dip" }
                         val origMarginBottom = iv.getAttribute("android:layout_marginBottom").ifEmpty { "50.0dip" }
 
                         val frame = doc.createElement("FrameLayout").apply {
-                            if (hasWeight) {
-                                setAttribute("android:layout_width", "0.0dip")
-                                setAttribute("android:layout_weight", iv.getAttribute("android:layout_weight"))
-                            } else {
-                                // 若其他頁面沒有設 weight，給予固定最小寬度避免 XML shape 縮成 0
-                                val origWidth = iv.getAttribute("android:layout_width")
-                                setAttribute(
-                                    "android:layout_width",
-                                    if (origWidth == "wrap_content" || origWidth.isEmpty()) "140.0dip" else origWidth,
-                                )
+                            when {
+                                isFullWidth -> {
+                                    setAttribute("android:layout_width", "fill_parent")
+                                    if (hasWeight) {
+                                        setAttribute("android:layout_weight", iv.getAttribute("android:layout_weight"))
+                                    }
+                                }
+                                hasWeight -> {
+                                    setAttribute("android:layout_width", "0.0dip")
+                                    setAttribute("android:layout_weight", iv.getAttribute("android:layout_weight"))
+                                }
+                                else -> {
+                                    setAttribute("android:layout_width", "140.0dip")
+                                }
                             }
                             setAttribute("android:layout_height", "48.0dip")
                             setAttribute("android:layout_marginTop", origMarginTop)
                             setAttribute("android:layout_marginBottom", origMarginBottom)
-                            if (label.contains("上一步")) {
-                                setAttribute("android:layout_marginRight", "6.0dip")
-                            } else {
-                                setAttribute("android:layout_marginLeft", "6.0dip")
+                            if (!isFullWidth) {
+                                if (label.contains("上一步")) {
+                                    setAttribute("android:layout_marginRight", "6.0dip")
+                                } else {
+                                    setAttribute("android:layout_marginLeft", "6.0dip")
+                                }
                             }
                         }
 
