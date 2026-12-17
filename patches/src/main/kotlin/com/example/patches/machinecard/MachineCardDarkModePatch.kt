@@ -7,7 +7,12 @@ val machineCardDarkModePatch = resourcePatch(
     name = "Support Dark Mode",
     description = "為保養卡 App 加上深淺色模式支援",
 ) {
-    compatibleWith(Compatibility("com.fujifilm.machineCard"))
+    compatibleWith(
+        Compatibility(
+            name = "台灣富士軟片資訊保養卡",
+            packageName = "com.fujifilm.machineCard",
+        )
+    )
 
     execute {
         // 1. 建立 res/values-night/colors.xml
