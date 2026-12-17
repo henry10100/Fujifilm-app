@@ -1,3 +1,4 @@
+import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.resourcePatch
 import org.w3c.dom.Element
 import java.io.File
@@ -6,7 +7,7 @@ val machineCardDarkModePatch = resourcePatch(
     name = "Support Dark Mode",
     description = "為保養卡 App 加上深淺色模式支援",
 ) {
-    compatibleWith("com.fujifilm.machineCard")
+    compatibleWith(Compatibility("com.fujifilm.machineCard"))
 
     execute {
         // 1. 建立 res/values-night/colors.xml
