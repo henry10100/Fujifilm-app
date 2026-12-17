@@ -58,7 +58,7 @@ val machineCardDarkModePatch = resourcePatch(
                         }
                     }
 
-                    // 修正主主題：固定白字與黑色狀態列，避免狀態列變淺灰導致白字看不見
+                    // 修正主主題：固定白字與黑色狀態列
                     styleName == "Theme.MachineCard" -> {
                         val items = style.getElementsByTagName("item")
                         for (j in 0 until items.length) {
@@ -81,7 +81,7 @@ val machineCardDarkModePatch = resourcePatch(
             }
         }
 
-        // 3. 修正 fragment_sign.xml 中不應反轉的元件與圖示
+        // 3. 修正 fragment_sign.xml（客戶簽名頁）
         document("res/layout/fragment_sign.xml").use { doc ->
             val nodes = doc.getElementsByTagName("*")
             for (i in 0 until nodes.length) {
@@ -90,74 +90,40 @@ val machineCardDarkModePatch = resourcePatch(
                     "@id/ibtn_deleteSign" -> el.setAttribute("android:tint", "@android:color/white")
                     "@id/iv_sign" -> el.setAttribute("android:background", "@android:color/white")
                     "@id/iv_customerSign" -> el.setAttribute("android:tint", "@color/black")
+                    "@id/tv_basicInfoTitle",
+                    "@id/tv_meterInfoTitle",
+                    "@id/tv_taskInfoTitle",
+                    "@id/tv_otherTaskTitle" -> el.setAttribute("app:drawableTint", "@color/black")
                 }
             }
         }
 
-        // 4. 讓「線上簽名」畫布與簽名框維持純白底（避免黑色簽名筆跡看不見）
-        // 4-1. 若簽名框使用共用的圓角框 Drawable，將其底色改為固定純白
-        val signBorderDrawable = get("res/drawable/bg_border_gray_dddddd_radius_4.xml")
-        if (signBorderDrawable.exists()) {
-            val content = signBorderDrawable.readText()
-            if (content.contains("@color/white")) {
-                signBorderDrawable.writeText(
-                    content.replace("@color/white", "@android:color/white")
-                )
-            }
-        }
-
-        // 4-2. 處理 activity_sign.xml 裡的簽名區域（若元件底色直接寫 @color/white 或為簽名畫布）
-        val activitySignFile = get("res/layout/activity_sign.xml")
-        if (activitySignFile.exists()) {
-            document("res/layout/activity_sign.xml").use { doc ->
-                val nodes = doc.getElementsByTagName("*")
-                for (i in 0 until nodes.length) {
-                    val el = nodes.item(i) as? Element ?: continue
-                    val id = el.getAttribute("android:id")
-                    val bg = el.getAttribute("android:background")
-                    val tag = el.tagName
-
-                    val isSignArea = id.contains("sign", ignoreCase = true) ||
-                        tag.contains("sign", ignoreCase = true) ||
-                        tag.contains("paint", ignoreCase = true)
-
-                    if (isSignArea && bg == "@color/white") {
-                        el.setAttribute("android:background", "@android:color/white")
-                    }
+        // 4. 修正 activity_sign.xml（線上簽名頁）
+        document("res/layout/activity_sign.xml").use { doc ->
+            val nodes = doc.getElementsByTagName("*")
+            for (i in 0 until nodes.length) {
+                val el = nodes.item(i) as? Element ?: continue
+                when (el.getAttribute("android:id")) {
+                    // 簽名區域改回純白底
+                    "@id/cl_sign" -> el.setAttribute("android:background", "@android:color/white")
+                    // 關閉圖示與清除簽名圖示改為跟著深淺色切換
+                    "@id/iv_signClose" -> el.setAttribute("android:tint", "@color/black")
+                    "@id/tv_signClear" -> el.setAttribute("app:drawableTint", "@color/black")
                 }
             }
         }
 
-        // 5. 自動掃描所有 layout XML，替帶有 ic_ 圖示的 TextView 加上 drawableTint（支援 PNG 圖示）
-        val layoutDir = get("res/layout")
-        if (layoutDir.exists() && layoutDir.isDirectory) {
-            layoutDir.listFiles { file ->
-                file.isFile && file.name.endsWith(".xml")
-            }?.forEach { layoutFile ->
-                document("res/layout/${layoutFile.name}").use { doc ->
-                    var modified = false
-                    val textViews = doc.getElementsByTagName("TextView")
-                    for (i in 0 until textViews.length) {
-                        val tv = textViews.item(i) as? Element ?: continue
-                        val startIcon = tv.getAttribute("app:drawableStartCompat")
-                            .ifEmpty { tv.getAttribute("android:drawableStart") }
-                            .ifEmpty { tv.getAttribute("android:drawableLeft") }
-
-                        if (startIcon.startsWith("@drawable/ic_") &&
-                            !tv.hasAttribute("app:drawableTint") &&
-                            !tv.hasAttribute("android:drawableTint")
-                        ) {
-                            tv.setAttribute("app:drawableTint", "@color/black")
-                            modified = true
-                        }
-                    }
-
-                    // 確保根節點有宣告 xmlns:app，避免編譯報錯
-                    if (modified && !doc.documentElement.hasAttribute("xmlns:app")) {
-                        doc.documentElement.setAttribute(
-                            "xmlns:app",
-                            "http://schemas.android.com/apk/res-auto"
-                        )
+        // 5. 修正 fragment_card_info.xml（保養卡資料輸入頁）
+        document("res/layout/fragment_card_info.xml").use { doc ->
+            val nodes = doc.getElementsByTagName("*")
+            for (i in 0 until nodes.length) {
+                val el = nodes.item(i) as? Element ?: continue
+                when (el.getAttribute("android:id")) {
+                    "@id/tv_cardInfoUserTitle",
+                    "@id/tv_cardInfoNetworkSettingTitle",
+                    "@id/tv_cardInfoAutoReadTypeTitle",
+                    "@id/tv_cardInfoWorkStatusTitle" -> {
+                        el.setAttribute("app:drawableTint", "@color/black")
                     }
                 }
             }
