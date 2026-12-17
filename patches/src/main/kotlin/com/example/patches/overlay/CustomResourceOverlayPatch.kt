@@ -335,7 +335,7 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
-        // 步驟 3.5：將相同配色套用至 large_item.xml、qrcode.xml、上下一步／抄錶／備品按鈕與 fragment_ftr.xml
+        // 步驟 3.5：將相同配色套用至 large_item.xml、qrcode.xml、activity_spare.xml、上下一步／抄錶／備品按鈕與 fragment_ftr.xml
         // =================================================================
         val largeItemFile = get("res/layout/large_item.xml")
         if (largeItemFile.exists()) {
@@ -413,6 +413,24 @@ val customResourceOverlayPatch = resourcePatch(
                         tv.setAttribute("android:paddingBottom", "4.0dip")
                         tv.setAttribute("android:textColor", "@color/custom_task_value_text")
                     }
+                }
+            }
+        }
+
+        // 優化 activity_spare.xml：讓文字與輸入框和螢幕邊緣保持適當空間
+        val spareFile = get("res/layout/activity_spare.xml")
+        if (spareFile.exists()) {
+            document("res/layout/activity_spare.xml").use { doc ->
+                val scrollView = doc.documentElement
+                scrollView.setAttribute("android:background", "@color/custom_app_background")
+
+                val rootLayout = scrollView.getElementsByTagName("LinearLayout").item(0) as? Element
+                rootLayout?.apply {
+                    setAttribute("android:background", "@color/custom_app_background")
+                    setAttribute("android:paddingLeft", "12.0dip")
+                    setAttribute("android:paddingRight", "12.0dip")
+                    setAttribute("android:paddingTop", "8.0dip")
+                    setAttribute("android:paddingBottom", "80.0dip")
                 }
             }
         }
@@ -537,6 +555,12 @@ val customResourceOverlayPatch = resourcePatch(
                     val bg = iv.getAttribute("android:background")
                     val id = iv.getAttribute("android:id")
 
+                    // 隱藏 activity_spare.xml 最底下的第二顆「儲存備品資訊」按鈕，並不產生外層文字
+                    if (id == "@id/spareMoreBtn") {
+                        iv.setAttribute("android:visibility", "gone")
+                        continue
+                    }
+
                     when {
                         src == "@drawable/mobile_fullfront" || bg == "@drawable/mobile_fullfront" ->
                             navTargets.add(arrayOf(iv, "← 上一步", "@color/custom_task_value_text", true))
@@ -548,8 +572,7 @@ val customResourceOverlayPatch = resourcePatch(
                             navTargets.add(arrayOf(iv, "下一步 →", "@color/custom_task_value_text", false))
                         src == "@drawable/button_meter" || bg == "@drawable/button_meter" || id == "@id/meterBtn" ->
                             navTargets.add(arrayOf(iv, "儲存抄錶作業", "@color/custom_task_value_text", true))
-                        src == "@drawable/button_spartparts" || bg == "@drawable/button_spartparts" ||
-                            id == "@id/spareBtn" || id == "@id/spareMoreBtn" ->
+                        src == "@drawable/button_spartparts" || bg == "@drawable/button_spartparts" || id == "@id/spareBtn" ->
                             navTargets.add(arrayOf(iv, "儲存備品資訊", "@color/custom_task_value_text", true))
                     }
                 }
