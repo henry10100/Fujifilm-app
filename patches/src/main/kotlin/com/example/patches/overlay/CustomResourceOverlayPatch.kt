@@ -89,7 +89,6 @@ val customResourceOverlayPatch = resourcePatch(
             val localIcon = when {
                 target.isFile -> target
                 target.isDirectory -> {
-                    // 優先找資料夾內的 service_icon.png，找不到則抓該資料夾內第一個 .png 檔
                     target.resolve("service_icon.png").takeIf { it.isFile }
                         ?: target.listFiles()?.firstOrNull { it.isFile && it.extension.equals("png", ignoreCase = true) }
                         ?: throw PatchException("資料夾內找不到 service_icon.png 或任何 PNG 檔案：$userPath")
@@ -342,7 +341,7 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
-        // 步驟 3.5：將相同配色套用至 large_item.xml、qrcode.xml 與 fragment_ftr.xml
+        // 步驟 3.5：將相同配色套用至 large_item.xml、qrcode.xml、上下一步按鈕與 fragment_ftr.xml
         // =================================================================
         val largeItemFile = get("res/layout/large_item.xml")
         if (largeItemFile.exists()) {
@@ -507,110 +506,115 @@ val customResourceOverlayPatch = resourcePatch(
             }
         }
 
-        // 3. 透過 document() 解碼掃描所有 res/layout/*.xml（全標籤 + 全屬性 + ID 備援 + 底部防遮擋留白）
+        // 3. 處理所有包含上下一步按鈕的頁面（明確包含已知頁面 + 自動掃描其餘頁面 + 底部防遮擋留白）
+        val targetLayoutNames = linkedSetOf(
+            "fragment_labor.xml",
+            "fragment_ftr.xml",
+        )
         layoutDir.listFiles()
             ?.filter { it.isFile && it.extension == "xml" }
-            ?.forEach { layoutFile ->
-                document("res/layout/${layoutFile.name}").use { doc ->
-                    val navTargets = mutableListOf<Array<Any>>()
-                    val allNodes = doc.getElementsByTagName("*")
+            ?.forEach { targetLayoutNames.add(it.name) }
 
-                    for (i in 0 until allNodes.length) {
-                        val el = allNodes.item(i) as? Element ?: continue
-                        if (el.tagName.endsWith("Layout") || el.tagName.endsWith("ScrollView")) continue
+        targetLayoutNames.forEach { fileName ->
+            val layoutPath = "res/layout/$fileName"
+            if (!get(layoutPath).exists()) return@forEach
 
-                        val attrValues = mutableListOf<String>()
-                        val attrs = el.attributes
-                        for (j in 0 until attrs.length) {
-                            attrValues.add(attrs.item(j).nodeValue.orEmpty())
-                        }
-                        val idLower = el.getAttribute("android:id").lowercase()
+            document(layoutPath).use { doc ->
+                val navTargets = mutableListOf<Array<Any>>()
+                val imageViews = doc.getElementsByTagName("ImageView")
 
-                        when {
-                            attrValues.any { it.contains("mobile_fullfront") } ->
-                                navTargets.add(arrayOf(el, "← 上一步", "@color/custom_task_value_text", true))
-                            attrValues.any { it.contains("mobile_fullnext") } ->
-                                navTargets.add(arrayOf(el, "下一步 →", "@color/custom_task_link_text", true))
-                            attrValues.any { it.contains("mobile_front") } || idLower.contains("frontbtn") ->
-                                navTargets.add(arrayOf(el, "← 上一步", "@color/custom_task_value_text", false))
-                            attrValues.any { it.contains("mobile_next") } || idLower.contains("nextbtn") ->
-                                navTargets.add(arrayOf(el, "下一步 →", "@color/custom_task_link_text", false))
-                        }
-                    }
+                for (i in 0 until imageViews.length) {
+                    val iv = imageViews.item(i) as? Element ?: continue
+                    val src = iv.getAttribute("android:src")
+                    val bg = iv.getAttribute("android:background")
+                    val id = iv.getAttribute("android:id")
 
-                    if (navTargets.isNotEmpty()) {
-                        // 為所有包含上下一步按鈕的頁面加上底部留白，避免被底部導覽列遮擋
-                        val root = doc.documentElement
-                        root.setAttribute("android:paddingBottom", "80.0dip")
-                        root.setAttribute("android:clipToPadding", "false")
-                    }
-
-                    navTargets.forEach { target ->
-                        val btn = target[0] as Element
-                        val label = target[1] as String
-                        val textColor = target[2] as String
-                        val isFullWidth = target[3] as Boolean
-                        val parent = btn.parentNode as? Element ?: return@forEach
-
-                        val hasWeight = btn.getAttribute("android:layout_weight").isNotEmpty()
-                        val origMarginTop = btn.getAttribute("android:layout_marginTop").ifEmpty { "20.0dip" }
-
-                        val frame = doc.createElement("FrameLayout").apply {
-                            when {
-                                isFullWidth -> {
-                                    setAttribute("android:layout_width", "fill_parent")
-                                    if (hasWeight) {
-                                        setAttribute("android:layout_weight", btn.getAttribute("android:layout_weight"))
-                                    }
-                                }
-                                hasWeight -> {
-                                    setAttribute("android:layout_width", "0.0dip")
-                                    setAttribute("android:layout_weight", btn.getAttribute("android:layout_weight"))
-                                }
-                                else -> {
-                                    setAttribute("android:layout_width", "140.0dip")
-                                }
-                            }
-                            setAttribute("android:layout_height", "48.0dip")
-                            setAttribute("android:layout_marginTop", origMarginTop)
-                            setAttribute("android:layout_marginBottom", "24.0dip")
-                            if (!isFullWidth) {
-                                if (label.contains("上一步")) {
-                                    setAttribute("android:layout_marginRight", "6.0dip")
-                                } else {
-                                    setAttribute("android:layout_marginLeft", "6.0dip")
-                                }
-                            }
-                        }
-
-                        parent.replaceChild(frame, btn)
-                        btn.setAttribute("android:layout_width", "fill_parent")
-                        btn.setAttribute("android:layout_height", "fill_parent")
-                        btn.setAttribute("android:padding", "0.0dip")
-                        btn.removeAttribute("android:layout_weight")
-                        btn.removeAttribute("android:layout_marginTop")
-                        btn.removeAttribute("android:layout_marginBottom")
-                        if (!btn.tagName.endsWith("Button") || btn.tagName.endsWith("ImageButton")) {
-                            btn.setAttribute("android:scaleType", "fitXY")
-                        }
-                        frame.appendChild(btn)
-
-                        val tv = doc.createElement("TextView").apply {
-                            setAttribute("android:layout_width", "fill_parent")
-                            setAttribute("android:layout_height", "fill_parent")
-                            setAttribute("android:gravity", "center")
-                            setAttribute("android:text", label)
-                            setAttribute("android:textSize", "18.0sp")
-                            setAttribute("android:textStyle", "bold")
-                            setAttribute("android:textColor", textColor)
-                            setAttribute("android:elevation", "4.0dip")
-                            setAttribute("android:clickable", "false")
-                            setAttribute("android:focusable", "false")
-                        }
-                        frame.appendChild(tv)
+                    when {
+                        src == "@drawable/mobile_fullfront" || bg == "@drawable/mobile_fullfront" ->
+                            navTargets.add(arrayOf(iv, "← 上一步", "@color/custom_task_value_text", true))
+                        src == "@drawable/mobile_fullnext" || bg == "@drawable/mobile_fullnext" || id == "@id/laborNextBtn" ->
+                            navTargets.add(arrayOf(iv, "下一步 →", "@color/custom_task_link_text", true))
+                        src == "@drawable/mobile_front" || bg == "@drawable/mobile_front" || id == "@id/ftrFrontBtn" ->
+                            navTargets.add(arrayOf(iv, "← 上一步", "@color/custom_task_value_text", false))
+                        src == "@drawable/mobile_next" || bg == "@drawable/mobile_next" || id == "@id/ftrNextBtn" ->
+                            navTargets.add(arrayOf(iv, "下一步 →", "@color/custom_task_link_text", false))
                     }
                 }
+
+                if (navTargets.isEmpty()) return@use
+
+                // 若根節點是 ScrollView，將底部留白加在內層 LinearLayout，徹底避免按鈕被導覽列遮擋
+                val root = doc.documentElement
+                if (root.tagName == "ScrollView") {
+                    val innerLayout = root.getElementsByTagName("LinearLayout").item(0) as? Element
+                    innerLayout?.setAttribute("android:paddingBottom", "80.0dip")
+                } else {
+                    root.setAttribute("android:paddingBottom", "80.0dip")
+                    root.setAttribute("android:clipToPadding", "false")
+                }
+
+                navTargets.forEach { target ->
+                    val btn = target[0] as Element
+                    val label = target[1] as String
+                    val textColor = target[2] as String
+                    val isFullWidth = target[3] as Boolean
+                    val parent = btn.parentNode as? Element ?: return@forEach
+
+                    val hasWeight = btn.getAttribute("android:layout_weight").isNotEmpty()
+                    val origMarginTop = btn.getAttribute("android:layout_marginTop").ifEmpty { "20.0dip" }
+
+                    val frame = doc.createElement("FrameLayout").apply {
+                        when {
+                            isFullWidth -> {
+                                setAttribute("android:layout_width", "fill_parent")
+                                setAttribute("android:layout_marginLeft", "10.0dip")
+                                setAttribute("android:layout_marginRight", "10.0dip")
+                            }
+                            hasWeight -> {
+                                setAttribute("android:layout_width", "0.0dip")
+                                setAttribute("android:layout_weight", btn.getAttribute("android:layout_weight"))
+                            }
+                            else -> {
+                                setAttribute("android:layout_width", "140.0dip")
+                            }
+                        }
+                        setAttribute("android:layout_height", "48.0dip")
+                        setAttribute("android:layout_marginTop", origMarginTop)
+                        setAttribute("android:layout_marginBottom", "20.0dip")
+                        if (!isFullWidth) {
+                            if (label.contains("上一步")) {
+                                setAttribute("android:layout_marginRight", "6.0dip")
+                            } else {
+                                setAttribute("android:layout_marginLeft", "6.0dip")
+                            }
+                        }
+                    }
+
+                    parent.replaceChild(frame, btn)
+                    btn.setAttribute("android:layout_width", "fill_parent")
+                    btn.setAttribute("android:layout_height", "fill_parent")
+                    btn.setAttribute("android:padding", "0.0dip")
+                    btn.removeAttribute("android:layout_weight")
+                    btn.removeAttribute("android:layout_marginTop")
+                    btn.removeAttribute("android:layout_marginBottom")
+                    btn.setAttribute("android:scaleType", "fitXY")
+                    frame.appendChild(btn)
+
+                    val tv = doc.createElement("TextView").apply {
+                        setAttribute("android:layout_width", "fill_parent")
+                        setAttribute("android:layout_height", "fill_parent")
+                        setAttribute("android:gravity", "center")
+                        setAttribute("android:text", label)
+                        setAttribute("android:textSize", "18.0sp")
+                        setAttribute("android:textStyle", "bold")
+                        setAttribute("android:textColor", textColor)
+                        setAttribute("android:clickable", "false")
+                        setAttribute("android:focusable", "false")
+                    }
+                    frame.appendChild(tv)
+                }
             }
+        }
 
         val ftrFile = get("res/layout/fragment_ftr.xml")
         if (ftrFile.exists()) {
