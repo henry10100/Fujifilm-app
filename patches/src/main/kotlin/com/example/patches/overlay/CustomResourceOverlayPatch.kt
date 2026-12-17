@@ -342,7 +342,7 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
-        // 步驟 3.5：將相同配色套用至 res/layout/large_item.xml 與 res/layout/qrcode.xml
+        // 步驟 3.5：將相同配色套用至 large_item.xml、qrcode.xml 與 fragment_ftr.xml
         // =================================================================
         val largeItemFile = get("res/layout/large_item.xml")
         if (largeItemFile.exists()) {
@@ -425,6 +425,163 @@ val customResourceOverlayPatch = resourcePatch(
                         tv.setAttribute("android:paddingTop", "4.0dip")
                         tv.setAttribute("android:paddingBottom", "4.0dip")
                         tv.setAttribute("android:textColor", "@color/custom_task_value_text")
+                    }
+                }
+            }
+        }
+
+        // 建立單選按鈕切換狀態背景（選中時藍框高亮、未選中為一般資料框）
+        val customRadioBgFile = get("res/drawable/custom_radio_btn_bg.xml")
+        if (!customRadioBgFile.exists()) {
+            customRadioBgFile.parentFile?.mkdirs()
+            customRadioBgFile.writeText(
+                """
+                <?xml version="1.0" encoding="utf-8"?>
+                <selector xmlns:android="http://schemas.android.com/apk/res/android">
+                    <item android:state_checked="true" android:drawable="@drawable/edittext_style" />
+                    <item android:drawable="@drawable/textview_style" />
+                </selector>
+                """.trimIndent(),
+            )
+        }
+
+        val ftrFile = get("res/layout/fragment_ftr.xml")
+        if (ftrFile.exists()) {
+            document("res/layout/fragment_ftr.xml").use { doc ->
+                val scrollView = doc.documentElement
+                scrollView.setAttribute("android:background", "@color/custom_app_background")
+
+                val rootLayout = scrollView.getElementsByTagName("LinearLayout").item(0) as? Element
+                rootLayout?.apply {
+                    setAttribute("android:layout_height", "wrap_content")
+                    setAttribute("android:background", "@color/custom_app_background")
+                    setAttribute("android:paddingLeft", "10.0dip")
+                    setAttribute("android:paddingRight", "10.0dip")
+                    setAttribute("android:paddingTop", "6.0dip")
+                    setAttribute("android:paddingBottom", "80.0dip")
+                }
+
+                // 1. 統一 TextView（左側標籤、資料框與連結字）
+                val valueTextIds = setOf("@id/debriefFtr_03", "@id/debriefFtr_04")
+                val textViews = doc.getElementsByTagName("TextView")
+                for (i in 0 until textViews.length) {
+                    val tv = textViews.item(i) as? Element ?: continue
+                    val id = tv.getAttribute("android:id")
+
+                    when {
+                        // 隱藏頂部多餘的 20dp 空白佔位
+                        id == "@id/debriefFtr_00" -> {
+                            tv.setAttribute("android:visibility", "gone")
+                        }
+                        // 左側標籤與區塊標題（「問題處置與說明(供客戶用)」）
+                        id.startsWith("@id/debriefFtr_name_") ||
+                            id == "@id/msg" ||
+                            (id.isEmpty() && tv.getAttribute("android:text").startsWith("@string/")) -> {
+                            tv.setAttribute("android:textSize", "16.0sp")
+                            tv.setAttribute("android:textColor", "@color/custom_task_label_text")
+                            if (id == "@id/msg") {
+                                tv.setAttribute("android:layout_marginTop", "16.0dip")
+                                tv.setAttribute("android:layout_marginBottom", "4.0dip")
+                            }
+                        }
+                        // 唯讀資料顯示框（故障原因、處理動作）
+                        id in valueTextIds -> {
+                            tv.setAttribute("android:textSize", "16.0sp")
+                            tv.setAttribute("android:textColor", "@color/custom_task_value_text")
+                            tv.setAttribute("android:paddingLeft", "8.0dip")
+                            tv.setAttribute("android:paddingRight", "8.0dip")
+                            tv.setAttribute("android:paddingTop", "4.0dip")
+                            tv.setAttribute("android:paddingBottom", "4.0dip")
+                        }
+                        // 「CWIS回報，請點我」比照行動日報套用連結藍字
+                        id == "@id/debriefFtr_09" -> {
+                            tv.setAttribute("android:textSize", "16.0sp")
+                            tv.setAttribute("android:textColor", "@color/custom_task_link_text")
+                            tv.setAttribute("android:paddingLeft", "8.0dip")
+                            tv.setAttribute("android:paddingRight", "8.0dip")
+                            tv.setAttribute("android:paddingTop", "6.0dip")
+                            tv.setAttribute("android:paddingBottom", "6.0dip")
+                        }
+                    }
+                }
+
+                // 2. 統一 EditText（內距、字色、大小與對齊）
+                val editTexts = doc.getElementsByTagName("EditText")
+                for (i in 0 until editTexts.length) {
+                    val et = editTexts.item(i) as? Element ?: continue
+                    val id = et.getAttribute("android:id")
+                    et.setAttribute("android:textSize", "16.0sp")
+                    et.setAttribute("android:textColor", "@color/custom_task_value_text")
+                    et.setAttribute("android:textColorHint", "@color/custom_task_label_text")
+                    et.setAttribute("android:paddingLeft", "8.0dip")
+                    et.setAttribute("android:paddingRight", "8.0dip")
+                    et.setAttribute("android:paddingTop", "4.0dip")
+                    et.setAttribute("android:paddingBottom", "4.0dip")
+
+                    // 問題位置左右兩格改為 0dip + weight=1，確保嚴格 50/50 等寬
+                    if (id == "@id/debriefFtr_01" || id == "@id/debriefFtr_02") {
+                        et.setAttribute("android:layout_width", "0.0dip")
+                    }
+                    // 多行輸入框（問題說明、問題處置）文字靠左上對齊
+                    if (id == "@id/debriefFtr_07" || id == "@id/debriefFtr_08") {
+                        et.setAttribute("android:gravity", "top|left")
+                    }
+                }
+
+                // 3. 將「使用工具」(@id/has, @id/yes, @id/no) 合併為單列三格切換按鈕
+                var hasBtn: Element? = null
+                var yesBtn: Element? = null
+                var noBtn: Element? = null
+
+                val radioButtons = doc.getElementsByTagName("RadioButton")
+                for (i in 0 until radioButtons.length) {
+                    val rb = radioButtons.item(i) as? Element ?: continue
+                    when (rb.getAttribute("android:id")) {
+                        "@id/has" -> hasBtn = rb
+                        "@id/yes" -> yesBtn = rb
+                        "@id/no" -> noBtn = rb
+                        "@id/issue_yes", "@id/issue_no" -> {
+                            rb.setAttribute("android:button", "@null")
+                            rb.setAttribute("android:background", "@drawable/custom_radio_btn_bg")
+                            rb.setAttribute("android:gravity", "center")
+                            rb.setAttribute("android:textSize", "16.0sp")
+                            rb.setAttribute("android:textColor", "@color/custom_task_value_text")
+                            rb.setAttribute("android:layout_width", "0.0dip")
+                            rb.setAttribute("android:minHeight", "0.0dip")
+                            rb.setAttribute("android:layout_height", "36.0dip")
+                            rb.setAttribute("android:paddingLeft", "6.0dip")
+                            rb.setAttribute("android:paddingRight", "6.0dip")
+                        }
+                    }
+                }
+
+                if (hasBtn != null && yesBtn != null && noBtn != null) {
+                    val firstRow = hasBtn.parentNode as? Element
+                    val secondRow = noBtn.parentNode as? Element
+                    if (firstRow != null && secondRow != null && firstRow != secondRow) {
+                        // 將「否」移至第一排右側並移除空的第二排
+                        secondRow.removeChild(noBtn)
+                        firstRow.appendChild(noBtn)
+                        secondRow.parentNode?.removeChild(secondRow)
+                    }
+
+                    listOf(
+                        hasBtn to "1.2",
+                        yesBtn to "1.2",
+                        noBtn to "0.7",
+                    ).forEach { (rb, weight) ->
+                        rb.setAttribute("android:button", "@null")
+                        rb.setAttribute("android:background", "@drawable/custom_radio_btn_bg")
+                        rb.setAttribute("android:gravity", "center")
+                        rb.setAttribute("android:textSize", "15.0sp")
+                        rb.setAttribute("android:textColor", "@color/custom_task_value_text")
+                        rb.setAttribute("android:layout_width", "0.0dip")
+                        rb.setAttribute("android:layout_weight", weight)
+                        rb.setAttribute("android:minHeight", "0.0dip")
+                        rb.setAttribute("android:layout_height", "36.0dip")
+                        rb.setAttribute("android:layout_marginTop", "5.0dip")
+                        rb.setAttribute("android:paddingLeft", "4.0dip")
+                        rb.setAttribute("android:paddingRight", "4.0dip")
                     }
                 }
             }
@@ -538,6 +695,7 @@ val customResourceOverlayPatch = resourcePatch(
                 }
             }
         }
+
         // 移除大型零件通知外層 (notice.xml) 的左側單邊空隙並統一底色
         val noticeLayoutFile = get("res/layout/notice.xml")
         if (noticeLayoutFile.exists()) {
@@ -563,7 +721,6 @@ val customResourceOverlayPatch = resourcePatch(
                 }
             }
         }
-
 
         val nightListStyleFile = get("res/drawable-night/listview_style.xml")
         if (!nightListStyleFile.exists()) {
