@@ -114,12 +114,21 @@ val machineCardDarkModePatch = resourcePatch(
             for (i in 0 until nodes.length) {
                 val el = nodes.item(i) as? Element ?: continue
                 when (el.getAttribute("android:id")) {
-                    "@id/cl_sign" -> el.setAttribute("android:background", "@android:color/white")
+                    "@id/cl_sign" -> {
+                        el.setAttribute("android:background", "@android:color/white")
+                        // 最大化簽名區域（原：左右 100dp、上 32dp、下 60dp）
+                        el.setAttribute("android:layout_marginStart", "12.0dip")
+                        el.setAttribute("android:layout_marginEnd", "12.0dip")
+                        el.setAttribute("android:layout_marginTop", "8.0dip")
+                        // 底部保留 44dp 給「清除簽名」按鈕，避免被遮擋
+                        el.setAttribute("android:layout_marginBottom", "44.0dip")
+                    }
                     "@id/iv_signClose" -> el.setAttribute("android:tint", "@color/black")
                     "@id/tv_signClear" -> el.setAttribute("app:drawableTint", "@color/black")
                 }
             }
         }
+
 
         // 6. 修正 fragment_card_info.xml（保養卡資料輸入頁）
         document("res/layout/fragment_card_info.xml").use { doc ->
