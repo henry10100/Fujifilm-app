@@ -17,6 +17,7 @@ private const val TASK_DETAIL_FRAGMENT = "Lcom/xerox/service/ui/home/TaskDetailF
 val debugDebriefPatch = bytecodePatch(
     name = "Debug Debrief Entry",
     description = "除錯用：點擊「日報作業 (taskDebrief)」時無條件帶入假資料直接進入 DebriefActivity（含 fragment_labor）",
+    use = false,
 ) {
     compatibleWith(
         Compatibility(
