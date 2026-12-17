@@ -1,3 +1,9 @@
+## [1.7.47](https://github.com/henry10100/Fujifilm-app/compare/v1.7.46...v1.7.47) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* 未簽名點擊送出按鈕跳出提示 ([49e3dbd](https://github.com/henry10100/Fujifilm-app/commit/49e3dbd1d25dd99a179f1e3b3c67a4d540760bd5))
+
 ## [1.7.46](https://github.com/henry10100/Fujifilm-app/compare/v1.7.45...v1.7.46) (2026-12-17)
 
 ### 🐛 Bug Fixes

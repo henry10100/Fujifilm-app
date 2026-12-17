@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.7.46** (`main`) · **7 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.7.47** (`main`) · **8 patches** across **2 apps** · back to [README](README.md)
 
 ---
 
@@ -22,5 +22,6 @@
 | Patch | Details |
 |---|---|
 | **Support Dark Mode** | 為保養卡 App 加上深淺色模式支援 |
+| **Unsigned Send Button Hint** | 未簽名時點擊灰色的送出資料按鈕會跳出提示 |
 
 ---
