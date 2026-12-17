@@ -3,11 +3,13 @@ package com.example.patches.overlay
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val TARGET_PACKAGE_NAME = "com.xerox.service"
@@ -16,17 +18,33 @@ private const val TASK_DETAIL_FRAGMENT = "Lcom/xerox/service/ui/home/TaskDetailF
 @Suppress("unused")
 val debugDebriefPatch = bytecodePatch(
     name = "Debug Debrief Entry",
-    description = "除錯用：點擊「日報作業 (taskDebrief)」時無條件帶入假資料直接進入 DebriefActivity（含 fragment_labor）",
+    description = "除錯用：繞過前置檢查，點擊「日報作業」直接進入 DebriefActivity、點擊「保養卡」直接開啟保養卡 App",
     default = false,
 ) {
     compatibleWith(
         Compatibility(
             packageName = TARGET_PACKAGE_NAME,
             name = "Xerox Service",
-        )
+        ),
+    )
+
+    val enableDebriefDebug by booleanOption(
+        key = "enableDebriefDebug",
+        default = true,
+        title = "啟用日報作業除錯",
+        description = "點擊「日報作業 (taskDebrief)」時無條件帶入假資料直接進入 DebriefActivity。",
+    )
+
+    val enableMachineCardDebug by booleanOption(
+        key = "enableMachineCardDebug",
+        default = true,
+        title = "啟用保養卡除錯",
+        description = "點擊「保養卡 (taskMachineCard)」時繞過 Time Out、抄錶與重複作業檢查，直接開啟保養卡 App。",
     )
 
     execute {
+        if (enableDebriefDebug != true && enableMachineCardDebug != true) return@execute
+
         // 1. 確保無行程（masterVO == null）時，onCreateView 仍會初始化按鈕與點擊事件
         val fragmentClass = mutableClassDefBy(TASK_DETAIL_FRAGMENT)
         val onCreateViewMethod = fragmentClass.methods.firstOrNull { it.name == "onCreateView" }
@@ -52,101 +70,145 @@ val debugDebriefPatch = bytecodePatch(
             """.trimIndent(),
         )
 
-        // 2. 找出 taskDebrief 對應的 OnClickListener 匿名類別（特徵：內部字串包含 "superTask"）
+        // 2. 一次掃描找出 taskDebrief（含 "superTask"）與 taskMachineCard（含 "com.fujifilm.machineCard"）的 OnClickListener
         var debriefClickClassDef: ClassDef? = null
+        var machineCardClickClassDef: ClassDef? = null
+
         classDefForEach { cls ->
-            if (debriefClickClassDef != null) return@classDefForEach
-            if (cls.type.startsWith("Lcom/xerox/service/ui/home/TaskDetailFragment$")) {
-                val hasSuperTask = cls.methods.any { method ->
-                    method.name == "onClick" &&
-                        method.implementation?.instructions?.any { inst ->
-                            val ref = (inst as? ReferenceInstruction)?.reference as? StringReference
-                            ref?.string == "superTask"
-                        } == true
-                }
-                if (hasSuperTask) {
-                    debriefClickClassDef = cls
-                }
+            if (!cls.type.startsWith("Lcom/xerox/service/ui/home/TaskDetailFragment$")) return@classDefForEach
+
+            cls.methods.firstOrNull { it.name == "onClick" }?.implementation?.instructions?.forEach { inst ->
+                val str = ((inst as? ReferenceInstruction)?.reference as? StringReference)?.string ?: return@forEach
+                if (str == "superTask") debriefClickClassDef = cls
+                if (str == "com.fujifilm.machineCard") machineCardClickClassDef = cls
             }
         }
 
-        val targetClassDef = debriefClickClassDef
-            ?: throw PatchException("找不到 taskDebrief 的 OnClickListener 匿名類別")
+        // 3. 修改「日報作業」點擊事件
+        if (enableDebriefDebug == true) {
+            val targetClassDef = debriefClickClassDef
+                ?: throw PatchException("找不到 taskDebrief 的 OnClickListener 匿名類別")
 
-        val debriefClickClass = mutableClassDefBy(targetClassDef)
-        val onClickMethod = debriefClickClass.methods.first { it.name == "onClick" }
-        val outerField = debriefClickClass.fields.firstOrNull { it.type == TASK_DETAIL_FRAGMENT }
-            ?: throw PatchException("找不到 ${debriefClickClass.type} 的外部類別參照欄位")
+            val debriefClickClass = mutableClassDefBy(targetClassDef)
+            val onClickMethod = debriefClickClass.methods.first { it.name == "onClick" }
+            val outerField = debriefClickClass.fields.firstOrNull { it.type == TASK_DETAIL_FRAGMENT }
+                ?: throw PatchException("找不到 ${debriefClickClass.type} 的外部類別參照欄位")
 
-        val dummyActionTaskJson =
-            """{\"SR_TASK_NUM\":\"99999999\",\"SS_SR_TYPE\":\"01\",\"SS_SR_CUST_NO\":\"TW00000000\",\"SS_SR_CUST_NAME\":\"測試客戶\",\"SS_SR_ITEM_NUM\":\"TEST-ITEM\",\"SS_SR_SERIAL_NUM\":\"12345678\",\"SS_SR_PROB_SUMMARY\":\"測試日報除錯\",\"TIME_IN\":\"2026-01-01 09:00\",\"TIME_OUT\":\"2026-01-01 10:00\",\"SUPER\":\"0\",\"METER\":\"1\",\"DEBRIEF\":\"0\"}"""
+            val dummyActionTaskJson =
+                """{\"SR_TASK_NUM\":\"99999999\",\"SS_SR_TYPE\":\"01\",\"SS_SR_CUST_NO\":\"TW00000000\",\"SS_SR_CUST_NAME\":\"測試客戶\",\"SS_SR_ITEM_NUM\":\"TEST-ITEM\",\"SS_SR_SERIAL_NUM\":\"12345678\",\"SS_SR_PROB_SUMMARY\":\"測試日報除錯\",\"TIME_IN\":\"2026-01-01 09:00\",\"TIME_OUT\":\"2026-01-01 10:00\",\"SUPER\":\"0\",\"METER\":\"1\",\"DEBRIEF\":\"0\"}"""
 
-        // 在 onClick 開頭直接以假資料啟動 DebriefActivity 並結束方法
-        onClickMethod.addInstructions(
-            0,
-            """
-            iget-object v0, p0, ${debriefClickClass.type}->${outerField.name}:$TASK_DETAIL_FRAGMENT
-            invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;
-            move-result-object v1
+            onClickMethod.addInstructions(
+                0,
+                """
+                iget-object v0, p0, ${debriefClickClass.type}->${outerField.name}:$TASK_DETAIL_FRAGMENT
+                invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;
+                move-result-object v1
 
-            const-string v2, "prefSet"
-            const/4 v3, 0x0
-            invoke-virtual {v1, v2, v3}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
-            move-result-object v2
-            invoke-interface {v2}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences${'$'}Editor;
-            move-result-object v2
-            const-string v3, "ACTION_TASK"
-            const-string v4, "$dummyActionTaskJson"
-            invoke-interface {v2, v3, v4}, Landroid/content/SharedPreferences${'$'}Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences${'$'}Editor;
-            move-result-object v2
-            invoke-interface {v2}, Landroid/content/SharedPreferences${'$'}Editor;->commit()Z
+                const-string v2, "prefSet"
+                const/4 v3, 0x0
+                invoke-virtual {v1, v2, v3}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+                move-result-object v2
+                invoke-interface {v2}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences${'$'}Editor;
+                move-result-object v2
+                const-string v3, "ACTION_TASK"
+                const-string v4, "$dummyActionTaskJson"
+                invoke-interface {v2, v3, v4}, Landroid/content/SharedPreferences${'$'}Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences${'$'}Editor;
+                move-result-object v2
+                invoke-interface {v2}, Landroid/content/SharedPreferences${'$'}Editor;->commit()Z
 
-            new-instance v2, Landroid/os/Bundle;
-            invoke-direct {v2}, Landroid/os/Bundle;-><init>()V
+                new-instance v2, Landroid/os/Bundle;
+                invoke-direct {v2}, Landroid/os/Bundle;-><init>()V
 
-            const-string v3, "task_id"
-            const-string v4, "99999999"
-            invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+                const-string v3, "task_id"
+                const-string v4, "99999999"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
-            const-string v3, "user_id"
-            const-string v4, "DEBUG"
-            invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+                const-string v3, "user_id"
+                const-string v4, "DEBUG"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
-            const-string v3, "time_in"
-            const-string v4, "0900"
-            invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+                const-string v3, "time_in"
+                const-string v4, "0900"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
-            const-string v3, "time_out"
-            const-string v4, "1000"
-            invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+                const-string v3, "time_out"
+                const-string v4, "1000"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
-            const-string v3, "working_time"
-            const-string v4, "60"
-            invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+                const-string v3, "working_time"
+                const-string v4, "60"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
-            const-string v3, "srType"
-            const-string v4, "01"
-            invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+                const-string v3, "srType"
+                const-string v4, "01"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
-            const/4 v4, 0x0
-            const-string v3, "superTask"
-            invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putBoolean(Ljava/lang/String;Z)V
+                const/4 v4, 0x0
+                const-string v3, "superTask"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putBoolean(Ljava/lang/String;Z)V
 
-            const-string v3, "epbbTask"
-            invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putBoolean(Ljava/lang/String;Z)V
+                const-string v3, "epbbTask"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putBoolean(Ljava/lang/String;Z)V
 
-            const-string v3, "itesTask"
-            invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putBoolean(Ljava/lang/String;Z)V
+                const-string v3, "itesTask"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putBoolean(Ljava/lang/String;Z)V
 
-            new-instance v3, Landroid/content/Intent;
-            const-class v4, Lcom/xerox/service/ui/debrief/DebriefActivity;
-            invoke-direct {v3, v1, v4}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
-            invoke-virtual {v3, v2}, Landroid/content/Intent;->putExtras(Landroid/os/Bundle;)Landroid/content/Intent;
+                new-instance v3, Landroid/content/Intent;
+                const-class v4, Lcom/xerox/service/ui/debrief/DebriefActivity;
+                invoke-direct {v3, v1, v4}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+                invoke-virtual {v3, v2}, Landroid/content/Intent;->putExtras(Landroid/os/Bundle;)Landroid/content/Intent;
 
-            const/4 v4, 0x1
-            invoke-virtual {v0, v3, v4}, Landroidx/fragment/app/Fragment;->startActivityForResult(Landroid/content/Intent;I)V
-            return-void
-            """.trimIndent(),
-        )
+                const/4 v4, 0x1
+                invoke-virtual {v0, v3, v4}, Landroidx/fragment/app/Fragment;->startActivityForResult(Landroid/content/Intent;I)V
+                return-void
+                """.trimIndent(),
+            )
+        }
+
+        // 4. 修改「保養卡」點擊事件
+        if (enableMachineCardDebug == true) {
+            val targetClassDef = machineCardClickClassDef
+                ?: throw PatchException("找不到 taskMachineCard 的 OnClickListener 匿名類別")
+
+            val machineCardClickClass = mutableClassDefBy(targetClassDef)
+            val onClickMethod = machineCardClickClass.methods.first { it.name == "onClick" }
+            val outerField = machineCardClickClass.fields.firstOrNull { it.type == TASK_DETAIL_FRAGMENT }
+                ?: throw PatchException("找不到 ${machineCardClickClass.type} 的外部類別參照欄位")
+
+            // 自動偵測原方法內取得 actionTask 的靜態存取方法（例如 access$1000），避免版本更新失效
+            val actionTaskGetter = onClickMethod.implementation?.instructions
+                ?.mapNotNull { (it as? ReferenceInstruction)?.reference as? MethodReference }
+                ?.firstOrNull {
+                    it.definingClass == TASK_DETAIL_FRAGMENT &&
+                        it.parameterTypes.isEmpty() &&
+                        it.returnType == "Lorg/json/JSONObject;"
+                }
+
+            val fetchTaskNoSmali = if (actionTaskGetter != null) {
+                """
+                invoke-static {}, $TASK_DETAIL_FRAGMENT->${actionTaskGetter.name}()Lorg/json/JSONObject;
+                move-result-object v3
+                if-eqz v3, :cond_debug_mc_launch
+                const-string v4, "SR_TASK_NUM"
+                invoke-virtual {v3, v4, v2}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+                move-result-object v2
+                :cond_debug_mc_launch
+                """.trimIndent()
+            } else {
+                ""
+            }
+
+            onClickMethod.addInstructions(
+                0,
+                """
+                iget-object v0, p0, ${machineCardClickClass.type}->${outerField.name}:$TASK_DETAIL_FRAGMENT
+                const-string v1, "com.fujifilm.machineCard"
+                const-string v2, "99999999"
+                $fetchTaskNoSmali
+                invoke-virtual {v0, v1, v2}, $TASK_DETAIL_FRAGMENT->startPackage(Ljava/lang/String;Ljava/lang/String;)V
+                return-void
+                """.trimIndent(),
+            )
+        }
     }
 }
