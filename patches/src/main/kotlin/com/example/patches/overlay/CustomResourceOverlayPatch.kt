@@ -141,6 +141,7 @@ val customResourceOverlayPatch = resourcePatch(
             doc.upsertColor("custom_textview_stroke", "#FFCCCCCC") // 明亮模式資料框邊框
             doc.upsertColor("custom_edittext_bg", "#FFE3F2FD")     // 明亮模式可編輯輸入框淡藍底
             doc.upsertColor("custom_edittext_stroke", "#FF64B5F6") // 明亮模式可編輯輸入框藍邊框
+            doc.upsertColor("custom_next_btn_pressed_bg", "#FFBBDEFB") // 明亮模式按下稍深淡藍（配黑字）
         }
 
         // 暗黑模式色碼
@@ -159,6 +160,7 @@ val customResourceOverlayPatch = resourcePatch(
                     <color name="custom_textview_stroke">#FF3A3A3C</color>
                     <color name="custom_edittext_bg">#FF1B3A4B</color>
                     <color name="custom_edittext_stroke">#FF4FC3F7</color>
+                    <color name="custom_next_btn_pressed_bg">#FF28556E</color>
                 </resources>
                 """.trimIndent(),
             )
@@ -172,6 +174,7 @@ val customResourceOverlayPatch = resourcePatch(
                 doc.upsertColor("custom_textview_stroke", "#FF3A3A3C") // 暗黑模式資料框邊框
                 doc.upsertColor("custom_edittext_bg", "#FF1B3A4B")     // 暗黑模式可編輯輸入框深青藍底
                 doc.upsertColor("custom_edittext_stroke", "#FF4FC3F7") // 暗黑模式可編輯輸入框亮青藍邊框
+                doc.upsertColor("custom_next_btn_pressed_bg", "#FF28556E") // 暗黑模式按下微亮深青藍（配白字）
             }
         }
 
@@ -477,7 +480,7 @@ val customResourceOverlayPatch = resourcePatch(
                 <item android:state_pressed="true">
                     <shape android:shape="rectangle">
                         <size android:width="140.0dip" android:height="48.0dip" />
-                        <solid android:color="@color/custom_task_link_text" />
+                        <solid android:color="@color/custom_next_btn_pressed_bg" />
                         <stroke android:width="1.5dip" android:color="@color/custom_edittext_stroke" />
                         <corners android:radius="10.0dip" />
                     </shape>
@@ -536,11 +539,11 @@ val customResourceOverlayPatch = resourcePatch(
                         src == "@drawable/mobile_fullfront" || bg == "@drawable/mobile_fullfront" ->
                             navTargets.add(arrayOf(iv, "← 上一步", "@color/custom_task_value_text", true))
                         src == "@drawable/mobile_fullnext" || bg == "@drawable/mobile_fullnext" || id == "@id/laborNextBtn" ->
-                            navTargets.add(arrayOf(iv, "下一步 →", "@color/custom_task_link_text", true))
+                            navTargets.add(arrayOf(iv, "下一步 →", "@color/custom_task_value_text", true))
                         src == "@drawable/mobile_front" || bg == "@drawable/mobile_front" || id == "@id/ftrFrontBtn" ->
                             navTargets.add(arrayOf(iv, "← 上一步", "@color/custom_task_value_text", false))
                         src == "@drawable/mobile_next" || bg == "@drawable/mobile_next" || id == "@id/ftrNextBtn" ->
-                            navTargets.add(arrayOf(iv, "下一步 →", "@color/custom_task_link_text", false))
+                            navTargets.add(arrayOf(iv, "下一步 →", "@color/custom_task_value_text", false))
                     }
                 }
 
