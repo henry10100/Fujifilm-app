@@ -1,3 +1,11 @@
+## [1.7.43](https://github.com/henry10100/Fujifilm-app/compare/v1.7.42...v1.7.43) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* 保養卡 App 加上深淺色模式支援 ([bab42ef](https://github.com/henry10100/Fujifilm-app/commit/bab42ef621ffe08943041bcb7d4ecbd1e2d85831))
+* 保養卡深色模式 ([e1ec639](https://github.com/henry10100/Fujifilm-app/commit/e1ec639b169bbafc9c3a4c22f982c52aac9794c0))
+* 保養卡深色模式 ([ff6a2d2](https://github.com/henry10100/Fujifilm-app/commit/ff6a2d22c011d232c06e6e4e73a8f2a98b46e930))
+
 ## [1.7.42](https://github.com/henry10100/Fujifilm-app/compare/v1.7.41...v1.7.42) (2026-12-17)
 
 ### 🐛 Bug Fixes
