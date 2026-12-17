@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-17T07:08:04",
-  "description": "## [1.7.41](https://github.com/henry10100/Fujifilm-app/compare/v1.7.40...v1.7.41) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* 預設關閉DebugDebriefPatch ([5dbc60d](https://github.com/henry10100/Fujifilm-app/commit/5dbc60ddd561250b7615d532b2b8633fa1b2e6d4))\n* 預設關閉DebugDebriefPatch2 ([3a12848](https://github.com/henry10100/Fujifilm-app/commit/3a1284810586468c8b12f4892cc35db359e64633))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.41/patches-1.7.41.mpp",
+  "created_at": "2026-12-17T07:26:19",
+  "description": "## [1.7.42](https://github.com/henry10100/Fujifilm-app/compare/v1.7.41...v1.7.42) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* 獨立單筆補丁 ([275bb2a](https://github.com/henry10100/Fujifilm-app/commit/275bb2acee22b9a495e6fefe9b4b94521a2c5f5e))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.42/patches-1.7.42.mpp",
   "signature_download_url": "",
-  "version": "1.7.41"
+  "version": "1.7.42"
 }
