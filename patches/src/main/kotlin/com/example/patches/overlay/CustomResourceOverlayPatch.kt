@@ -335,7 +335,7 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
-        // 步驟 3.5：將相同配色套用至 large_item.xml、qrcode.xml、上下一步／抄錶按鈕與 fragment_ftr.xml
+        // 步驟 3.5：將相同配色套用至 large_item.xml、qrcode.xml、上下一步／抄錶／備品按鈕與 fragment_ftr.xml
         // =================================================================
         val largeItemFile = get("res/layout/large_item.xml")
         if (largeItemFile.exists()) {
@@ -432,13 +432,14 @@ val customResourceOverlayPatch = resourcePatch(
             )
         }
 
-        // 1. 刪除所有 drawable 資料夾內的舊版上下一步與儲存抄錶 PNG
+        // 1. 刪除所有 drawable 資料夾內的舊版上下一步、儲存抄錶與儲存備品 PNG
         val navDrawables = listOf(
             "mobile_front",
             "mobile_next",
             "mobile_fullfront",
             "mobile_fullnext",
             "button_meter",
+            "button_spartparts",
         )
         resDir.listFiles()
             ?.filter { it.isDirectory && (it.name == "drawable" || it.name.startsWith("drawable-")) }
@@ -499,14 +500,14 @@ val customResourceOverlayPatch = resourcePatch(
                 writeText(frontBtnXmlContent)
             }
         }
-        listOf("mobile_next", "mobile_fullnext", "button_meter").forEach { name ->
+        listOf("mobile_next", "mobile_fullnext", "button_meter", "button_spartparts").forEach { name ->
             get("res/drawable/$name.xml").apply {
                 parentFile?.mkdirs()
                 writeText(nextBtnXmlContent)
             }
         }
 
-        // 3. 處理所有包含上下一步／儲存抄錶按鈕的頁面（明確包含已知頁面 + 自動掃描其餘頁面 + 底部防遮擋留白）
+        // 3. 處理所有包含上下一步／儲存抄錶／儲存備品按鈕的頁面（明確包含已知頁面 + 自動掃描其餘頁面 + 底部防遮擋留白）
         val targetLayoutNames = linkedSetOf(
             "fragment_labor.xml",
             "fragment_ftr.xml",
@@ -516,6 +517,7 @@ val customResourceOverlayPatch = resourcePatch(
             "meter.xml",
             "activity_meter.xml",
             "fragment_meter.xml",
+            "activity_spare.xml",
         )
         layoutDir.listFiles()
             ?.filter { it.isFile && it.extension == "xml" }
@@ -546,6 +548,9 @@ val customResourceOverlayPatch = resourcePatch(
                             navTargets.add(arrayOf(iv, "下一步 →", "@color/custom_task_value_text", false))
                         src == "@drawable/button_meter" || bg == "@drawable/button_meter" || id == "@id/meterBtn" ->
                             navTargets.add(arrayOf(iv, "儲存抄錶作業", "@color/custom_task_value_text", true))
+                        src == "@drawable/button_spartparts" || bg == "@drawable/button_spartparts" ||
+                            id == "@id/spareBtn" || id == "@id/spareMoreBtn" ->
+                            navTargets.add(arrayOf(iv, "儲存備品資訊", "@color/custom_task_value_text", true))
                     }
                 }
 
