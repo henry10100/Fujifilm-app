@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-17T11:00:35",
-  "description": "## [1.7.43](https://github.com/henry10100/Fujifilm-app/compare/v1.7.42...v1.7.43) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* 保養卡 App 加上深淺色模式支援 ([bab42ef](https://github.com/henry10100/Fujifilm-app/commit/bab42ef621ffe08943041bcb7d4ecbd1e2d85831))\n* 保養卡深色模式 ([e1ec639](https://github.com/henry10100/Fujifilm-app/commit/e1ec639b169bbafc9c3a4c22f982c52aac9794c0))\n* 保養卡深色模式 ([ff6a2d2](https://github.com/henry10100/Fujifilm-app/commit/ff6a2d22c011d232c06e6e4e73a8f2a98b46e930))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.43/patches-1.7.43.mpp",
+  "created_at": "2026-12-17T12:35:50",
+  "description": "## [1.7.44](https://github.com/henry10100/Fujifilm-app/compare/v1.7.43...v1.7.44) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* 保養卡 App 加上深淺色模式2 ([bba7dbc](https://github.com/henry10100/Fujifilm-app/commit/bba7dbc9e266c9750d256eff348dde72dd63479e))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.44/patches-1.7.44.mpp",
   "signature_download_url": "",
-  "version": "1.7.43"
+  "version": "1.7.44"
 }
