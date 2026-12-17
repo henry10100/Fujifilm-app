@@ -2,7 +2,6 @@ package com.example.patches.overlay
 
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.patch.stringOption
 import org.w3c.dom.Document
@@ -31,13 +30,6 @@ val customResourceOverlayPatch = resourcePatch(
         default = "",
         title = "自訂 App 圖示路徑",
         description = "輸入手機內 PNG 圖示的完整路徑（例如 /storage/emulated/0/Download/service_icon.png）。留空則使用內建預設圖示。",
-    )
-
-    val showSingleRecordButton by booleanOption(
-        key = "showSingleRecordButton",
-        default = false,
-        title = "顯示「單筆」按鈕",
-        description = "在行程管理頁面上方顯示「單筆」按鈕（方便在無行程時進入詳細頁面除錯）。預設關閉。",
     )
 
     execute {
@@ -790,26 +782,7 @@ val customResourceOverlayPatch = resourcePatch(
                         val rb = radioButtons.item(i) as? Element ?: continue
                         when (rb.getAttribute("android:id")) {
                             "@id/record" -> {
-                                if (showSingleRecordButton == true) {
-                                    rb.setAttribute("android:visibility", "visible")
-                                    rb.setAttribute("android:button", "@null")
-                                    rb.setAttribute("android:text", "單筆")
-                                    rb.setAttribute("android:textSize", "16.0sp")
-                                    rb.setAttribute("android:textColor", "@color/custom_task_value_text")
-                                    rb.setAttribute("android:background", "@drawable/textview_style")
-                                    rb.setAttribute("android:gravity", "center")
-                                    rb.setAttribute("android:minHeight", "0.0dip")
-                                    rb.setAttribute("android:layout_height", "34.0dip")
-                                    rb.setAttribute("android:paddingLeft", "14.0dip")
-                                    rb.setAttribute("android:paddingRight", "14.0dip")
-                                    rb.setAttribute("android:paddingTop", "0.0dip")
-                                    rb.setAttribute("android:paddingBottom", "0.0dip")
-                                    rb.setAttribute("android:layout_marginLeft", "8.0dip")
-                                    rb.setAttribute("android:layout_marginTop", "4.0dip")
-                                    rb.setAttribute("android:layout_marginBottom", "4.0dip")
-                                } else {
-                                    rb.setAttribute("android:visibility", "gone")
-                                }
+                                rb.setAttribute("android:visibility", "gone")
                             }
                             "@id/page" -> {
                                 rb.setAttribute("android:button", "@null")
