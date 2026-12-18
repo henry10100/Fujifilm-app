@@ -18,6 +18,16 @@ private val loginClearHandlerFingerprint = fingerprint {
 
 private val portalDarkModeResourcePatch = resourcePatch {
     execute {
+        // 0. 在 res/values/colors.xml 補上淺色模式的 nav_icon_tint（純黑搭配 screen 模式 = 不變色）
+        document("res/values/colors.xml").use { doc ->
+            val resources = doc.getElementsByTagName("resources").item(0) as Element
+            val navIconTint = doc.createElement("color").apply {
+                setAttribute("name", "nav_icon_tint")
+                textContent = "#ff000000"
+            }
+            resources.appendChild(navIconTint)
+        }
+
         // 1. 建立 res/values-night/colors.xml
         val nightColorsFile: File = get("res/values-night/colors.xml")
         nightColorsFile.parentFile?.mkdirs()
@@ -36,6 +46,7 @@ private val portalDarkModeResourcePatch = resourcePatch {
                 <color name="line_gray">#ff333333</color>
                 <color name="silver">#ff333333</color>
                 <color name="background_material_light">#ff121212</color>
+                <color name="nav_icon_tint">#ffb0b0b0</color>
             </resources>
             """.trimIndent()
         )
@@ -83,13 +94,28 @@ private val portalDarkModeResourcePatch = resourcePatch {
             }
         }
 
-        // 4. 修正 res/layout/main_page.xml（補上主畫面深淺色背景 + 保護白色文字）
+        // 4. 修正 res/layout/main_page.xml（主畫面背景 + 側邊欄圖示深色反轉 + 登出按鈕尺寸 + 保護白色文字）
         document("res/layout/main_page.xml").use { doc ->
             val nodes = doc.getElementsByTagName("*")
             for (i in 0 until nodes.length) {
                 val el = nodes.item(i) as? Element ?: continue
-                if (el.getAttribute("android:id") == "@id/container_main") {
-                    el.setAttribute("android:background", "@color/white")
+                when (el.getAttribute("android:id")) {
+                    "@id/container_main" -> {
+                        el.setAttribute("android:background", "@color/white")
+                    }
+                    "@id/icon_nav_1_layout",
+                    "@id/icon_nav_2_layout",
+                    "@id/icon_nav_3_layout",
+                    "@id/icon_nav_4_layout" -> {
+                        el.setAttribute("android:backgroundTint", "@color/nav_icon_tint")
+                        el.setAttribute("android:backgroundTintMode", "screen")
+                    }
+                    "@id/logout_layout" -> {
+                        el.removeAttribute("android:layout_weight")
+                        el.setAttribute("android:layout_width", "28.0dip")
+                        el.setAttribute("android:layout_height", "28.0dip")
+                        el.setAttribute("android:layout_gravity", "center_horizontal")
+                    }
                 }
                 if (el.getAttribute("android:textColor") == "@color/white") {
                     el.setAttribute("android:textColor", "@android:color/white")
