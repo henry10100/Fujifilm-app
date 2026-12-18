@@ -29,9 +29,10 @@ private val appListIconFingerprint = fingerprint {
 // 資源 Patch：從現有路徑讀取 service_icon.png，寫入 APK 的 assets/service_icon.png
 private val portalIconResourcePatch = resourcePatch {
     execute {
-        val inputStream = this::class.java.classLoader
-            .getResourceAsStream("custom-overlay/res/drawable/service_icon.png")
-            ?: throw IllegalStateException("找不到 patches/src/main/resources/custom-overlay/res/drawable/service_icon.png")
+        val classLoader = object {}.javaClass.classLoader
+        val inputStream = classLoader.getResourceAsStream("custom-overlay/res/drawable/service_icon.png")
+            ?: classLoader.getResourceAsStream("/custom-overlay/res/drawable/service_icon.png")
+            ?: throw IllegalStateException("找不到 custom-overlay/res/drawable/service_icon.png")
 
         val outFile = get("assets/service_icon.png")
         outFile.parentFile?.mkdirs()
@@ -42,6 +43,7 @@ private val portalIconResourcePatch = resourcePatch {
         }
     }
 }
+
 
 // 主 Patch：同時修改 text_app_desc 與中間「04.技術服務APP」圖示
 @Suppress("unused")
