@@ -387,10 +387,39 @@ val customResourceOverlayPatch = resourcePatch(
                     et.setAttribute("android:background", "@drawable/textview_style")
                     et.setAttribute("android:textColor", "@color/custom_task_value_text")
                     et.setAttribute("android:textColorHint", "@color/custom_task_label_text")
-                    et.setAttribute("android:paddingLeft", "8.0dip")
-                    et.setAttribute("android:paddingRight", "8.0dip")
+                    et.setAttribute("android:paddingLeft", "10.0dip")
+                    et.setAttribute("android:paddingRight", "10.0dip")
                     et.setAttribute("android:paddingTop", "6.0dip")
                     et.setAttribute("android:paddingBottom", "6.0dip")
+
+                    // 讓輸入框往左延伸填滿剩餘寬度，並與登入按鈕右側對齊
+                    et.setAttribute("android:layout_width", "0.0dip")
+                    et.setAttribute("android:layout_weight", "1.0")
+                    et.setAttribute("android:layout_marginLeft", "0.0dip")
+                    et.setAttribute("android:layout_marginRight", "0.0dip")
+
+                    // 調整該列（帳號／密碼）容器與左側標籤，使其與登入按鈕左右邊緣 (15dip) 切齊
+                    val row = et.parentNode as? Element
+                    if (row != null && row.tagName == "LinearLayout") {
+                        row.setAttribute("android:layout_width", "fill_parent")
+                        row.setAttribute("android:layout_marginLeft", "15.0dip")
+                        row.setAttribute("android:layout_marginRight", "15.0dip")
+                        row.setAttribute("android:paddingLeft", "0.0dip")
+                        row.setAttribute("android:paddingRight", "0.0dip")
+                        row.setAttribute("android:gravity", "center_vertical")
+
+                        val rowLabels = row.getElementsByTagName("TextView")
+                        for (j in 0 until rowLabels.length) {
+                            val labelTv = rowLabels.item(j) as? Element ?: continue
+                            labelTv.setAttribute("android:layout_width", "wrap_content")
+                            labelTv.removeAttribute("android:layout_weight")
+                            labelTv.setAttribute("android:gravity", "left|center_vertical")
+                            labelTv.setAttribute("android:paddingLeft", "0.0dip")
+                            labelTv.setAttribute("android:paddingRight", "0.0dip")
+                            labelTv.setAttribute("android:layout_marginLeft", "0.0dip")
+                            labelTv.setAttribute("android:layout_marginRight", "12.0dip")
+                        }
+                    }
 
                     when (et.getAttribute("android:id")) {
                         "@id/loginId" -> {
