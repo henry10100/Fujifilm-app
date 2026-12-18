@@ -19,7 +19,7 @@ private const val DIALOG_ON_CLICK = "Landroid/content/DialogInterface\$OnClickLi
 @Suppress("unused")
 val logoutButtonPatch = bytecodePatch(
     name = "MainActivity Logout Button",
-    description = "在 MainActivity 右上角狀態列下方加入「登出」按鈕，點擊後彈出確認視窗並清除登入狀態返回登入頁",
+    description = "在 MainActivity「行程管理」標題列最右側加入「登出」按鈕，點擊後彈出確認視窗並清除登入狀態返回登入頁",
     default = true,
 ) {
     compatibleWith(
@@ -44,7 +44,6 @@ val logoutButtonPatch = bytecodePatch(
             throw PatchException("找不到 MainActivity.onCreate 的 return-void")
         }
 
-        // 讓 MainActivity 直接實作 View.OnClickListener 與 DialogInterface.OnClickListener
         if (VIEW_ON_CLICK !in mainClass.interfaces) {
             mainClass.interfaces.add(VIEW_ON_CLICK)
         }
@@ -77,9 +76,10 @@ val logoutButtonPatch = bytecodePatch(
         attachMethod.addInstructions(
             0,
             """
-            # 取得 android.R.id.content (0x01020002)
-            const v0, 0x01020002
-            invoke-virtual {p0, v0}, Landroid/app/Activity;->findViewById(I)Landroid/view/View;
+            # 改掛載到 Window 的 DecorView，才能對齊「行程管理」ActionBar 標題列
+            invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
+            move-result-object v0
+            invoke-virtual {v0}, Landroid/view/Window;->getDecorView()Landroid/view/View;
             move-result-object v0
             check-cast v0, Landroid/view/ViewGroup;
             if-nez v0, :cond_root_ok
@@ -157,14 +157,14 @@ val logoutButtonPatch = bytecodePatch(
             float-to-int v4, v4
 
             :goto_status_done
-            # topMargin = statusBarHeight + 8dp
-            const/high16 v5, 0x41000000    # 8.0f
+            # topMargin = statusBarHeight + 12dp（垂直置中於 56dp 標題列）
+            const/high16 v5, 0x41400000    # 12.0f
             mul-float/2addr v5, v2
             float-to-int v5, v5
             add-int/2addr v4, v5
 
-            # rightMargin = 12dp
-            const/high16 v5, 0x41400000    # 12.0f
+            # rightMargin = 16dp
+            const/high16 v5, 0x41800000    # 16.0f
             mul-float/2addr v5, v2
             float-to-int v5, v5
 
@@ -175,9 +175,8 @@ val logoutButtonPatch = bytecodePatch(
             invoke-direct {v6, v7, v7, v8}, Landroid/widget/FrameLayout${'$'}LayoutParams;-><init>(III)V
             iput v4, v6, Landroid/widget/FrameLayout${'$'}LayoutParams;->topMargin:I
             iput v5, v6, Landroid/widget/FrameLayout${'$'}LayoutParams;->rightMargin:I
-            iput v5, v6, Landroid/widget/FrameLayout${'$'}LayoutParams;->bottomMargin:I
 
-            # 提高 Z 軸層級避免被頁面內容蓋住
+            # 提高 Z 軸層級避免被標題列蓋住
             const/high16 v4, 0x41200000    # 10.0f dp
             mul-float/2addr v4, v2
             invoke-virtual {v3, v4}, Landroid/widget/TextView;->setElevation(F)V
@@ -187,7 +186,7 @@ val logoutButtonPatch = bytecodePatch(
             check-cast v1, $VIEW_ON_CLICK
             invoke-virtual {v3, v1}, Landroid/widget/TextView;->setOnClickListener($VIEW_ON_CLICK)V
 
-            # 加入根容器
+            # 加入 DecorView
             invoke-virtual {v0, v3, v6}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup${'$'}LayoutParams;)V
             return-void
             """.trimIndent(),
