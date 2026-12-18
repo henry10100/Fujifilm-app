@@ -1,3 +1,9 @@
+## [1.7.67](https://github.com/henry10100/Fujifilm-app/compare/v1.7.66...v1.7.67) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* meter 輸入框修正 ([a18a438](https://github.com/henry10100/Fujifilm-app/commit/a18a43884ddaf0a1374b95f488c62a4b43b654a0))
+
 ## [1.7.66](https://github.com/henry10100/Fujifilm-app/compare/v1.7.65...v1.7.66) (2026-12-18)
 
 ### 🐛 Bug Fixes
