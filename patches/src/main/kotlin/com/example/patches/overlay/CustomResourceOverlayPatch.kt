@@ -34,10 +34,11 @@ val customResourceOverlayPatch = resourcePatch(
 
     execute {
         // =================================================================
-        // 步驟 1：僅覆蓋自訂 PNG 圖示（不再覆蓋任何 XML）
+        // 步驟 1：覆蓋自訂 PNG 圖示與共用向量 Logo（ic_logo.xml）
         // =================================================================
         val targetFiles = listOf(
             "drawable/service_icon.png",
+            "drawable/ic_logo.xml",
             "drawable/button03.png",
             "drawable/button05.png",
             "drawable/large02.png",
@@ -170,7 +171,7 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
-        // 步驟 2.5：直接修改 textview_style.xml 與 edittext_style.xml（不整份覆蓋）
+        // 步驟 2.5：直接修改 textview_style.xml、edittext_style.xml 與 ic_logo.xml
         // =================================================================
         val textviewStyleFile = get("res/drawable/textview_style.xml")
         if (textviewStyleFile.exists()) {
@@ -198,6 +199,21 @@ val customResourceOverlayPatch = resourcePatch(
                         setAttribute("android:color", "@color/custom_edittext_stroke")
                     }
                     doc.documentElement.appendChild(newStroke)
+                }
+            }
+        }
+
+        // 修正登入頁 Logo（res/drawable/ic_logo.xml）：保留富士紅 (e6002d)，其餘筆畫隨深淺色切換
+        val icLogoFile = get("res/drawable/ic_logo.xml")
+        if (icLogoFile.exists()) {
+            document("res/drawable/ic_logo.xml").use { doc ->
+                val paths = doc.getElementsByTagName("path")
+                for (i in 0 until paths.length) {
+                    val path = paths.item(i) as? Element ?: continue
+                    val fillColor = path.getAttribute("android:fillColor")
+                    if (fillColor.isNotEmpty() && !fillColor.contains("e6002d", ignoreCase = true)) {
+                        path.setAttribute("android:fillColor", "@color/custom_task_value_text")
+                    }
                 }
             }
         }
@@ -335,8 +351,61 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
-        // 步驟 3.5：將相同配色套用至 large_item.xml、qrcode.xml、activity_spare.xml、activity_meter.xml、上下一步／抄錶／備品按鈕與 fragment_ftr.xml
+        // 步驟 3.5：將相同配色套用至 activity_login.xml、large_item.xml、qrcode.xml、activity_spare.xml、activity_meter.xml、上下一步／抄錶／備品／登入按鈕與 fragment_ftr.xml
         // =================================================================
+        val loginFile = get("res/layout/activity_login.xml")
+        if (loginFile.exists()) {
+            document("res/layout/activity_login.xml").use { doc ->
+                val root = doc.documentElement
+                root.setAttribute("android:background", "@color/custom_app_background")
+                root.setAttribute("android:layout_marginRight", "0.0dip")
+
+                val linearLayouts = doc.getElementsByTagName("LinearLayout")
+                for (i in 0 until linearLayouts.length) {
+                    val ll = linearLayouts.item(i) as? Element ?: continue
+                    ll.setAttribute("android:background", "@color/custom_app_background")
+                }
+
+                val textViews = doc.getElementsByTagName("TextView")
+                for (i in 0 until textViews.length) {
+                    val tv = textViews.item(i) as? Element ?: continue
+                    tv.setAttribute("android:textColor", "@color/custom_task_label_text")
+                }
+
+                val editTexts = doc.getElementsByTagName("EditText")
+                for (i in 0 until editTexts.length) {
+                    val et = editTexts.item(i) as? Element ?: continue
+                    et.setAttribute("android:background", "@drawable/edittext_style")
+                    et.setAttribute("android:textColor", "@color/custom_task_value_text")
+                    et.setAttribute("android:textColorHint", "@color/custom_task_label_text")
+                    et.setAttribute("android:paddingLeft", "8.0dip")
+                    et.setAttribute("android:paddingRight", "8.0dip")
+                    et.setAttribute("android:paddingTop", "6.0dip")
+                    et.setAttribute("android:paddingBottom", "6.0dip")
+                }
+
+                val imageViews = doc.getElementsByTagName("ImageView")
+                for (i in 0 until imageViews.length) {
+                    val iv = imageViews.item(i) as? Element ?: continue
+                    val id = iv.getAttribute("android:id")
+                    val src = iv.getAttribute("android:src")
+
+                    if (id == "@id/cameraImageView" || src == "@drawable/mobile_login") {
+                        iv.setAttribute("android:src", "@drawable/ic_logo")
+                        iv.setAttribute("android:layout_width", "fill_parent")
+                        iv.setAttribute("android:layout_height", "120.0dip")
+                        iv.setAttribute("android:scaleType", "fitCenter")
+                        iv.setAttribute("android:paddingLeft", "32.0dip")
+                        iv.setAttribute("android:paddingRight", "32.0dip")
+                        iv.setAttribute("android:layout_marginTop", "24.0dip")
+                        iv.setAttribute("android:layout_marginBottom", "16.0dip")
+                    } else if (src == "@drawable/mobile_login_alert") {
+                        iv.setAttribute("android:visibility", "gone")
+                    }
+                }
+            }
+        }
+
         val largeItemFile = get("res/layout/large_item.xml")
         if (largeItemFile.exists()) {
             document("res/layout/large_item.xml").use { doc ->
@@ -544,7 +613,7 @@ val customResourceOverlayPatch = resourcePatch(
             """.trimIndent(),
         )
 
-        // 1. 刪除所有 drawable 資料夾內的舊版上下一步、儲存抄錶與儲存備品 PNG
+        // 1. 刪除所有 drawable 資料夾內的舊版上下一步、儲存抄錶、儲存備品與登入按鈕 PNG
         val navDrawables = listOf(
             "mobile_front",
             "mobile_next",
@@ -552,6 +621,7 @@ val customResourceOverlayPatch = resourcePatch(
             "mobile_fullnext",
             "button_meter",
             "button_spartparts",
+            "mobile_login_button",
         )
         resDir.listFiles()
             ?.filter { it.isDirectory && (it.name == "drawable" || it.name.startsWith("drawable-")) }
@@ -612,15 +682,16 @@ val customResourceOverlayPatch = resourcePatch(
                 writeText(frontBtnXmlContent)
             }
         }
-        listOf("mobile_next", "mobile_fullnext", "button_meter", "button_spartparts").forEach { name ->
+        listOf("mobile_next", "mobile_fullnext", "button_meter", "button_spartparts", "mobile_login_button").forEach { name ->
             get("res/drawable/$name.xml").apply {
                 parentFile?.mkdirs()
                 writeText(nextBtnXmlContent)
             }
         }
 
-        // 3. 處理所有包含上下一步／儲存抄錶／儲存備品按鈕的頁面（明確包含已知頁面 + 自動掃描其餘頁面 + 底部防遮擋留白）
+        // 3. 處理所有包含上下一步／儲存抄錶／儲存備品／登入按鈕的頁面（明確包含已知頁面 + 自動掃描其餘頁面 + 底部防遮擋留白）
         val targetLayoutNames = linkedSetOf(
+            "activity_login.xml",
             "fragment_labor.xml",
             "fragment_ftr.xml",
             "fragment_epbb_reply.xml",
@@ -668,6 +739,8 @@ val customResourceOverlayPatch = resourcePatch(
                             navTargets.add(arrayOf(iv, "儲存抄錶作業", "@color/custom_task_value_text", true))
                         src == "@drawable/button_spartparts" || bg == "@drawable/button_spartparts" || id == "@id/spareBtn" ->
                             navTargets.add(arrayOf(iv, "儲存備品資訊", "@color/custom_task_value_text", true))
+                        src == "@drawable/mobile_login_button" || bg == "@drawable/mobile_login_button" || id == "@id/submitLogin" ->
+                            navTargets.add(arrayOf(iv, "登入", "@color/custom_task_value_text", true))
                     }
                 }
 
@@ -698,7 +771,11 @@ val customResourceOverlayPatch = resourcePatch(
                         when {
                             isFullWidth -> {
                                 setAttribute("android:layout_width", "fill_parent")
-                                val horizontalMargin = if (isLargeSaveBtn) "0.0dip" else "10.0dip"
+                                val horizontalMargin = when {
+                                    isLargeSaveBtn -> "0.0dip"
+                                    label == "登入" -> "15.0dip"
+                                    else -> "10.0dip"
+                                }
                                 setAttribute("android:layout_marginLeft", horizontalMargin)
                                 setAttribute("android:layout_marginRight", horizontalMargin)
                             }
@@ -729,6 +806,8 @@ val customResourceOverlayPatch = resourcePatch(
                     btn.removeAttribute("android:layout_weight")
                     btn.removeAttribute("android:layout_marginTop")
                     btn.removeAttribute("android:layout_marginBottom")
+                    btn.removeAttribute("android:layout_marginLeft")
+                    btn.removeAttribute("android:layout_marginRight")
                     btn.setAttribute("android:scaleType", "fitXY")
                     frame.appendChild(btn)
 
