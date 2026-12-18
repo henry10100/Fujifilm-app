@@ -359,6 +359,14 @@ val customResourceOverlayPatch = resourcePatch(
                 val root = doc.documentElement
                 root.setAttribute("android:background", "@color/custom_app_background")
                 root.setAttribute("android:layout_marginRight", "0.0dip")
+                root.setAttribute("android:paddingLeft", "20.0dip")
+                root.setAttribute("android:paddingRight", "20.0dip")
+                root.setAttribute("android:paddingTop", "36.0dip")
+                root.setAttribute("android:paddingBottom", "32.0dip")
+                if (root.tagName == "LinearLayout" && root.getAttribute("android:orientation") == "vertical") {
+                    root.setAttribute("android:layout_height", "fill_parent")
+                    root.setAttribute("android:gravity", "center_horizontal")
+                }
 
                 val linearLayouts = doc.getElementsByTagName("LinearLayout")
                 for (i in 0 until linearLayouts.length) {
@@ -372,6 +380,7 @@ val customResourceOverlayPatch = resourcePatch(
                     tv.setAttribute("android:textColor", "@color/custom_task_label_text")
                 }
 
+                var loginIdElement: Element? = null
                 val editTexts = doc.getElementsByTagName("EditText")
                 for (i in 0 until editTexts.length) {
                     val et = editTexts.item(i) as? Element ?: continue
@@ -385,6 +394,7 @@ val customResourceOverlayPatch = resourcePatch(
 
                     when (et.getAttribute("android:id")) {
                         "@id/loginId" -> {
+                            loginIdElement = et
                             et.setAttribute("android:autofillHints", "username")
                             et.setAttribute("android:importantForAutofill", "yes")
                         }
@@ -408,11 +418,32 @@ val customResourceOverlayPatch = resourcePatch(
                         iv.setAttribute("android:scaleType", "fitCenter")
                         iv.setAttribute("android:paddingLeft", "32.0dip")
                         iv.setAttribute("android:paddingRight", "32.0dip")
-                        iv.setAttribute("android:layout_marginTop", "24.0dip")
-                        iv.setAttribute("android:layout_marginBottom", "16.0dip")
+                        iv.setAttribute("android:layout_marginTop", "16.0dip")
+                        iv.setAttribute("android:layout_marginBottom", "12.0dip")
                     } else if (src == "@drawable/mobile_login_alert") {
                         iv.setAttribute("android:visibility", "gone")
                     }
+                }
+
+                // 在 Logo 與帳號列之間加入適度彈性留白，下方保持完全留白（不新增任何文字或圖示）
+                val targetAccountEt = loginIdElement ?: (editTexts.item(0) as? Element)
+                val accountRow = targetAccountEt?.parentNode as? Element
+                val formParent = accountRow?.parentNode as? Element
+                if (formParent != null &&
+                    accountRow != null &&
+                    formParent.tagName == "LinearLayout" &&
+                    formParent.getAttribute("android:orientation") == "vertical" &&
+                    formParent.getElementsByTagName("View").let { views ->
+                        (0 until views.length).none { (views.item(it) as? Element)?.getAttribute("tag") == "login_top_spacer" }
+                    }
+                ) {
+                    val topSpacer = doc.createElement("View").apply {
+                        setAttribute("tag", "login_top_spacer")
+                        setAttribute("android:layout_width", "fill_parent")
+                        setAttribute("android:layout_height", "0.0dip")
+                        setAttribute("android:layout_weight", "0.45")
+                    }
+                    formParent.insertBefore(topSpacer, accountRow)
                 }
             }
         }
