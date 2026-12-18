@@ -1,3 +1,9 @@
+## [1.7.84](https://github.com/henry10100/Fujifilm-app/compare/v1.7.83...v1.7.84) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* 加上深淺色模式與密碼管理器自動填入支援 ([3e8f6dc](https://github.com/henry10100/Fujifilm-app/commit/3e8f6dc13fd7b7d2f2cc7a0ebb1d9c5721207e5f))
+
 ## [1.7.83](https://github.com/henry10100/Fujifilm-app/compare/v1.7.82...v1.7.83) (2026-12-18)
 
 ### 🐛 Bug Fixes

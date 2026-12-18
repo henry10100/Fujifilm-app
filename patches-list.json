@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.7.83",
+  "version": "1.7.84",
   "patches": [
     {
       "name": "Auto Refresh Tasks On Login",
@@ -286,6 +286,33 @@
     {
       "name": "Portal Custom Desc & Icon",
       "description": "修改側邊欄 App 描述文字與 04.技術服務APP 列表圖示",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.xerox.mobility.portal",
+          "name": "台灣富士軟片資訊",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Portal Dark Mode & Autofill",
+      "description": "為台灣富士軟片資訊 App 加上深淺色模式與密碼管理器自動填入支援",
       "default": true,
       "category": null,
       "compatiblePackages": [
