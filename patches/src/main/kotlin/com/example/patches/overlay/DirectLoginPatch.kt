@@ -1,18 +1,24 @@
 package com.example.patches.overlay
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val TARGET_PACKAGE_NAME = "com.xerox.service"
 private const val ACTIVITY_LOGIN = "Lcom/xerox/service/ActivityLogin;"
+private const val ACTIVITY_LOGIN_RUN = "Lcom/xerox/service/ActivityLogin\$1;"
 private const val ACTIVITY_LOGIN_CLICK = "Lcom/xerox/service/ActivityLogin\$2;"
 
 @Suppress("unused")
 val directLoginPatch = bytecodePatch(
     name = "Direct Login Bypass",
-    description = "停用強制跳轉行動入口，改為在登入頁直接輸入工號即可進入主畫面",
+    description = "停用強制跳轉行動入口與提示 Toast，改為在登入頁直接輸入工號即可進入主畫面",
     default = true,
 ) {
     compatibleWith(
@@ -30,7 +36,32 @@ val directLoginPatch = bytecodePatch(
 
         doLoginMethod.addInstructions(0, "return-void")
 
-        // 2. 改寫登入按鈕 (ActivityLogin$2.onClick)：輸入工號直接寫入登入狀態並進入 MainActivity
+        // 2. 移除 ActivityLogin$1.run() 裡的「請從企業行鄧入口進入使用」Toast 提示
+        val runClass = mutableClassDefBy(ACTIVITY_LOGIN_RUN)
+        val runMethod = runClass.methods.firstOrNull { it.name == "run" }
+            ?: throw PatchException("找不到 ActivityLogin\$1.run")
+
+        val runInstructions = runMethod.implementation?.instructions?.toList()
+            ?: throw PatchException("找不到 ActivityLogin\$1.run 實作")
+
+        var foundPortalToastMsg = false
+        for ((index, inst) in runInstructions.withIndex()) {
+            if (inst.opcode == Opcode.CONST_STRING || inst.opcode == Opcode.CONST_STRING_JUMBO) {
+                val str = ((inst as? ReferenceInstruction)?.reference as? StringReference)?.string
+                if (str != null && str.contains("入口")) {
+                    foundPortalToastMsg = true
+                }
+            }
+            if (foundPortalToastMsg) {
+                val ref = (inst as? ReferenceInstruction)?.reference as? MethodReference
+                if (ref?.definingClass == "Landroid/widget/Toast;" && ref.name == "show") {
+                    runMethod.replaceInstruction(index, "nop")
+                    break
+                }
+            }
+        }
+
+        // 3. 改寫登入按鈕 (ActivityLogin$2.onClick)：輸入工號直接寫入登入狀態並進入 MainActivity
         val clickClass = mutableClassDefBy(ACTIVITY_LOGIN_CLICK)
         val onClickMethod = clickClass.methods.firstOrNull { it.name == "onClick" }
             ?: throw PatchException("找不到 ActivityLogin\$2.onClick")
@@ -51,7 +82,7 @@ val directLoginPatch = bytecodePatch(
 
             invoke-virtual {p1}, Ljava/lang/String;->isEmpty()Z
             move-result v0
-            if-eqz v0, :cond_empty_account
+            if-nez v0, :cond_empty_account
 
             sput-object p1, Lcom/xerox/service/util/Constant;->userId:Ljava/lang/String;
             const-string v0, "3"
