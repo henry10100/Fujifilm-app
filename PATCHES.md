@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.7.63** (`main`) · **7 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.7.64** (`main`) · **7 patches** across **2 apps** · back to [README](README.md)
 
 ---
 
@@ -10,7 +10,7 @@
 |---|---|
 | **Custom Resource Overlay** | 覆蓋自訂圖示並以 DOM 修改色碼與版面，支援系統深／淺色自動切換、自訂手機內 App 圖示<br><sub>Options: 自訂 App 圖示路徑</sub> |
 | **Debrief Back Button** | 在日報作業畫面左上角顯示返回箭頭，點箭頭或按手機返回鍵皆直接回到行程管理詳情頁 |
-| **Debug Debrief Entry** | 除錯用：顯示「單筆」按鈕，並繞過前置檢查讓點擊「日報作業」直接進入 DebriefActivity、點擊「保養卡」直接開啟保養卡 App<br><sub>Options: 顯示「單筆」按鈕, 啟用日報作業除錯, 啟用保養卡除錯, +1 more</sub> |
+| **Debug Debrief Entry** | 除錯用：顯示「單筆」按鈕，並繞過前置檢查直接進入日報作業、保養卡、備品 (Spare) 與抄錶 (Meter) 畫面<br><sub>Options: 顯示「單筆」按鈕, 啟用日報作業除錯, 啟用保養卡除錯, +3 more</sub> |
 | **Notice Large Dark Mode** | 修正大型零件通知列表 (NotificationsFragment$ListAdapter) 深／淺色字色並移除客戶名稱前多餘冒號 |
 | **Task List Dark Mode** | 修正工單列表 (TaskFragment$ListAdapter) 在深色模式下寫死淺灰底色與低對比深藍字的問題 |
 
