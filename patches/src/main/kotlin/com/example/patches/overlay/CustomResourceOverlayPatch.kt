@@ -335,7 +335,7 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
-        // 步驟 3.5：將相同配色套用至 large_item.xml、qrcode.xml、activity_spare.xml、上下一步／抄錶／備品按鈕與 fragment_ftr.xml
+        // 步驟 3.5：將相同配色套用至 large_item.xml、qrcode.xml、activity_spare.xml、activity_meter.xml、上下一步／抄錶／備品按鈕與 fragment_ftr.xml
         // =================================================================
         val largeItemFile = get("res/layout/large_item.xml")
         if (largeItemFile.exists()) {
@@ -431,6 +431,52 @@ val customResourceOverlayPatch = resourcePatch(
                     setAttribute("android:paddingRight", "12.0dip")
                     setAttribute("android:paddingTop", "8.0dip")
                     setAttribute("android:paddingBottom", "80.0dip")
+                }
+            }
+        }
+
+        // 優化 activity_meter.xml：比照 activity_spare.xml 保持邊距，並統一所有輸入框大小
+        val meterFile = get("res/layout/activity_meter.xml")
+        if (meterFile.exists()) {
+            document("res/layout/activity_meter.xml").use { doc ->
+                val root = doc.documentElement
+                root.setAttribute("android:background", "@color/custom_app_background")
+
+                val container = if (root.tagName == "ScrollView") {
+                    root.getElementsByTagName("LinearLayout").item(0) as? Element
+                } else {
+                    root
+                }
+                container?.apply {
+                    setAttribute("android:background", "@color/custom_app_background")
+                    setAttribute("android:paddingLeft", "12.0dip")
+                    setAttribute("android:paddingRight", "12.0dip")
+                    setAttribute("android:paddingTop", "8.0dip")
+                    setAttribute("android:paddingBottom", "80.0dip")
+                }
+
+                val editTexts = doc.getElementsByTagName("EditText")
+                for (i in 0 until editTexts.length) {
+                    val et = editTexts.item(i) as? Element ?: continue
+                    et.setAttribute("android:layout_height", "44.0dip")
+                    et.setAttribute("android:textSize", "18.0sp")
+                    et.setAttribute("android:paddingLeft", "8.0dip")
+                    et.setAttribute("android:paddingRight", "8.0dip")
+                    et.setAttribute("android:paddingTop", "4.0dip")
+                    et.setAttribute("android:paddingBottom", "4.0dip")
+                    et.setAttribute("android:textColor", "@color/custom_task_value_text")
+                    et.setAttribute("android:textColorHint", "@color/custom_task_label_text")
+
+                    val parent = et.parentNode as? Element
+                    if (parent != null &&
+                        parent.tagName == "LinearLayout" &&
+                        parent.getAttribute("android:orientation") == "horizontal"
+                    ) {
+                        et.setAttribute("android:layout_width", "0.0dip")
+                        et.setAttribute("android:layout_weight", "1.0")
+                    } else {
+                        et.setAttribute("android:layout_width", "fill_parent")
+                    }
                 }
             }
         }
@@ -594,6 +640,7 @@ val customResourceOverlayPatch = resourcePatch(
                     val label = target[1] as String
                     val textColor = target[2] as String
                     val isFullWidth = target[3] as Boolean
+                    val isLargeSaveBtn = label == "儲存抄錶作業" || label == "儲存備品資訊"
                     val parent = btn.parentNode as? Element ?: return@forEach
 
                     val hasWeight = btn.getAttribute("android:layout_weight").isNotEmpty()
@@ -603,8 +650,9 @@ val customResourceOverlayPatch = resourcePatch(
                         when {
                             isFullWidth -> {
                                 setAttribute("android:layout_width", "fill_parent")
-                                setAttribute("android:layout_marginLeft", "10.0dip")
-                                setAttribute("android:layout_marginRight", "10.0dip")
+                                val horizontalMargin = if (isLargeSaveBtn) "0.0dip" else "10.0dip"
+                                setAttribute("android:layout_marginLeft", horizontalMargin)
+                                setAttribute("android:layout_marginRight", horizontalMargin)
                             }
                             hasWeight -> {
                                 setAttribute("android:layout_width", "0.0dip")
@@ -614,7 +662,7 @@ val customResourceOverlayPatch = resourcePatch(
                                 setAttribute("android:layout_width", "140.0dip")
                             }
                         }
-                        setAttribute("android:layout_height", "48.0dip")
+                        setAttribute("android:layout_height", if (isLargeSaveBtn) "58.0dip" else "48.0dip")
                         setAttribute("android:layout_marginTop", origMarginTop)
                         setAttribute("android:layout_marginBottom", "20.0dip")
                         if (!isFullWidth) {
@@ -641,7 +689,7 @@ val customResourceOverlayPatch = resourcePatch(
                         setAttribute("android:layout_height", "fill_parent")
                         setAttribute("android:gravity", "center")
                         setAttribute("android:text", label)
-                        setAttribute("android:textSize", "18.0sp")
+                        setAttribute("android:textSize", if (isLargeSaveBtn) "20.0sp" else "18.0sp")
                         setAttribute("android:textStyle", "bold")
                         setAttribute("android:textColor", textColor)
                         setAttribute("android:clickable", "false")
