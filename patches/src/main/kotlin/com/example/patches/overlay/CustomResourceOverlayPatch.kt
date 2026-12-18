@@ -1238,5 +1238,28 @@ val customResourceOverlayPatch = resourcePatch(
                 }
             }
         }
+
+        // =================================================================
+        // 步驟 6：移除 ActivityLogin 的 Fullscreen 主題，讓登入頁正常顯示上方狀態列
+        // =================================================================
+        val manifestFile = get("AndroidManifest.xml")
+        if (manifestFile.exists()) {
+            document("AndroidManifest.xml").use { doc ->
+                val activities = doc.getElementsByTagName("activity")
+                for (i in 0 until activities.length) {
+                    val activity = activities.item(i) as? Element ?: continue
+                    val name = activity.getAttribute("android:name")
+                    if (name.endsWith("ActivityLogin")) {
+                        val theme = activity.getAttribute("android:theme")
+                        if (theme.contains(".Fullscreen", ignoreCase = true)) {
+                            activity.setAttribute(
+                                "android:theme",
+                                theme.replace(".Fullscreen", "", ignoreCase = true),
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }
