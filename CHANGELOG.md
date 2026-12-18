@@ -1,3 +1,10 @@
+## [1.7.66](https://github.com/henry10100/Fujifilm-app/compare/v1.7.65...v1.7.66) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* 按鈕高亮錶數放大 ([3f65d71](https://github.com/henry10100/Fujifilm-app/commit/3f65d71fdf8cc759f7792fcab5237192da6f5cec))
+* 按鈕高亮錶數放大2 ([0ed0146](https://github.com/henry10100/Fujifilm-app/commit/0ed0146f2100fe20d89d0762aa1e755ddcdd970f))
+
 ## [1.7.65](https://github.com/henry10100/Fujifilm-app/compare/v1.7.64...v1.7.65) (2026-12-18)
 
 ### 🐛 Bug Fixes
