@@ -1,3 +1,9 @@
+## [1.7.89](https://github.com/henry10100/Fujifilm-app/compare/v1.7.88...v1.7.89) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* 入口深色修復2 ([20431c8](https://github.com/henry10100/Fujifilm-app/commit/20431c82c14ad0ce9aa63fb94aed786df33af9c1))
+
 ## [1.7.88](https://github.com/henry10100/Fujifilm-app/compare/v1.7.87...v1.7.88) (2026-12-18)
 
 ### 🐛 Bug Fixes
