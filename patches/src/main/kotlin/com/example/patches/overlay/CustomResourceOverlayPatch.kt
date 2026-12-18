@@ -435,7 +435,7 @@ val customResourceOverlayPatch = resourcePatch(
             }
         }
 
-        // 優化 activity_meter.xml：比照 activity_spare.xml 保持邊距，並統一所有輸入框大小與解除外層高度裁切
+        // 優化 activity_meter.xml：關閉 baselineAligned 徹底解決底部裁切，並將右側輸入框設為淡藍底
         val meterFile = get("res/layout/activity_meter.xml")
         if (meterFile.exists()) {
             document("res/layout/activity_meter.xml").use { doc ->
@@ -455,35 +455,50 @@ val customResourceOverlayPatch = resourcePatch(
                     setAttribute("android:paddingBottom", "80.0dip")
                 }
 
+                // 1. 處理每一列的橫向 LinearLayout：關閉 baselineAligned 並統一由外層控制間距
+                val linearLayouts = doc.getElementsByTagName("LinearLayout")
+                for (i in 0 until linearLayouts.length) {
+                    val row = linearLayouts.item(i) as? Element ?: continue
+                    if (row.getAttribute("android:orientation") == "horizontal") {
+                        row.setAttribute("android:layout_height", "wrap_content")
+                        row.setAttribute("android:baselineAligned", "false")
+                        row.setAttribute("android:gravity", "center_vertical")
+                        row.setAttribute("android:layout_marginTop", "10.0dip")
+                    }
+                }
+
+                // 2. 移除左側項目名稱（meterName_XX）各自的 marginTop，確保垂直置中
+                val textViews = doc.getElementsByTagName("TextView")
+                for (i in 0 until textViews.length) {
+                    val tv = textViews.item(i) as? Element ?: continue
+                    val id = tv.getAttribute("android:id")
+                    if (id.startsWith("@id/meterName_")) {
+                        tv.removeAttribute("android:layout_marginTop")
+                        tv.setAttribute("android:gravity", "right|center_vertical")
+                        tv.setAttribute("android:textColor", "@color/custom_task_label_text")
+                    }
+                }
+
+                // 3. 統一所有輸入框高度、字體與內距，並將右側可編輯框設為淡藍底
                 val editTexts = doc.getElementsByTagName("EditText")
                 for (i in 0 until editTexts.length) {
                     val et = editTexts.item(i) as? Element ?: continue
-                    et.setAttribute("android:layout_height", "44.0dip")
-                    et.setAttribute("android:textSize", "20.0sp")
+                    et.removeAttribute("android:layout_marginTop")
+                    et.setAttribute("android:layout_width", "0.0dip")
+                    et.setAttribute("android:layout_weight", "1.0")
+                    et.setAttribute("android:layout_height", "wrap_content")
+                    et.setAttribute("android:minHeight", "48.0dip")
+                    et.setAttribute("android:gravity", "right|center_vertical")
+                    et.setAttribute("android:textSize", "22.0sp")
                     et.setAttribute("android:paddingLeft", "8.0dip")
                     et.setAttribute("android:paddingRight", "8.0dip")
-                    et.setAttribute("android:paddingTop", "4.0dip")
-                    et.setAttribute("android:paddingBottom", "4.0dip")
+                    et.setAttribute("android:paddingTop", "6.0dip")
+                    et.setAttribute("android:paddingBottom", "6.0dip")
                     et.setAttribute("android:textColor", "@color/custom_task_value_text")
                     et.setAttribute("android:textColorHint", "@color/custom_task_label_text")
 
-                    val parent = et.parentNode as? Element
-                    if (parent != null && (parent.tagName == "LinearLayout" || parent.tagName == "TableRow")) {
-                        // 解除外層固定高度限制，避免底部圓角被裁切
-                        parent.setAttribute("android:layout_height", "wrap_content")
-                        parent.setAttribute("android:gravity", "center_vertical")
-                        parent.setAttribute("android:paddingTop", "3.0dip")
-                        parent.setAttribute("android:paddingBottom", "3.0dip")
-                    }
-
-                    if (parent != null &&
-                        parent.tagName == "LinearLayout" &&
-                        parent.getAttribute("android:orientation") == "horizontal"
-                    ) {
-                        et.setAttribute("android:layout_width", "0.0dip")
-                        et.setAttribute("android:layout_weight", "1.0")
-                    } else {
-                        et.setAttribute("android:layout_width", "fill_parent")
+                    if (et.getAttribute("android:id").startsWith("@id/meterValue_")) {
+                        et.setAttribute("android:background", "@drawable/edittext_style")
                     }
                 }
             }
