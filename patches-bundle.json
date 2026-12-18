@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-18T04:00:01",
-  "description": "## [1.7.65](https://github.com/henry10100/Fujifilm-app/compare/v1.7.64...v1.7.65) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* 修正meter debug ([037fd01](https://github.com/henry10100/Fujifilm-app/commit/037fd015d496de27941f2e91e09cd0558ec5c682))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.65/patches-1.7.65.mpp",
+  "created_at": "2026-12-18T05:08:38",
+  "description": "## [1.7.66](https://github.com/henry10100/Fujifilm-app/compare/v1.7.65...v1.7.66) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* 按鈕高亮錶數放大 ([3f65d71](https://github.com/henry10100/Fujifilm-app/commit/3f65d71fdf8cc759f7792fcab5237192da6f5cec))\n* 按鈕高亮錶數放大2 ([0ed0146](https://github.com/henry10100/Fujifilm-app/commit/0ed0146f2100fe20d89d0762aa1e755ddcdd970f))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.66/patches-1.7.66.mpp",
   "signature_download_url": "",
-  "version": "1.7.65"
+  "version": "1.7.66"
 }
