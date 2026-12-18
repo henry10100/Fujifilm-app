@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.7.68",
+  "version": "1.7.69",
   "patches": [
     {
       "name": "Bottom Nav Theme Toggle",
@@ -174,6 +174,33 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "In-App Dark Mode Toggle",
+      "description": "在主標題列右上角新增淺色／深色兩段切換按鈕並記憶設定",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.fujifilm.machineCard",
+          "name": "台灣富士軟片資訊保養卡",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Notice Large Dark Mode",

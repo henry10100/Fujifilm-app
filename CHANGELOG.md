@@ -1,3 +1,9 @@
+## [1.7.69](https://github.com/henry10100/Fujifilm-app/compare/v1.7.68...v1.7.69) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* 新增深淺切換按鈕 ([7149bfc](https://github.com/henry10100/Fujifilm-app/commit/7149bfc43fc68459d70a62462fc147ce66203678))
+
 ## [1.7.68](https://github.com/henry10100/Fujifilm-app/compare/v1.7.67...v1.7.68) (2026-12-18)
 
 ### 🐛 Bug Fixes
