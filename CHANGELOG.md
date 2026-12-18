@@ -1,3 +1,9 @@
+## [1.7.80](https://github.com/henry10100/Fujifilm-app/compare/v1.7.79...v1.7.80) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* 加入「登出」按鈕3 ([4a27190](https://github.com/henry10100/Fujifilm-app/commit/4a2719047bfd64294b828aa58569dd9f4e43daef))
+
 ## [1.7.79](https://github.com/henry10100/Fujifilm-app/compare/v1.7.78...v1.7.79) (2026-12-18)
 
 ### 🐛 Bug Fixes
