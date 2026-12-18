@@ -1,3 +1,9 @@
+## [1.7.78](https://github.com/henry10100/Fujifilm-app/compare/v1.7.77...v1.7.78) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* 停用強制跳轉行動入口與提示 ([d7cba51](https://github.com/henry10100/Fujifilm-app/commit/d7cba51ea939253a607ab5cca5aac040912c62d5))
+
 ## [1.7.77](https://github.com/henry10100/Fujifilm-app/compare/v1.7.76...v1.7.77) (2026-12-18)
 
 ### 🐛 Bug Fixes
