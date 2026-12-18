@@ -15,6 +15,7 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val TARGET_PACKAGE_NAME = "com.xerox.service"
 private const val TASK_DETAIL_FRAGMENT = "Lcom/xerox/service/ui/home/TaskDetailFragment;"
+private const val DEFAULT_MACHINE_CARD_TASK_NO = "142114952.1"
 
 @Suppress("unused")
 val debugDebriefPatch = bytecodePatch(
@@ -47,7 +48,7 @@ val debugDebriefPatch = bytecodePatch(
         key = "debugMachineCardTaskNo",
         default = "",
         title = "保養卡除錯單號",
-        description = "輸入要強制帶入保養卡 App 的案件單號（建議填寫真實存在的單號避免閃退）。留空則優先使用目前行程的真實單號。",
+        description = "有填寫時強制帶入輸入的單號直接開啟保養卡 App；留空則優先抓目前行程的真實 SR_TASK_NUM，若無單號才退回預設值 $DEFAULT_MACHINE_CARD_TASK_NO。",
     )
 
     execute {
@@ -188,12 +189,12 @@ val debugDebriefPatch = bytecodePatch(
                 .replace("\"", "\\\"")
 
             val taskNoSetupSmali = if (customTaskNo.isNotEmpty()) {
-                // 使用者有填寫自訂單號：直接強制帶入
+                // 有填寫自訂單號：強制帶入輸入的單號
                 """
                 const-string v2, "$customTaskNo"
                 """.trimIndent()
             } else {
-                // 留空：優先取得目前行程的真實 SR_TASK_NUM，無資料才退回 142114952.1
+                // 留空：優先抓目前行程的真實 SR_TASK_NUM，若無單號或為空字串才退回預設值 "142114952.1"
                 val actionTaskGetter = onClickMethod.implementation?.instructions
                     ?.mapNotNull { (it as? ReferenceInstruction)?.reference as? MethodReference }
                     ?.firstOrNull {
@@ -209,7 +210,12 @@ val debugDebriefPatch = bytecodePatch(
                     if-eqz v3, :cond_debug_mc_launch
                     const-string v4, "SR_TASK_NUM"
                     invoke-virtual {v3, v4, v2}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-                    move-result-object v2
+                    move-result-object v4
+                    if-eqz v4, :cond_debug_mc_launch
+                    invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
+                    move-result v3
+                    if-nez v3, :cond_debug_mc_launch
+                    move-object v2, v4
                     :cond_debug_mc_launch
                     """.trimIndent()
                 } else {
@@ -217,7 +223,7 @@ val debugDebriefPatch = bytecodePatch(
                 }
 
                 """
-                const-string v2, "142114952.1"
+                const-string v2, "$DEFAULT_MACHINE_CARD_TASK_NO"
                 $fetchTaskNoSmali
                 """.trimIndent()
             }
