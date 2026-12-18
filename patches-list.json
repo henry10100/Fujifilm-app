@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.7.60",
+  "version": "1.7.61",
   "patches": [
     {
       "name": "Custom Resource Overlay",
@@ -113,7 +113,7 @@
         {
           "key": "debugMachineCardTaskNo",
           "title": "保養卡除錯單號",
-          "description": "輸入要強制帶入保養卡 App 的案件單號（建議填寫真實存在的單號避免閃退）。留空則優先使用目前行程的真實單號。",
+          "description": "有填寫時強制帶入輸入的單號直接開啟保養卡 App；留空則優先抓目前行程的真實 SR_TASK_NUM，若無單號才退回預設值 142114952.1。",
           "required": false,
           "type": "kotlin.String",
           "default": "",
