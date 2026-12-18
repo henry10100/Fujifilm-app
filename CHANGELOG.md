@@ -1,3 +1,9 @@
+## [1.7.58](https://github.com/henry10100/Fujifilm-app/compare/v1.7.57...v1.7.58) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* logo顏色調整2 ([5a9e52f](https://github.com/henry10100/Fujifilm-app/commit/5a9e52f28b27f0a062e8980484abdf646df7876c))
+
 ## [1.7.57](https://github.com/henry10100/Fujifilm-app/compare/v1.7.56...v1.7.57) (2026-12-18)
 
 ### 🐛 Bug Fixes
