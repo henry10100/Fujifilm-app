@@ -52,16 +52,7 @@ val portalDarkModePatch = resourcePatch(
             """.trimIndent()
         )
 
-        // 3. 修正 res/values/styles.xml，將 AppBaseTheme 改為 DayNight
-        document("res/values/styles.xml").use { doc ->
-            val styles = doc.getElementsByTagName("style")
-            for (i in 0 until styles.length) {
-                val style = styles.item(i) as Element
-                if (style.getAttribute("name") == "AppBaseTheme") {
-                    style.setAttribute("parent", "@style/Theme.AppCompat.DayNight.DarkActionBar")
-                }
-            }
-        }
+        
 
         // 4. 修正 res/layout/activity_main.xml（密碼管理器 Autofill + 深色模式適配）
         document("res/layout/activity_main.xml").use { doc ->
