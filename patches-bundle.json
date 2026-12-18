@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-18T18:07:27",
-  "description": "## [1.7.92](https://github.com/henry10100/Fujifilm-app/compare/v1.7.91...v1.7.92) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* BypassLaunchSecurityPatch ([ce00d67](https://github.com/henry10100/Fujifilm-app/commit/ce00d67a24f71317de02c6d07bc9c6170f9708aa))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.92/patches-1.7.92.mpp",
+  "created_at": "2026-12-18T18:23:20",
+  "description": "## [1.7.93](https://github.com/henry10100/Fujifilm-app/compare/v1.7.92...v1.7.93) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* 登入排版修改 ([8254806](https://github.com/henry10100/Fujifilm-app/commit/8254806b0b748e00c650cc19d3879539fec9bee2))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.93/patches-1.7.93.mpp",
   "signature_download_url": "",
-  "version": "1.7.92"
+  "version": "1.7.93"
 }
