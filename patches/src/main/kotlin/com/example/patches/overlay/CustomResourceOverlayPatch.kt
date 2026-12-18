@@ -893,12 +893,44 @@ val customResourceOverlayPatch = resourcePatch(
         }
 
         // =================================================================
-        // 步驟 4：優化 activity_main.xml、tab2.xml、main.xml、listview_item.xml 與 notice_item.xml
+        // 步驟 4：優化 activity_main.xml、bottom_nav_menu.xml、tab2.xml、main.xml、listview_item.xml 與 notice_item.xml
         // =================================================================
         val activityMainFile = get("res/layout/activity_main.xml")
         if (activityMainFile.exists()) {
             document("res/layout/activity_main.xml").use { doc ->
                 (doc.documentElement as? Element)?.setAttribute("android:paddingTop", "0.0dip")
+            }
+        }
+
+        // 建立深淺模式切換向量圖示，並將底部導覽列中間按鈕（navigation_dashboard）改為深淺切換
+        val themeIconFile = get("res/drawable/ic_theme_toggle.xml")
+        themeIconFile.parentFile?.mkdirs()
+        themeIconFile.writeText(
+            """
+            <?xml version="1.0" encoding="utf-8"?>
+            <vector xmlns:android="http://schemas.android.com/apk/res/android"
+                android:width="24dp"
+                android:height="24dp"
+                android:viewportWidth="24"
+                android:viewportHeight="24">
+                <path
+                    android:fillColor="#FF000000"
+                    android:pathData="M12,2A10,10 0 1,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 12,20V4Z" />
+            </vector>
+            """.trimIndent(),
+        )
+
+        val bottomNavMenuFile = get("res/menu/bottom_nav_menu.xml")
+        if (bottomNavMenuFile.exists()) {
+            document("res/menu/bottom_nav_menu.xml").use { doc ->
+                val items = doc.getElementsByTagName("item")
+                for (i in 0 until items.length) {
+                    val item = items.item(i) as? Element ?: continue
+                    if (item.getAttribute("android:id") == "@id/navigation_dashboard") {
+                        item.setAttribute("android:title", "深淺切換")
+                        item.setAttribute("android:icon", "@drawable/ic_theme_toggle")
+                    }
+                }
             }
         }
 
