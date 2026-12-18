@@ -1,22 +1,22 @@
 package com.example.patches.overlay
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.fingerprint
 import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
+import com.android.tools.smali.dexlib2.Opcode
 import org.w3c.dom.Element
 import java.io.File
 
-@Suppress("unused")
-val portalDarkModePatch = resourcePatch(
-    name = "Portal Dark Mode & Autofill",
-    description = "為台灣富士軟片資訊 App 加上深淺色模式與密碼管理器自動填入支援",
-) {
-    compatibleWith(
-        Compatibility(
-            name = "台灣富士軟片資訊",
-            packageName = "com.xerox.mobility.portal",
-        )
-    )
+private val loginClearHandlerFingerprint = fingerprint {
+    custom { method, classDef ->
+        classDef.type == "Lcom/xerox/mobility/portal/MainActivity\$6;" &&
+            method.name == "handleMessage"
+    }
+}
 
+private val portalDarkModeResourcePatch = resourcePatch {
     execute {
         // 1. 建立 res/values-night/colors.xml
         val nightColorsFile: File = get("res/values-night/colors.xml")
@@ -52,19 +52,17 @@ val portalDarkModePatch = resourcePatch(
             """.trimIndent()
         )
 
-        
-
-        // 4. 修正 res/layout/activity_main.xml（密碼管理器 Autofill + 深色模式適配）
+        // 3. 修正 res/layout/activity_main.xml（密碼管理器 Autofill + 深色模式適配）
         document("res/layout/activity_main.xml").use { doc ->
             val nodes = doc.getElementsByTagName("*")
             for (i in 0 until nodes.length) {
                 val el = nodes.item(i) as? Element ?: continue
                 when (el.getAttribute("android:id")) {
                     "@id/iv_logo" -> {
-                        // 淺色維持黑字、深色隨 @color/black 自動變淺灰白字
                         el.setAttribute("android:tint", "@color/black")
                     }
                     "@id/edittext_account" -> {
+                        el.setAttribute("android:inputType", "text")
                         el.setAttribute("android:autofillHints", "username")
                         el.setAttribute("android:importantForAutofill", "yes")
                         el.setAttribute("android:textColorHint", "@color/light_gray")
@@ -81,18 +79,21 @@ val portalDarkModePatch = resourcePatch(
             }
         }
 
-        // 5. 保護 main_page.xml 內藍色標題列、個人背景與刪除按鈕上的白色文字
+        // 4. 修正 res/layout/main_page.xml（補上主畫面深淺色背景 + 保護白色文字）
         document("res/layout/main_page.xml").use { doc ->
             val nodes = doc.getElementsByTagName("*")
             for (i in 0 until nodes.length) {
                 val el = nodes.item(i) as? Element ?: continue
+                if (el.getAttribute("android:id") == "@id/container_main") {
+                    el.setAttribute("android:background", "@color/white")
+                }
                 if (el.getAttribute("android:textColor") == "@color/white") {
                     el.setAttribute("android:textColor", "@android:color/white")
                 }
             }
         }
 
-        // 6. 保護 item_app_list.xml 內按鈕上的白色文字
+        // 5. 保護 item_app_list.xml 內按鈕上的白色文字
         document("res/layout/item_app_list.xml").use { doc ->
             val nodes = doc.getElementsByTagName("*")
             for (i in 0 until nodes.length) {
@@ -101,6 +102,48 @@ val portalDarkModePatch = resourcePatch(
                     el.setAttribute("android:textColor", "@android:color/white")
                 }
             }
+        }
+    }
+}
+
+@Suppress("unused")
+val portalDarkModePatch = bytecodePatch(
+    name = "Portal Dark Mode & Autofill",
+    description = "為台灣富士軟片資訊 App 加上深淺色模式與密碼管理器自動填入/儲存支援",
+) {
+    compatibleWith(
+        Compatibility(
+            name = "台灣富士軟片資訊",
+            packageName = "com.xerox.mobility.portal",
+        )
+    )
+    dependsOn(portalDarkModeResourcePatch)
+
+    execute {
+        // 在 MainActivity$6.handleMessage 清空帳密之前呼叫 AutofillManager.commit()
+        loginClearHandlerFingerprint.method.apply {
+            val instructions = implementation!!.instructions
+            val ifNeIndex = instructions.indexOfFirst { it.opcode == Opcode.IF_NE }
+            if (ifNeIndex == -1) {
+                throw IllegalStateException("在 MainActivity$6.handleMessage 找不到 if-ne 指令")
+            }
+
+            addInstructions(
+                ifNeIndex + 1,
+                """
+                    sget v0, Landroid/os/Build${'$'}VERSION;->SDK_INT:I
+                    const/16 v1, 0x1a
+                    if-lt v0, v1, :skip_autofill_commit
+                    iget-object v0, p0, Lcom/xerox/mobility/portal/MainActivity${'$'}6;->this${'$'}0:Lcom/xerox/mobility/portal/MainActivity;
+                    const-class v1, Landroid/view/autofill/AutofillManager;
+                    invoke-virtual {v0, v1}, Landroid/app/Activity;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
+                    move-result-object v0
+                    check-cast v0, Landroid/view/autofill/AutofillManager;
+                    if-eqz v0, :skip_autofill_commit
+                    invoke-virtual {v0}, Landroid/view/autofill/AutofillManager;->commit()V
+                    :skip_autofill_commit
+                """.trimIndent()
+            )
         }
     }
 }
