@@ -382,6 +382,17 @@ val customResourceOverlayPatch = resourcePatch(
                     et.setAttribute("android:paddingRight", "8.0dip")
                     et.setAttribute("android:paddingTop", "6.0dip")
                     et.setAttribute("android:paddingBottom", "6.0dip")
+
+                    when (et.getAttribute("android:id")) {
+                        "@id/loginId" -> {
+                            et.setAttribute("android:autofillHints", "username")
+                            et.setAttribute("android:importantForAutofill", "yes")
+                        }
+                        "@id/loginPwd" -> {
+                            et.setAttribute("android:autofillHints", "password")
+                            et.setAttribute("android:importantForAutofill", "yes")
+                        }
+                    }
                 }
 
                 val imageViews = doc.getElementsByTagName("ImageView")
