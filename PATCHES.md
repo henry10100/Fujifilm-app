@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.7.78** (`main`) · **9 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.7.79** (`main`) · **10 patches** across **2 apps** · back to [README](README.md)
 
 ---
 
@@ -12,6 +12,7 @@
 | **Debrief Back Button** | 在日報作業畫面左上角顯示返回箭頭，點箭頭或按手機返回鍵皆直接回到行程管理詳情頁 |
 | **Debug Debrief Entry** | 除錯用：顯示「單筆」按鈕，並繞過前置檢查直接進入日報作業、保養卡、備品 (Spare) 與抄錶 (Meter) 畫面<br><sub>Options: 顯示「單筆」按鈕, 啟用日報作業除錯, 啟用保養卡除錯, +3 more</sub> |
 | **Direct Login Bypass** | 停用強制跳轉行動入口與提示 Toast，改為在登入頁直接輸入工號即可進入主畫面 |
+| **MainActivity Logout Button** | 在 MainActivity 右上角狀態列下方加入「登出」按鈕，點擊後彈出確認視窗並清除登入狀態返回登入頁 |
 | **Meter Error AlertDialog** | 將抄錶檢核失敗的 Toast 改為可完整顯示多行的 AlertDialog |
 | **Notice Large Dark Mode** | 修正大型零件通知列表 (NotificationsFragment$ListAdapter) 深／淺色字色並移除客戶名稱前多餘冒號 |
 | **Task List Dark Mode** | 修正工單列表 (TaskFragment$ListAdapter) 在深色模式下寫死淺灰底色與低對比深藍字的問題 |
