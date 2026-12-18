@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.7.64",
+  "version": "1.7.65",
   "patches": [
     {
       "name": "Custom Resource Overlay",
@@ -131,7 +131,7 @@
         {
           "key": "enableSpareDebug",
           "title": "啟用備品 (Spare) 除錯",
-          "description": "點擊「SPARE ITEM (taskSpareParts)」時無條件帶入假資料直接進入 ActivitySpare。",
+          "description": "點擊「SPARE ITEM (taskSpareParts)」時無條件帶入預設資料直接進入 ActivitySpare。",
           "required": false,
           "type": "kotlin.Boolean",
           "default": true,
@@ -140,7 +140,7 @@
         {
           "key": "enableMeterDebug",
           "title": "啟用抄錶 (Meter) 除錯",
-          "description": "點擊「Meter (taskMeter)」時無條件帶入假資料直接進入 ActivityMeter。",
+          "description": "點擊「Meter (taskMeter)」時優先帶入目前行程資料（無行程時退回預設資料）直接進入 ActivityMeter。",
           "required": false,
           "type": "kotlin.Boolean",
           "default": true,

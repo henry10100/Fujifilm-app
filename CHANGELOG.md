@@ -1,3 +1,9 @@
+## [1.7.65](https://github.com/henry10100/Fujifilm-app/compare/v1.7.64...v1.7.65) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* 修正meter debug ([037fd01](https://github.com/henry10100/Fujifilm-app/commit/037fd015d496de27941f2e91e09cd0558ec5c682))
+
 ## [1.7.64](https://github.com/henry10100/Fujifilm-app/compare/v1.7.63...v1.7.64) (2026-12-18)
 
 ### 🐛 Bug Fixes
