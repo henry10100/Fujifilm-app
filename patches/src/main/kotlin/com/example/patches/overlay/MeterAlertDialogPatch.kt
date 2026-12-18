@@ -10,7 +10,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val TARGET_PACKAGE_NAME = "com.xerox.service"
-private const val ACTIVITY_METER_CLICK = "Lcom/xerox/service/ui/home/ActivityMeter\$1;"
+private const val ACTIVITY_METER_CLICK = "Lcom/xerox/service/ui/home/ActivityMeter$1;"
 
 @Suppress("unused")
 val meterAlertDialogPatch = bytecodePatch(
@@ -28,10 +28,10 @@ val meterAlertDialogPatch = bytecodePatch(
     execute {
         val clickClass = mutableClassDefBy(ACTIVITY_METER_CLICK)
         val onClickMethod = clickClass.methods.firstOrNull { it.name == "onClick" }
-            ?: throw PatchException("找不到 ActivityMeter\$1.onClick")
+            ?: throw PatchException("找不到 ActivityMeter$1.onClick")
 
         val impl = onClickMethod.implementation
-            ?: throw PatchException("找不到 ActivityMeter\$1.onClick 實作")
+            ?: throw PatchException("找不到 ActivityMeter$1.onClick 實作")
 
         val instructions = impl.instructions.toList()
 
@@ -47,7 +47,6 @@ val meterAlertDialogPatch = bytecodePatch(
                     val five = inst as? FiveRegisterInstruction
                     if (five != null && five.registerCount >= 2) {
                         makeTextIndex = index
-                        // makeText(ctx, msg, duration) -> registerD 為第 2 個參數 (msg)
                         msgReg = "v${five.registerD}"
                     }
                 }
@@ -61,20 +60,14 @@ val meterAlertDialogPatch = bytecodePatch(
         }
 
         if (makeTextIndex == -1 || showIndex == -1 || msgReg.isEmpty()) {
-            throw PatchException("找不到 ActivityMeter\$1.onClick 的 Toast.makeText / show")
+            throw PatchException("找不到 ActivityMeter$1.onClick 的 Toast.makeText / show")
         }
 
-        // 確保 locals 至少有 5 個（v0..v4），避免新指令用到未宣告暫存器
-        if (impl.registerCount < 5) {
-            throw PatchException("onClick 暫存器數量不足（目前 ${impl.registerCount}），請改用靜態 Helper")
-        }
-
-        // 將 Toast.makeText 改為無害的 const/4 佔位，再把 Toast.show() 替換為 AlertDialog
         onClickMethod.replaceInstruction(makeTextIndex, "const/4 v0, 0x0")
         onClickMethod.replaceInstruction(
             showIndex,
             """
-            iget-object v0, p0, $ACTIVITY_METER_CLICK->this\$0:Lcom/xerox/service/ui/home/ActivityMeter;
+            iget-object v0, p0, $ACTIVITY_METER_CLICK->this$0:Lcom/xerox/service/ui/home/ActivityMeter;
             new-instance v1, Landroid/app/AlertDialog${'$'}Builder;
             invoke-direct {v1, v0}, Landroid/app/AlertDialog${'$'}Builder;-><init>(Landroid/content/Context;)V
             const-string v2, "抄錶檢核提醒"
