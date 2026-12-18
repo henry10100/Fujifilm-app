@@ -375,7 +375,7 @@ val customResourceOverlayPatch = resourcePatch(
                 val editTexts = doc.getElementsByTagName("EditText")
                 for (i in 0 until editTexts.length) {
                     val et = editTexts.item(i) as? Element ?: continue
-                    et.setAttribute("android:background", "@drawable/edittext_style")
+                    et.setAttribute("android:background", "@drawable/textview_style")
                     et.setAttribute("android:textColor", "@color/custom_task_value_text")
                     et.setAttribute("android:textColorHint", "@color/custom_task_label_text")
                     et.setAttribute("android:paddingLeft", "8.0dip")
