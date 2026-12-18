@@ -8,14 +8,13 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
-import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
-import com.android.tools.smali.dexlib2.immutable.ImmutableField
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
 private const val TARGET_PACKAGE_NAME = "com.xerox.service"
 private const val MAIN_ACTIVITY = "Lcom/xerox/service/MainActivity;"
-private const val LISTENER_CLASS = "Lcom/xerox/service/MainActivity\$LogoutClickListener;"
+private const val VIEW_ON_CLICK = "Landroid/view/View\$OnClickListener;"
+private const val DIALOG_ON_CLICK = "Landroid/content/DialogInterface\$OnClickListener;"
 
 @Suppress("unused")
 val logoutButtonPatch = bytecodePatch(
@@ -45,6 +44,14 @@ val logoutButtonPatch = bytecodePatch(
             throw PatchException("找不到 MainActivity.onCreate 的 return-void")
         }
 
+        // 讓 MainActivity 直接實作 View.OnClickListener 與 DialogInterface.OnClickListener
+        if (VIEW_ON_CLICK !in mainClass.interfaces) {
+            mainClass.interfaces.add(VIEW_ON_CLICK)
+        }
+        if (DIALOG_ON_CLICK !in mainClass.interfaces) {
+            mainClass.interfaces.add(DIALOG_ON_CLICK)
+        }
+
         val helperMethodName = "attachLogoutButton"
 
         // 1. 在 MainActivity.onCreate 結束前呼叫 attachLogoutButton(this)
@@ -56,7 +63,6 @@ val logoutButtonPatch = bytecodePatch(
         )
 
         // 2. 在 MainActivity 注入 attachLogoutButton(Activity)
-        //    使用 v0..v8（9 個局部暫存器）+ p0（1 個參數）= 共 10 個暫存器
         val attachMethod = ImmutableMethod(
             MAIN_ACTIVITY,
             helperMethodName,
@@ -176,151 +182,116 @@ val logoutButtonPatch = bytecodePatch(
             mul-float/2addr v4, v2
             invoke-virtual {v3, v4}, Landroid/widget/TextView;->setElevation(F)V
 
-            # 綁定點擊事件 -> 彈出「確定要登出嗎？」確認對話框
-            new-instance v1, $LISTENER_CLASS
-            invoke-direct {v1, p0}, $LISTENER_CLASS-><init>(Landroid/app/Activity;)V
-            invoke-virtual {v3, v1}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View${'$'}OnClickListener;)V
+            # 綁定點擊事件 -> MainActivity.onClick(View)
+            move-object v1, p0
+            check-cast v1, $VIEW_ON_CLICK
+            invoke-virtual {v3, v1}, Landroid/widget/TextView;->setOnClickListener($VIEW_ON_CLICK)V
 
             # 加入根容器
             invoke-virtual {v0, v3, v6}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup${'$'}LayoutParams;)V
             return-void
             """.trimIndent(),
         )
-
         mainClass.methods.add(attachMethod)
 
-        // 3. 建立同時實作 View.OnClickListener 與 DialogInterface.OnClickListener 的類別
-        //    - 點按鈕：跳出「確定要登出嗎？」對話框
-        //    - 按確定：清除 prefSet 登入狀態並跳回 ActivityLogin
-        val listenerClass = ImmutableClassDef(
-            LISTENER_CLASS,
-            AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
-            "Ljava/lang/Object;",
+        // 3. 處理按鈕點擊：MainActivity.onClick(View) -> 跳出「確定要登出嗎？」對話框
+        val existingViewClick = mainClass.methods.firstOrNull {
+            it.name == "onClick" && it.parameterTypes == listOf("Landroid/view/View;")
+        }
+        val showDialogSmali = """
+            const-string v0, "xerox_logout_btn"
+            invoke-virtual {p1}, Landroid/view/View;->getTag()Ljava/lang/Object;
+            move-result-object v1
+            invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+            move-result v0
+            if-eqz v0, :cond_not_logout_btn
+
+            new-instance v0, Landroid/app/AlertDialog${'$'}Builder;
+            invoke-direct {v0, p0}, Landroid/app/AlertDialog${'$'}Builder;-><init>(Landroid/content/Context;)V
+            const-string v1, "登出確認"
+            invoke-virtual {v0, v1}, Landroid/app/AlertDialog${'$'}Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog${'$'}Builder;
+            const-string v1, "確定要登出嗎？"
+            invoke-virtual {v0, v1}, Landroid/app/AlertDialog${'$'}Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog${'$'}Builder;
+            const-string v1, "確定"
+            invoke-virtual {v0, v1, p0}, Landroid/app/AlertDialog${'$'}Builder;->setPositiveButton(Ljava/lang/CharSequence;$DIALOG_ON_CLICK)Landroid/app/AlertDialog${'$'}Builder;
+            const-string v1, "取消"
+            const/4 v2, 0x0
+            invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog${'$'}Builder;->setNegativeButton(Ljava/lang/CharSequence;$DIALOG_ON_CLICK)Landroid/app/AlertDialog${'$'}Builder;
+            invoke-virtual {v0}, Landroid/app/AlertDialog${'$'}Builder;->show()Landroid/app/AlertDialog;
+            return-void
+
+            :cond_not_logout_btn
+        """.trimIndent()
+
+        if (existingViewClick != null) {
+            existingViewClick.addInstructions(0, showDialogSmali)
+        } else {
+            val viewClickMethod = ImmutableMethod(
+                MAIN_ACTIVITY,
+                "onClick",
+                listOf(ImmutableMethodParameter("Landroid/view/View;", null, "view")),
+                "V",
+                AccessFlags.PUBLIC.value,
+                null,
+                null,
+                MutableMethodImplementation(5),
+            ).let { MutableMethod(it) }
+
+            viewClickMethod.addInstructions(
+                0,
+                """
+                $showDialogSmali
+                return-void
+                """.trimIndent(),
+            )
+            mainClass.methods.add(viewClickMethod)
+        }
+
+        // 4. 處理對話框「確定」點擊：MainActivity.onClick(DialogInterface, int) -> 清除狀態並回登入頁
+        val dialogClickMethod = ImmutableMethod(
+            MAIN_ACTIVITY,
+            "onClick",
             listOf(
-                "Landroid/view/View\$OnClickListener;",
-                "Landroid/content/DialogInterface\$OnClickListener;",
+                ImmutableMethodParameter("Landroid/content/DialogInterface;", null, "dialog"),
+                ImmutableMethodParameter("I", null, "which"),
             ),
-            "LogoutButtonPatch.kt",
+            "V",
+            AccessFlags.PUBLIC.value,
             null,
-            listOf(
-                ImmutableField(
-                    LISTENER_CLASS,
-                    "activity",
-                    "Landroid/app/Activity;",
-                    AccessFlags.PRIVATE.value or AccessFlags.FINAL.value,
-                    null,
-                    null,
-                    null,
-                ),
-            ),
-            listOf(
-                // 建構子 <init>(Activity)
-                ImmutableMethod(
-                    LISTENER_CLASS,
-                    "<init>",
-                    listOf(ImmutableMethodParameter("Landroid/app/Activity;", null, "activity")),
-                    "V",
-                    AccessFlags.PUBLIC.value or AccessFlags.CONSTRUCTOR.value,
-                    null,
-                    null,
-                    MutableMethodImplementation(2),
-                ).let { m ->
-                    MutableMethod(m).apply {
-                        addInstructions(
-                            0,
-                            """
-                            invoke-direct {p0}, Ljava/lang/Object;-><init>()V
-                            iput-object p1, p0, $LISTENER_CLASS->activity:Landroid/app/Activity;
-                            return-void
-                            """.trimIndent(),
-                        )
-                    }
-                },
-                // 按下「登出」按鈕：顯示確認對話框
-                ImmutableMethod(
-                    LISTENER_CLASS,
-                    "onClick",
-                    listOf(ImmutableMethodParameter("Landroid/view/View;", null, "view")),
-                    "V",
-                    AccessFlags.PUBLIC.value,
-                    null,
-                    null,
-                    MutableMethodImplementation(6),
-                ).let { m ->
-                    MutableMethod(m).apply {
-                        addInstructions(
-                            0,
-                            """
-                            iget-object v0, p0, $LISTENER_CLASS->activity:Landroid/app/Activity;
-                            new-instance v1, Landroid/app/AlertDialog${'$'}Builder;
-                            invoke-direct {v1, v0}, Landroid/app/AlertDialog${'$'}Builder;-><init>(Landroid/content/Context;)V
-                            const-string v2, "登出確認"
-                            invoke-virtual {v1, v2}, Landroid/app/AlertDialog${'$'}Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog${'$'}Builder;
-                            const-string v2, "確定要登出嗎？"
-                            invoke-virtual {v1, v2}, Landroid/app/AlertDialog${'$'}Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog${'$'}Builder;
-                            const-string v2, "確定"
-                            invoke-virtual {v1, v2, p0}, Landroid/app/AlertDialog${'$'}Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface${'$'}OnClickListener;)Landroid/app/AlertDialog${'$'}Builder;
-                            const-string v2, "取消"
-                            const/4 v3, 0x0
-                            invoke-virtual {v1, v2, v3}, Landroid/app/AlertDialog${'$'}Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface${'$'}OnClickListener;)Landroid/app/AlertDialog${'$'}Builder;
-                            invoke-virtual {v1}, Landroid/app/AlertDialog${'$'}Builder;->show()Landroid/app/AlertDialog;
-                            return-void
-                            """.trimIndent(),
-                        )
-                    }
-                },
-                // 按下對話框「確定」：清除登入狀態並返回 ActivityLogin
-                ImmutableMethod(
-                    LISTENER_CLASS,
-                    "onClick",
-                    listOf(
-                        ImmutableMethodParameter("Landroid/content/DialogInterface;", null, "dialog"),
-                        ImmutableMethodParameter("I", null, "which"),
-                    ),
-                    "V",
-                    AccessFlags.PUBLIC.value,
-                    null,
-                    null,
-                    MutableMethodImplementation(7),
-                ).let { m ->
-                    MutableMethod(m).apply {
-                        addInstructions(
-                            0,
-                            """
-                            iget-object v0, p0, $LISTENER_CLASS->activity:Landroid/app/Activity;
+            null,
+            MutableMethodImplementation(6),
+        ).let { MutableMethod(it) }
 
-                            # 清除 prefSet 內的登入狀態
-                            const-string v1, "prefSet"
-                            const/4 v2, 0x0
-                            invoke-virtual {v0, v1, v2}, Landroid/app/Activity;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
-                            move-result-object v1
-                            invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences${'$'}Editor;
-                            move-result-object v1
-                            const-string v3, "IS_LOGIN"
-                            invoke-interface {v1, v3, v2}, Landroid/content/SharedPreferences${'$'}Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences${'$'}Editor;
-                            const-string v3, "LEVEL_ID"
-                            invoke-interface {v1, v3}, Landroid/content/SharedPreferences${'$'}Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences${'$'}Editor;
-                            invoke-interface {v1}, Landroid/content/SharedPreferences${'$'}Editor;->commit()Z
+        dialogClickMethod.addInstructions(
+            0,
+            """
+            # 清除 prefSet 內的登入狀態
+            const-string v0, "prefSet"
+            const/4 v1, 0x0
+            invoke-virtual {p0, v0, v1}, Landroid/app/Activity;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+            move-result-object v0
+            invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences${'$'}Editor;
+            move-result-object v0
+            const-string v2, "IS_LOGIN"
+            invoke-interface {v0, v2, v1}, Landroid/content/SharedPreferences${'$'}Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences${'$'}Editor;
+            const-string v2, "LEVEL_ID"
+            invoke-interface {v0, v2}, Landroid/content/SharedPreferences${'$'}Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences${'$'}Editor;
+            invoke-interface {v0}, Landroid/content/SharedPreferences${'$'}Editor;->commit()Z
 
-                            # 重設 Constant.isLogin = false
-                            sput-boolean v2, Lcom/xerox/service/util/Constant;->isLogin:Z
+            # 重設 Constant.isLogin = false
+            sput-boolean v1, Lcom/xerox/service/util/Constant;->isLogin:Z
 
-                            # 跳回 ActivityLogin 並清除堆疊
-                            new-instance v1, Landroid/content/Intent;
-                            const-class v2, Lcom/xerox/service/ActivityLogin;
-                            invoke-direct {v1, v0, v2}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
-                            const v2, 0x10008000    # FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK
-                            invoke-virtual {v1, v2}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
-                            invoke-virtual {v0, v1}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
-                            invoke-virtual {v0}, Landroid/app/Activity;->finish()V
-                            return-void
-                            """.trimIndent(),
-                        )
-                    }
-                },
-            ),
+            # 跳回 ActivityLogin 並清除堆疊
+            new-instance v0, Landroid/content/Intent;
+            const-class v1, Lcom/xerox/service/ActivityLogin;
+            invoke-direct {v0, p0, v1}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+            const v1, 0x10008000    # FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK
+            invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
+            invoke-virtual {p0, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+            invoke-virtual {p0}, Landroid/app/Activity;->finish()V
+            return-void
+            """.trimIndent(),
         )
-
-        classes.add(listenerClass)
+        mainClass.methods.add(dialogClickMethod)
     }
 }
