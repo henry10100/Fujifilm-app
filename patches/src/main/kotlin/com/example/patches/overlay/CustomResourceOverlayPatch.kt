@@ -465,7 +465,7 @@ val customResourceOverlayPatch = resourcePatch(
                         iv.setAttribute("android:paddingRight", "32.0dip")
                         iv.setAttribute("android:layout_marginTop", "8.0dip")
                         // 平衡鍵盤彈出與收合高度，確保登入按鈕不被鍵盤遮擋
-                        iv.setAttribute("android:layout_marginBottom", "56.0dip")
+                        iv.setAttribute("android:layout_marginBottom", "95.0dip")
                     } else if (src == "@drawable/mobile_login_alert") {
                         iv.setAttribute("android:visibility", "gone")
                     }
