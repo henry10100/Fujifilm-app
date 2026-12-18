@@ -389,21 +389,29 @@ val customResourceOverlayPatch = resourcePatch(
                     et.setAttribute("android:textColorHint", "@color/custom_task_label_text")
                     et.setAttribute("android:paddingLeft", "10.0dip")
                     et.setAttribute("android:paddingRight", "10.0dip")
-                    et.setAttribute("android:paddingTop", "6.0dip")
-                    et.setAttribute("android:paddingBottom", "6.0dip")
+                    et.setAttribute("android:paddingTop", "8.0dip")
+                    et.setAttribute("android:paddingBottom", "8.0dip")
 
-                    // 讓輸入框往左延伸填滿剩餘寬度，並與登入按鈕右側對齊
+                    // 讓輸入框高度自適應並往左延伸填滿，避免底部邊框被裁切
                     et.setAttribute("android:layout_width", "0.0dip")
                     et.setAttribute("android:layout_weight", "1.0")
+                    et.setAttribute("android:layout_height", "wrap_content")
+                    et.setAttribute("android:minHeight", "44.0dip")
+                    et.setAttribute("android:gravity", "left|center_vertical")
                     et.setAttribute("android:layout_marginLeft", "0.0dip")
                     et.setAttribute("android:layout_marginRight", "0.0dip")
+                    et.setAttribute("android:layout_marginTop", "0.0dip")
+                    et.setAttribute("android:layout_marginBottom", "0.0dip")
 
-                    // 調整該列（帳號／密碼）容器與左側標籤，使其與登入按鈕左右邊緣 (15dip) 切齊
+                    // 讓該列容器改為 wrap_content 並關閉 baselineAligned，徹底解決輸入框底部被切斷
                     val row = et.parentNode as? Element
                     if (row != null && row.tagName == "LinearLayout") {
                         row.setAttribute("android:layout_width", "fill_parent")
+                        row.setAttribute("android:layout_height", "wrap_content")
+                        row.setAttribute("android:baselineAligned", "false")
                         row.setAttribute("android:layout_marginLeft", "15.0dip")
                         row.setAttribute("android:layout_marginRight", "15.0dip")
+                        row.setAttribute("android:layout_marginBottom", "12.0dip")
                         row.setAttribute("android:paddingLeft", "0.0dip")
                         row.setAttribute("android:paddingRight", "0.0dip")
                         row.setAttribute("android:gravity", "center_vertical")
@@ -412,6 +420,7 @@ val customResourceOverlayPatch = resourcePatch(
                         for (j in 0 until rowLabels.length) {
                             val labelTv = rowLabels.item(j) as? Element ?: continue
                             labelTv.setAttribute("android:layout_width", "wrap_content")
+                            labelTv.setAttribute("android:layout_height", "wrap_content")
                             labelTv.removeAttribute("android:layout_weight")
                             labelTv.setAttribute("android:gravity", "left|center_vertical")
                             labelTv.setAttribute("android:paddingLeft", "0.0dip")
@@ -448,13 +457,14 @@ val customResourceOverlayPatch = resourcePatch(
                         iv.setAttribute("android:paddingLeft", "32.0dip")
                         iv.setAttribute("android:paddingRight", "32.0dip")
                         iv.setAttribute("android:layout_marginTop", "12.0dip")
-                        iv.setAttribute("android:layout_marginBottom", "28.0dip")
+                        // 原本 28dip + 約 1.5cm (94dip) = 122dip
+                        iv.setAttribute("android:layout_marginBottom", "122.0dip")
                     } else if (src == "@drawable/mobile_login_alert") {
                         iv.setAttribute("android:visibility", "gone")
                     }
                 }
 
-                // 移除先前插入的 login_top_spacer，避免在無鍵盤時把表單推得太低；下方保持完全留白
+                // 移除先前插入的 login_top_spacer，下方保持完全留白
                 val existingViews = doc.getElementsByTagName("View")
                 for (i in existingViews.length - 1 downTo 0) {
                     val v = existingViews.item(i) as? Element ?: continue
