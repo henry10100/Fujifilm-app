@@ -435,7 +435,7 @@ val customResourceOverlayPatch = resourcePatch(
             }
         }
 
-        // 優化 activity_meter.xml：比照 activity_spare.xml 保持邊距，並統一所有輸入框大小
+        // 優化 activity_meter.xml：比照 activity_spare.xml 保持邊距，並統一所有輸入框大小與解除外層高度裁切
         val meterFile = get("res/layout/activity_meter.xml")
         if (meterFile.exists()) {
             document("res/layout/activity_meter.xml").use { doc ->
@@ -459,7 +459,7 @@ val customResourceOverlayPatch = resourcePatch(
                 for (i in 0 until editTexts.length) {
                     val et = editTexts.item(i) as? Element ?: continue
                     et.setAttribute("android:layout_height", "44.0dip")
-                    et.setAttribute("android:textSize", "18.0sp")
+                    et.setAttribute("android:textSize", "20.0sp")
                     et.setAttribute("android:paddingLeft", "8.0dip")
                     et.setAttribute("android:paddingRight", "8.0dip")
                     et.setAttribute("android:paddingTop", "4.0dip")
@@ -468,6 +468,14 @@ val customResourceOverlayPatch = resourcePatch(
                     et.setAttribute("android:textColorHint", "@color/custom_task_label_text")
 
                     val parent = et.parentNode as? Element
+                    if (parent != null && (parent.tagName == "LinearLayout" || parent.tagName == "TableRow")) {
+                        // 解除外層固定高度限制，避免底部圓角被裁切
+                        parent.setAttribute("android:layout_height", "wrap_content")
+                        parent.setAttribute("android:gravity", "center_vertical")
+                        parent.setAttribute("android:paddingTop", "3.0dip")
+                        parent.setAttribute("android:paddingBottom", "3.0dip")
+                    }
+
                     if (parent != null &&
                         parent.tagName == "LinearLayout" &&
                         parent.getAttribute("android:orientation") == "horizontal"
@@ -495,6 +503,31 @@ val customResourceOverlayPatch = resourcePatch(
                 """.trimIndent(),
             )
         }
+
+        // 建立「更新行程」按鈕背景（支援按下時高亮回饋）
+        val customRefreshBgFile = get("res/drawable/custom_refresh_btn_bg.xml")
+        customRefreshBgFile.parentFile?.mkdirs()
+        customRefreshBgFile.writeText(
+            """
+            <?xml version="1.0" encoding="utf-8"?>
+            <selector xmlns:android="http://schemas.android.com/apk/res/android">
+                <item android:state_pressed="true">
+                    <shape android:shape="rectangle">
+                        <solid android:color="@color/custom_next_btn_pressed_bg" />
+                        <stroke android:width="1.0dip" android:color="@color/custom_edittext_stroke" />
+                        <corners android:radius="6.0dip" />
+                    </shape>
+                </item>
+                <item>
+                    <shape android:shape="rectangle">
+                        <solid android:color="@color/custom_edittext_bg" />
+                        <stroke android:width="1.0dip" android:color="@color/custom_edittext_stroke" />
+                        <corners android:radius="6.0dip" />
+                    </shape>
+                </item>
+            </selector>
+            """.trimIndent(),
+        )
 
         // 1. 刪除所有 drawable 資料夾內的舊版上下一步、儲存抄錶與儲存備品 PNG
         val navDrawables = listOf(
@@ -875,7 +908,7 @@ val customResourceOverlayPatch = resourcePatch(
                                 rb.setAttribute("android:text", "更新行程")
                                 rb.setAttribute("android:textSize", "16.0sp")
                                 rb.setAttribute("android:textColor", "@color/custom_task_value_text")
-                                rb.setAttribute("android:background", "@drawable/edittext_style")
+                                rb.setAttribute("android:background", "@drawable/custom_refresh_btn_bg")
                                 rb.setAttribute("android:gravity", "center")
                                 rb.setAttribute("android:minHeight", "0.0dip")
                                 rb.setAttribute("android:layout_height", "34.0dip")
@@ -1037,3 +1070,4 @@ val customResourceOverlayPatch = resourcePatch(
         }
     }
 }
+```[cite: 12]
