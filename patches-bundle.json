@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-18T10:42:19",
-  "description": "## [1.7.77](https://github.com/henry10100/Fujifilm-app/compare/v1.7.76...v1.7.77) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* 登入修改2 ([a270253](https://github.com/henry10100/Fujifilm-app/commit/a270253d82fdc2de6d97200c7ba3c2a9b4638290))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.77/patches-1.7.77.mpp",
+  "created_at": "2026-12-18T11:58:34",
+  "description": "## [1.7.78](https://github.com/henry10100/Fujifilm-app/compare/v1.7.77...v1.7.78) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* 停用強制跳轉行動入口與提示 ([d7cba51](https://github.com/henry10100/Fujifilm-app/commit/d7cba51ea939253a607ab5cca5aac040912c62d5))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.78/patches-1.7.78.mpp",
   "signature_download_url": "",
-  "version": "1.7.77"
+  "version": "1.7.78"
 }
