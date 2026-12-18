@@ -194,7 +194,7 @@ val debugDebriefPatch = bytecodePatch(
                 const-string v2, "$customTaskNo"
                 """.trimIndent()
             } else {
-                // 留空：優先抓目前行程的真實 SR_TASK_NUM，若無單號或為空字串才退回預設值 "142114952.1"
+                // 留空：優先抓目前行程的真實 SR_TASK_NUM，若為空值、"00000000" 或 "null" 則退回預設值 "142114952.1"
                 val actionTaskGetter = onClickMethod.implementation?.instructions
                     ?.mapNotNull { (it as? ReferenceInstruction)?.reference as? MethodReference }
                     ?.firstOrNull {
@@ -212,7 +212,17 @@ val debugDebriefPatch = bytecodePatch(
                     invoke-virtual {v3, v4, v2}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
                     move-result-object v4
                     if-eqz v4, :cond_debug_mc_launch
+                    invoke-virtual {v4}, Ljava/lang/String;->trim()Ljava/lang/String;
+                    move-result-object v4
                     invoke-virtual {v4}, Ljava/lang/String;->isEmpty()Z
+                    move-result v3
+                    if-nez v3, :cond_debug_mc_launch
+                    const-string v3, "00000000"
+                    invoke-virtual {v3, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+                    move-result v3
+                    if-nez v3, :cond_debug_mc_launch
+                    const-string v3, "null"
+                    invoke-virtual {v3, v4}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
                     move-result v3
                     if-nez v3, :cond_debug_mc_launch
                     move-object v2, v4
