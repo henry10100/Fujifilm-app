@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.7.85** (`main`) · **13 patches** across **3 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.7.86** (`main`) · **13 patches** across **3 apps** · back to [README](README.md)
 
 ---
 
@@ -25,7 +25,7 @@
 | Patch | Details |
 |---|---|
 | **Portal Custom Desc &amp; Icon** | 修改側邊欄 App 描述文字與 04.技術服務APP 列表圖示 |
-| **Portal Dark Mode &amp; Autofill** | 為台灣富士軟片資訊 App 加上深淺色模式與密碼管理器自動填入支援 |
+| **Portal Dark Mode &amp; Autofill** | 為台灣富士軟片資訊 App 加上深淺色模式與密碼管理器自動填入/儲存支援 |
 
 ---
 
