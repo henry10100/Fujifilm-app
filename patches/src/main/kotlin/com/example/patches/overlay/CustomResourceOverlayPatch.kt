@@ -361,8 +361,8 @@ val customResourceOverlayPatch = resourcePatch(
                 root.setAttribute("android:layout_marginRight", "0.0dip")
                 root.setAttribute("android:paddingLeft", "20.0dip")
                 root.setAttribute("android:paddingRight", "20.0dip")
-                root.setAttribute("android:paddingTop", "44.0dip")
-                root.setAttribute("android:paddingBottom", "80.0dip")
+                root.setAttribute("android:paddingTop", "32.0dip")
+                root.setAttribute("android:paddingBottom", "24.0dip")
                 if (root.tagName == "LinearLayout" && root.getAttribute("android:orientation") == "vertical") {
                     root.setAttribute("android:layout_height", "fill_parent")
                     root.setAttribute("android:gravity", "top|center_horizontal")
@@ -392,18 +392,17 @@ val customResourceOverlayPatch = resourcePatch(
                     et.setAttribute("android:paddingTop", "8.0dip")
                     et.setAttribute("android:paddingBottom", "8.0dip")
 
-                    // 讓輸入框高度自適應並往左延伸填滿，避免底部邊框被裁切
                     et.setAttribute("android:layout_width", "0.0dip")
                     et.setAttribute("android:layout_weight", "1.0")
                     et.setAttribute("android:layout_height", "wrap_content")
                     et.setAttribute("android:minHeight", "44.0dip")
                     et.setAttribute("android:gravity", "left|center_vertical")
+                    et.setAttribute("android:layout_gravity", "center_vertical")
                     et.setAttribute("android:layout_marginLeft", "0.0dip")
                     et.setAttribute("android:layout_marginRight", "0.0dip")
                     et.setAttribute("android:layout_marginTop", "0.0dip")
                     et.setAttribute("android:layout_marginBottom", "0.0dip")
 
-                    // 讓該列容器改為 wrap_content 並關閉 baselineAligned，徹底解決輸入框底部被切斷
                     val row = et.parentNode as? Element
                     if (row != null && row.tagName == "LinearLayout") {
                         row.setAttribute("android:layout_width", "fill_parent")
@@ -411,9 +410,12 @@ val customResourceOverlayPatch = resourcePatch(
                         row.setAttribute("android:baselineAligned", "false")
                         row.setAttribute("android:layout_marginLeft", "15.0dip")
                         row.setAttribute("android:layout_marginRight", "15.0dip")
+                        row.setAttribute("android:layout_marginTop", "0.0dip")
                         row.setAttribute("android:layout_marginBottom", "12.0dip")
                         row.setAttribute("android:paddingLeft", "0.0dip")
                         row.setAttribute("android:paddingRight", "0.0dip")
+                        row.setAttribute("android:paddingTop", "0.0dip")
+                        row.setAttribute("android:paddingBottom", "0.0dip")
                         row.setAttribute("android:gravity", "center_vertical")
 
                         val rowLabels = row.getElementsByTagName("TextView")
@@ -423,10 +425,15 @@ val customResourceOverlayPatch = resourcePatch(
                             labelTv.setAttribute("android:layout_height", "wrap_content")
                             labelTv.removeAttribute("android:layout_weight")
                             labelTv.setAttribute("android:gravity", "left|center_vertical")
+                            labelTv.setAttribute("android:layout_gravity", "center_vertical")
                             labelTv.setAttribute("android:paddingLeft", "0.0dip")
                             labelTv.setAttribute("android:paddingRight", "0.0dip")
+                            labelTv.setAttribute("android:paddingTop", "0.0dip")
+                            labelTv.setAttribute("android:paddingBottom", "0.0dip")
                             labelTv.setAttribute("android:layout_marginLeft", "0.0dip")
                             labelTv.setAttribute("android:layout_marginRight", "12.0dip")
+                            labelTv.setAttribute("android:layout_marginTop", "0.0dip")
+                            labelTv.setAttribute("android:layout_marginBottom", "0.0dip")
                         }
                     }
 
@@ -456,9 +463,9 @@ val customResourceOverlayPatch = resourcePatch(
                         iv.setAttribute("android:scaleType", "fitCenter")
                         iv.setAttribute("android:paddingLeft", "32.0dip")
                         iv.setAttribute("android:paddingRight", "32.0dip")
-                        iv.setAttribute("android:layout_marginTop", "12.0dip")
-                        // 原本 28dip + 約 1.5cm (94dip) = 122dip
-                        iv.setAttribute("android:layout_marginBottom", "122.0dip")
+                        iv.setAttribute("android:layout_marginTop", "8.0dip")
+                        // 平衡鍵盤彈出與收合高度，確保登入按鈕不被鍵盤遮擋
+                        iv.setAttribute("android:layout_marginBottom", "56.0dip")
                     } else if (src == "@drawable/mobile_login_alert") {
                         iv.setAttribute("android:visibility", "gone")
                     }
@@ -472,10 +479,6 @@ val customResourceOverlayPatch = resourcePatch(
                         v.parentNode?.removeChild(v)
                     }
                 }
-
-                val targetAccountEt = loginIdElement ?: (editTexts.item(0) as? Element)
-                val accountRow = targetAccountEt?.parentNode as? Element
-                accountRow?.setAttribute("android:layout_marginTop", "24.0dip")
             }
         }
 
@@ -824,7 +827,7 @@ val customResourceOverlayPatch = resourcePatch(
                 if (root.tagName == "ScrollView") {
                     val innerLayout = root.getElementsByTagName("LinearLayout").item(0) as? Element
                     innerLayout?.setAttribute("android:paddingBottom", "80.0dip")
-                } else {
+                } else if (fileName != "activity_login.xml") {
                     root.setAttribute("android:paddingBottom", "80.0dip")
                     root.setAttribute("android:clipToPadding", "false")
                 }
