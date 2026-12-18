@@ -1,3 +1,9 @@
+## [1.7.63](https://github.com/henry10100/Fujifilm-app/compare/v1.7.62...v1.7.63) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* debug整合 ([4141f0c](https://github.com/henry10100/Fujifilm-app/commit/4141f0ca94cfb1b77f6d1f516ebad7bb2306dd13))
+
 ## [1.7.62](https://github.com/henry10100/Fujifilm-app/compare/v1.7.61...v1.7.62) (2026-12-18)
 
 ### 🐛 Bug Fixes
