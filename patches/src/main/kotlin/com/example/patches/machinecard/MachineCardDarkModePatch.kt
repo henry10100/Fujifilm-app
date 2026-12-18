@@ -129,7 +129,6 @@ val machineCardDarkModePatch = resourcePatch(
             }
         }
 
-
         // 6. 修正 fragment_card_info.xml（保養卡資料輸入頁）
         document("res/layout/fragment_card_info.xml").use { doc ->
             val nodes = doc.getElementsByTagName("*")
@@ -142,6 +141,18 @@ val machineCardDarkModePatch = resourcePatch(
                     "@id/tv_cardInfoWorkStatusTitle" -> {
                         el.setAttribute("app:drawableTint", "@color/black")
                     }
+                }
+            }
+        }
+
+        // 7. 修正啟動頁 Logo（ic_logo.xml）在深色模式的對比度
+        //    保留富士紅色 (#ffe6002d)，將深色字體 (#ff231815) 改為 @color/black 隨深淺色切換
+        document("res/drawable/ic_logo.xml").use { doc ->
+            val paths = doc.getElementsByTagName("path")
+            for (i in 0 until paths.length) {
+                val path = paths.item(i) as? Element ?: continue
+                if (path.getAttribute("android:fillColor").equals("#ff231815", ignoreCase = true)) {
+                    path.setAttribute("android:fillColor", "@color/black")
                 }
             }
         }
