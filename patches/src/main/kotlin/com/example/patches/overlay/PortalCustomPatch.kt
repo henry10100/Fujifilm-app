@@ -48,7 +48,7 @@ val portalCustomPatch = bytecodePatch(
     name = "Portal Custom Desc & Icon",
     description = "修改側邊欄 App 描述文字與 04.技術服務APP 列表圖示",
 ) {
-    compatibleWith("com.xerox.mobility.portal")
+    compatibleWith("com.xerox.mobility.portal"())
     dependsOn(portalIconResourcePatch)
 
     execute {
