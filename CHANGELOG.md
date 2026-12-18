@@ -1,3 +1,9 @@
+## [1.7.62](https://github.com/henry10100/Fujifilm-app/compare/v1.7.61...v1.7.62) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* 保養卡debug3 ([9609502](https://github.com/henry10100/Fujifilm-app/commit/9609502857a198d74d6f122ca87cfc9030ee8253))
+
 ## [1.7.61](https://github.com/henry10100/Fujifilm-app/compare/v1.7.60...v1.7.61) (2026-12-18)
 
 ### 🐛 Bug Fixes
