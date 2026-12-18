@@ -13,6 +13,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import org.w3c.dom.Element
 
 private const val TARGET_PACKAGE_NAME = "com.xerox.service"
@@ -63,7 +64,7 @@ private val singleRecordButtonResourcePatch = resourcePatch {
 @Suppress("unused")
 val debugDebriefPatch = bytecodePatch(
     name = "Debug Debrief Entry",
-    description = "除錯用：顯示「單筆」按鈕，並繞過前置檢查讓點擊「日報作業」直接進入 DebriefActivity、點擊「保養卡」直接開啟保養卡 App",
+    description = "除錯用：顯示「單筆」按鈕，並繞過前置檢查直接進入日報作業、保養卡、備品 (Spare) 與抄錶 (Meter) 畫面",
     default = false,
 ) {
     compatibleWith(
@@ -103,10 +104,28 @@ val debugDebriefPatch = bytecodePatch(
         description = "有填寫時強制帶入輸入的單號直接開啟保養卡 App；留空則優先抓目前行程的真實 SR_TASK_NUM，若無單號才退回預設值 $DEFAULT_MACHINE_CARD_TASK_NO。",
     )
 
+    val enableSpareDebug by booleanOption(
+        key = "enableSpareDebug",
+        default = true,
+        title = "啟用備品 (Spare) 除錯",
+        description = "點擊「SPARE ITEM (taskSpareParts)」時無條件帶入假資料直接進入 ActivitySpare。",
+    )
+
+    val enableMeterDebug by booleanOption(
+        key = "enableMeterDebug",
+        default = true,
+        title = "啟用抄錶 (Meter) 除錯",
+        description = "點擊「Meter (taskMeter)」時無條件帶入假資料直接進入 ActivityMeter。",
+    )
+
     isSingleRecordButtonEnabled = { enableSingleRecordButton == true }
 
     execute {
-        if (enableDebriefDebug != true && enableMachineCardDebug != true) return@execute
+        if (enableDebriefDebug != true &&
+            enableMachineCardDebug != true &&
+            enableSpareDebug != true &&
+            enableMeterDebug != true
+        ) return@execute
 
         // 1. 確保無行程（masterVO == null）時，onCreateView 仍會初始化按鈕與點擊事件
         val fragmentClass = mutableClassDefBy(TASK_DETAIL_FRAGMENT)
@@ -133,17 +152,27 @@ val debugDebriefPatch = bytecodePatch(
             """.trimIndent(),
         )
 
-        // 2. 一次掃描找出 taskDebrief（含 "superTask"）與 taskMachineCard（含 "com.fujifilm.machineCard"）的 OnClickListener
+        // 2. 一次掃描找出 4 個按鈕對應的 OnClickListener 匿名類別
         var debriefClickClassDef: ClassDef? = null
         var machineCardClickClassDef: ClassDef? = null
+        var spareClickClassDef: ClassDef? = null
+        var meterClickClassDef: ClassDef? = null
 
         classDefForEach { cls ->
             if (!cls.type.startsWith("Lcom/xerox/service/ui/home/TaskDetailFragment$")) return@classDefForEach
 
             cls.methods.firstOrNull { it.name == "onClick" }?.implementation?.instructions?.forEach { inst ->
-                val str = ((inst as? ReferenceInstruction)?.reference as? StringReference)?.string ?: return@forEach
-                if (str == "superTask") debriefClickClassDef = cls
-                if (str == "com.fujifilm.machineCard") machineCardClickClassDef = cls
+                val ref = (inst as? ReferenceInstruction)?.reference ?: return@forEach
+                when (ref) {
+                    is StringReference -> {
+                        if (ref.string == "superTask") debriefClickClassDef = cls
+                        if (ref.string == "com.fujifilm.machineCard") machineCardClickClassDef = cls
+                    }
+                    is TypeReference -> {
+                        if (ref.type == "Lcom/xerox/service/ui/home/ActivitySpare;") spareClickClassDef = cls
+                        if (ref.type == "Lcom/xerox/service/ui/home/ActivityMeter;") meterClickClassDef = cls
+                    }
+                }
             }
         }
 
@@ -243,12 +272,10 @@ val debugDebriefPatch = bytecodePatch(
                 .replace("\"", "\\\"")
 
             val taskNoSetupSmali = if (customTaskNo.isNotEmpty()) {
-                // 有填寫自訂單號：強制帶入輸入的單號
                 """
                 const-string v2, "$customTaskNo"
                 """.trimIndent()
             } else {
-                // 留空：優先抓目前行程的真實 SR_TASK_NUM，若為空值、"00000000" 或 "null" 則退回預設值 "142114952.1"
                 val actionTaskGetter = onClickMethod.implementation?.instructions
                     ?.mapNotNull { (it as? ReferenceInstruction)?.reference as? MethodReference }
                     ?.firstOrNull {
@@ -299,6 +326,114 @@ val debugDebriefPatch = bytecodePatch(
                 const-string v1, "com.fujifilm.machineCard"
                 $taskNoSetupSmali
                 invoke-virtual {v0, v1, v2}, $TASK_DETAIL_FRAGMENT->startPackage(Ljava/lang/String;Ljava/lang/String;)V
+                return-void
+                """.trimIndent(),
+            )
+        }
+
+        // 5. 修改「備品 (SPARE ITEM)」點擊事件
+        if (enableSpareDebug == true) {
+            val targetClassDef = spareClickClassDef
+                ?: throw PatchException("找不到 taskSpareParts 的 OnClickListener 匿名類別")
+
+            val spareClickClass = mutableClassDefBy(targetClassDef)
+            val onClickMethod = spareClickClass.methods.first { it.name == "onClick" }
+            val outerField = spareClickClass.fields.firstOrNull { it.type == TASK_DETAIL_FRAGMENT }
+                ?: throw PatchException("找不到 ${spareClickClass.type} 的外部類別參照欄位")
+
+            onClickMethod.addInstructions(
+                0,
+                """
+                iget-object v0, p0, ${spareClickClass.type}->${outerField.name}:$TASK_DETAIL_FRAGMENT
+                invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;
+                move-result-object v1
+
+                new-instance v2, Landroid/os/Bundle;
+                invoke-direct {v2}, Landroid/os/Bundle;-><init>()V
+
+                const-string v3, "custNo"
+                const-string v4, "TW00000000"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+
+                const-string v3, "ceUser"
+                const-string v4, "DEBUG"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+
+                const-string v3, "item_id"
+                const-string v4, "TEST-ITEM"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+
+                const-string v3, "serial"
+                const-string v4, "12345678"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+
+                const-string v3, "twModel"
+                const-string v4, "12345678"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+
+                const-string v3, "srType"
+                const-string v4, "01"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+
+                const-string v3, "taskNo"
+                const-string v4, "99999999"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+
+                const-string v3, "spareInputed"
+                const-string v4, ""
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+
+                new-instance v3, Landroid/content/Intent;
+                const-class v4, Lcom/xerox/service/ui/home/ActivitySpare;
+                invoke-direct {v3, v1, v4}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+                invoke-virtual {v3, v2}, Landroid/content/Intent;->putExtras(Landroid/os/Bundle;)Landroid/content/Intent;
+
+                const/4 v4, 0x1
+                invoke-virtual {v0, v3, v4}, Landroidx/fragment/app/Fragment;->startActivityForResult(Landroid/content/Intent;I)V
+                return-void
+                """.trimIndent(),
+            )
+        }
+
+        // 6. 修改「抄錶 (Meter)」點擊事件
+        if (enableMeterDebug == true) {
+            val targetClassDef = meterClickClassDef
+                ?: throw PatchException("找不到 taskMeter 的 OnClickListener 匿名類別")
+
+            val meterClickClass = mutableClassDefBy(targetClassDef)
+            val onClickMethod = meterClickClass.methods.first { it.name == "onClick" }
+            val outerField = meterClickClass.fields.firstOrNull { it.type == TASK_DETAIL_FRAGMENT }
+                ?: throw PatchException("找不到 ${meterClickClass.type} 的外部類別參照欄位")
+
+            onClickMethod.addInstructions(
+                0,
+                """
+                iget-object v0, p0, ${meterClickClass.type}->${outerField.name}:$TASK_DETAIL_FRAGMENT
+                invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;
+                move-result-object v1
+
+                new-instance v2, Landroid/os/Bundle;
+                invoke-direct {v2}, Landroid/os/Bundle;-><init>()V
+
+                const-string v3, "task_id"
+                const-string v4, "99999999"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+
+                const-string v3, "item_id"
+                const-string v4, "TEST-ITEM"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+
+                const-string v3, "serial"
+                const-string v4, "12345678"
+                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+
+                new-instance v3, Landroid/content/Intent;
+                const-class v4, Lcom/xerox/service/ui/home/ActivityMeter;
+                invoke-direct {v3, v1, v4}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+                invoke-virtual {v3, v2}, Landroid/content/Intent;->putExtras(Landroid/os/Bundle;)Landroid/content/Intent;
+
+                const/4 v4, 0x1
+                invoke-virtual {v0, v3, v4}, Landroidx/fragment/app/Fragment;->startActivityForResult(Landroid/content/Intent;I)V
                 return-void
                 """.trimIndent(),
             )
