@@ -1,3 +1,9 @@
+## [1.7.87](https://github.com/henry10100/Fujifilm-app/compare/v1.7.86...v1.7.87) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* 登入顏色加強 ([7fd8cc3](https://github.com/henry10100/Fujifilm-app/commit/7fd8cc3b2e41c70e0102a9129d562238149aedc4))
+
 ## [1.7.86](https://github.com/henry10100/Fujifilm-app/compare/v1.7.85...v1.7.86) (2026-12-18)
 
 ### 🐛 Bug Fixes
