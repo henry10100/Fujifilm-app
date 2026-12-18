@@ -1070,4 +1070,3 @@ val customResourceOverlayPatch = resourcePatch(
         }
     }
 }
-```[cite: 12]
