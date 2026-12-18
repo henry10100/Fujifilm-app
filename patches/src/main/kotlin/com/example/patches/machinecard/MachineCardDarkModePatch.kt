@@ -145,19 +145,17 @@ val machineCardDarkModePatch = resourcePatch(
             }
         }
 
-        // 7. 建立 res/drawable-night/ic_logo.xml，確保深色模式強制套用高對比 Logo
-        val logoSource = listOf(
-            "res/drawable/ic_logo.xml",
-            "res/drawable-anydpi-v24/ic_logo.xml",
-            "res/drawable-v24/ic_logo.xml",
-        ).map { get(it) }.firstOrNull { it.exists() }
-
-        if (logoSource != null) {
-            val nightLogoFile = get("res/drawable-night/ic_logo.xml")
-            nightLogoFile.parentFile?.mkdirs()
-            nightLogoFile.writeText(
-                logoSource.readText().replace("#ff231815", "#ffe6e6e6", ignoreCase = true)
-            )
+        // 7. 修正啟動頁 Logo（res/drawable/ic_logo.xml）
+        //    保留富士紅 (e6002d)，其餘筆畫全部改為 @color/black 隨深淺色切換
+        document("res/drawable/ic_logo.xml").use { doc ->
+            val paths = doc.getElementsByTagName("path")
+            for (i in 0 until paths.length) {
+                val path = paths.item(i) as? Element ?: continue
+                val fillColor = path.getAttribute("android:fillColor")
+                if (fillColor.isNotEmpty() && !fillColor.contains("e6002d", ignoreCase = true)) {
+                    path.setAttribute("android:fillColor", "@color/black")
+                }
+            }
         }
     }
 }
