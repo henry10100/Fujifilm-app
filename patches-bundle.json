@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-18T14:17:07",
-  "description": "## [1.7.82](https://github.com/henry10100/Fujifilm-app/compare/v1.7.81...v1.7.82) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* 入口app修改 ([73e16ad](https://github.com/henry10100/Fujifilm-app/commit/73e16ad4b489659ee3aa8f55ada8364719bc0220))\n* 入口app修改2 ([84c607e](https://github.com/henry10100/Fujifilm-app/commit/84c607e9f59fba4a0da255942fb2fb5edec523dc))\n* 入口app修改3 ([1b051bc](https://github.com/henry10100/Fujifilm-app/commit/1b051bc1fc0ba28158ed5350d54f5462f33758fd))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.82/patches-1.7.82.mpp",
+  "created_at": "2026-12-18T14:23:32",
+  "description": "## [1.7.83](https://github.com/henry10100/Fujifilm-app/compare/v1.7.82...v1.7.83) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* 入口app修改4 ([d6a8e75](https://github.com/henry10100/Fujifilm-app/commit/d6a8e756b7232aedf7bfaa467715d507188f1e10))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.83/patches-1.7.83.mpp",
   "signature_download_url": "",
-  "version": "1.7.82"
+  "version": "1.7.83"
 }
