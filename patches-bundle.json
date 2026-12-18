@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-18T00:25:30",
-  "description": "## [1.7.55](https://github.com/henry10100/Fujifilm-app/compare/v1.7.54...v1.7.55) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* icon 7 ([cc7a887](https://github.com/henry10100/Fujifilm-app/commit/cc7a8879a401455bc5889c0ff50c42460821c05b))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.55/patches-1.7.55.mpp",
+  "created_at": "2026-12-18T00:43:37",
+  "description": "## [1.7.56](https://github.com/henry10100/Fujifilm-app/compare/v1.7.55...v1.7.56) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* icon 8 ([60d7a2e](https://github.com/henry10100/Fujifilm-app/commit/60d7a2efcaa061ff66031eca42016408e451e2e1))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.56/patches-1.7.56.mpp",
   "signature_download_url": "",
-  "version": "1.7.55"
+  "version": "1.7.56"
 }
