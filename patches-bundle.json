@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-18T05:32:18",
-  "description": "## [1.7.67](https://github.com/henry10100/Fujifilm-app/compare/v1.7.66...v1.7.67) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* meter 輸入框修正 ([a18a438](https://github.com/henry10100/Fujifilm-app/commit/a18a43884ddaf0a1374b95f488c62a4b43b654a0))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.67/patches-1.7.67.mpp",
+  "created_at": "2026-12-18T06:11:15",
+  "description": "## [1.7.68](https://github.com/henry10100/Fujifilm-app/compare/v1.7.67...v1.7.68) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* 增加深淺切換按鈕 ([8e87327](https://github.com/henry10100/Fujifilm-app/commit/8e87327dd5e6dd43a4240ce879f7093d6fa325ab))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.68/patches-1.7.68.mpp",
   "signature_download_url": "",
-  "version": "1.7.67"
+  "version": "1.7.68"
 }
