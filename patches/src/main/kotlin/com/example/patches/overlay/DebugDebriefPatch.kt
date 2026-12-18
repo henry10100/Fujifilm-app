@@ -5,6 +5,7 @@ import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.stringOption
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -40,6 +41,13 @@ val debugDebriefPatch = bytecodePatch(
         default = true,
         title = "啟用保養卡除錯",
         description = "點擊「保養卡 (taskMachineCard)」時繞過 Time Out、抄錶與重複作業檢查，直接開啟保養卡 App。",
+    )
+
+    val debugMachineCardTaskNo by stringOption(
+        key = "debugMachineCardTaskNo",
+        default = "",
+        title = "保養卡除錯單號",
+        description = "輸入要強制帶入保養卡 App 的案件單號（建議填寫真實存在的單號避免閃退）。留空則優先使用目前行程的真實單號。",
     )
 
     execute {
@@ -175,27 +183,43 @@ val debugDebriefPatch = bytecodePatch(
             val outerField = machineCardClickClass.fields.firstOrNull { it.type == TASK_DETAIL_FRAGMENT }
                 ?: throw PatchException("找不到 ${machineCardClickClass.type} 的外部類別參照欄位")
 
-            // 自動偵測原方法內取得 actionTask 的靜態存取方法（例如 access$1000），避免版本更新失效
-            val actionTaskGetter = onClickMethod.implementation?.instructions
-                ?.mapNotNull { (it as? ReferenceInstruction)?.reference as? MethodReference }
-                ?.firstOrNull {
-                    it.definingClass == TASK_DETAIL_FRAGMENT &&
-                        it.parameterTypes.isEmpty() &&
-                        it.returnType == "Lorg/json/JSONObject;"
-                }
+            val customTaskNo = debugMachineCardTaskNo?.trim().orEmpty()
+                .replace("\\", "\\\\")
+                .replace("\"", "\\\"")
 
-            val fetchTaskNoSmali = if (actionTaskGetter != null) {
+            val taskNoSetupSmali = if (customTaskNo.isNotEmpty()) {
+                // 使用者有填寫自訂單號：直接強制帶入
                 """
-                invoke-static {}, $TASK_DETAIL_FRAGMENT->${actionTaskGetter.name}()Lorg/json/JSONObject;
-                move-result-object v3
-                if-eqz v3, :cond_debug_mc_launch
-                const-string v4, "SR_TASK_NUM"
-                invoke-virtual {v3, v4, v2}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-                move-result-object v2
-                :cond_debug_mc_launch
+                const-string v2, "$customTaskNo"
                 """.trimIndent()
             } else {
-                ""
+                // 留空：優先取得目前行程的真實 SR_TASK_NUM，無資料才退回 142114952.1
+                val actionTaskGetter = onClickMethod.implementation?.instructions
+                    ?.mapNotNull { (it as? ReferenceInstruction)?.reference as? MethodReference }
+                    ?.firstOrNull {
+                        it.definingClass == TASK_DETAIL_FRAGMENT &&
+                            it.parameterTypes.isEmpty() &&
+                            it.returnType == "Lorg/json/JSONObject;"
+                    }
+
+                val fetchTaskNoSmali = if (actionTaskGetter != null) {
+                    """
+                    invoke-static {}, $TASK_DETAIL_FRAGMENT->${actionTaskGetter.name}()Lorg/json/JSONObject;
+                    move-result-object v3
+                    if-eqz v3, :cond_debug_mc_launch
+                    const-string v4, "SR_TASK_NUM"
+                    invoke-virtual {v3, v4, v2}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+                    move-result-object v2
+                    :cond_debug_mc_launch
+                    """.trimIndent()
+                } else {
+                    ""
+                }
+
+                """
+                const-string v2, "142114952.1"
+                $fetchTaskNoSmali
+                """.trimIndent()
             }
 
             onClickMethod.addInstructions(
@@ -203,8 +227,7 @@ val debugDebriefPatch = bytecodePatch(
                 """
                 iget-object v0, p0, ${machineCardClickClass.type}->${outerField.name}:$TASK_DETAIL_FRAGMENT
                 const-string v1, "com.fujifilm.machineCard"
-                const-string v2, "99999999"
-                $fetchTaskNoSmali
+                $taskNoSetupSmali
                 invoke-virtual {v0, v1, v2}, $TASK_DETAIL_FRAGMENT->startPackage(Ljava/lang/String;Ljava/lang/String;)V
                 return-void
                 """.trimIndent(),
