@@ -157,5 +157,61 @@ val machineCardDarkModePatch = resourcePatch(
                 }
             }
         }
+
+        // 8. 建立深淺模式切換圖示（淺色顯示月亮、深色顯示太陽）並加到主標題列右側
+        val lightIconFile = get("res/drawable/ic_theme_toggle.xml")
+        lightIconFile.parentFile?.mkdirs()
+        lightIconFile.writeText(
+            """
+            <?xml version="1.0" encoding="utf-8"?>
+            <vector xmlns:android="http://schemas.android.com/apk/res/android"
+                android:width="24dp"
+                android:height="24dp"
+                android:viewportWidth="24"
+                android:viewportHeight="24">
+                <path
+                    android:fillColor="#ffffffff"
+                    android:pathData="M12,3a9,9 0 1,0 9,9c0,-0.46 -0.04,-0.92 -0.1,-1.36a5.389,5.389 0 0,1 -4.4,2.26 5.403,5.403 0 0,1 -3.14,-9.8c-0.44,-0.06 -0.9,-0.1 -1.36,-0.1z" />
+            </vector>
+            """.trimIndent()
+        )
+
+        val darkIconFile = get("res/drawable-night/ic_theme_toggle.xml")
+        darkIconFile.parentFile?.mkdirs()
+        darkIconFile.writeText(
+            """
+            <?xml version="1.0" encoding="utf-8"?>
+            <vector xmlns:android="http://schemas.android.com/apk/res/android"
+                android:width="24dp"
+                android:height="24dp"
+                android:viewportWidth="24"
+                android:viewportHeight="24">
+                <path
+                    android:fillColor="#ffffffff"
+                    android:pathData="M6.76,4.84l-1.8,-1.79 -1.41,1.41 1.79,1.79 1.42,-1.41zM4,10.5H1v2h3v-2zM13,0.55h-2V3.5h2V0.55zM20.45,4.46l-1.41,-1.41 -1.79,1.79 1.41,1.41 1.79,-1.79zM17.24,18.16l1.79,1.8 1.41,-1.41 -1.8,-1.79 -1.4,1.4zM20,10.5v2h3v-2h-3zM12,5.5c-3.31,0 -6,2.69 -6,6s2.69,6 6,6 6,-2.69 6,-6 -2.69,-6 -6,-6zM11,22.45h2V19.5h-2v2.95zM3.55,18.54l1.41,1.41 1.79,-1.8 -1.41,-1.41 -1.79,1.8z" />
+            </vector>
+            """.trimIndent()
+        )
+
+        document("res/layout/activity_main.xml").use { doc ->
+            val nodes = doc.getElementsByTagName("*")
+            for (i in 0 until nodes.length) {
+                val el = nodes.item(i) as? Element ?: continue
+                if (el.getAttribute("android:id") == "@id/cl_mainTitleBar") {
+                    val toggleBtn = doc.createElement("androidx.appcompat.widget.AppCompatImageView").apply {
+                        setAttribute("android:tag", "theme_toggle")
+                        setAttribute("android:padding", "16.0dip")
+                        setAttribute("android:layout_width", "wrap_content")
+                        setAttribute("android:layout_height", "wrap_content")
+                        setAttribute("android:src", "@drawable/ic_theme_toggle")
+                        setAttribute("app:layout_constraintBottom_toBottomOf", "parent")
+                        setAttribute("app:layout_constraintEnd_toEndOf", "parent")
+                        setAttribute("app:layout_constraintTop_toTopOf", "parent")
+                    }
+                    el.appendChild(toggleBtn)
+                    break
+                }
+            }
+        }
     }
 }
