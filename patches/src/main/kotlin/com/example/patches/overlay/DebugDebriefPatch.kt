@@ -19,6 +19,10 @@ import org.w3c.dom.Element
 private const val TARGET_PACKAGE_NAME = "com.xerox.service"
 private const val TASK_DETAIL_FRAGMENT = "Lcom/xerox/service/ui/home/TaskDetailFragment;"
 private const val DEFAULT_MACHINE_CARD_TASK_NO = "142114952.1"
+private const val DEFAULT_DEBUG_TASK_ID = "142114846.1"
+private const val DEFAULT_DEBUG_ITEM_ID = "TC101372"
+private const val DEFAULT_DEBUG_SERIAL = "221999"
+private const val DEFAULT_DEBUG_SR_TYPE = "14"
 
 private var isSingleRecordButtonEnabled: () -> Boolean = { true }
 
@@ -108,14 +112,14 @@ val debugDebriefPatch = bytecodePatch(
         key = "enableSpareDebug",
         default = true,
         title = "啟用備品 (Spare) 除錯",
-        description = "點擊「SPARE ITEM (taskSpareParts)」時無條件帶入假資料直接進入 ActivitySpare。",
+        description = "點擊「SPARE ITEM (taskSpareParts)」時無條件帶入預設資料直接進入 ActivitySpare。",
     )
 
     val enableMeterDebug by booleanOption(
         key = "enableMeterDebug",
         default = true,
         title = "啟用抄錶 (Meter) 除錯",
-        description = "點擊「Meter (taskMeter)」時無條件帶入假資料直接進入 ActivityMeter。",
+        description = "點擊「Meter (taskMeter)」時優先帶入目前行程資料（無行程時退回預設資料）直接進入 ActivityMeter。",
     )
 
     isSingleRecordButtonEnabled = { enableSingleRecordButton == true }
@@ -187,7 +191,7 @@ val debugDebriefPatch = bytecodePatch(
                 ?: throw PatchException("找不到 ${debriefClickClass.type} 的外部類別參照欄位")
 
             val dummyActionTaskJson =
-                """{\"SR_TASK_NUM\":\"99999999\",\"SS_SR_TYPE\":\"01\",\"SS_SR_CUST_NO\":\"TW00000000\",\"SS_SR_CUST_NAME\":\"測試客戶\",\"SS_SR_ITEM_NUM\":\"TEST-ITEM\",\"SS_SR_SERIAL_NUM\":\"12345678\",\"SS_SR_PROB_SUMMARY\":\"測試日報除錯\",\"TIME_IN\":\"2026-01-01 09:00\",\"TIME_OUT\":\"2026-01-01 10:00\",\"SUPER\":\"0\",\"METER\":\"1\",\"DEBRIEF\":\"0\"}"""
+                """{\"SR_TASK_NUM\":\"$DEFAULT_DEBUG_TASK_ID\",\"SS_SR_TYPE\":\"$DEFAULT_DEBUG_SR_TYPE\",\"SS_SR_CUST_NO\":\"TW00000000\",\"SS_SR_CUST_NAME\":\"中國信託商業銀行股份有限公司\",\"SS_SR_ITEM_NUM\":\"$DEFAULT_DEBUG_ITEM_ID\",\"SS_SR_SERIAL_NUM\":\"$DEFAULT_DEBUG_SERIAL\",\"SS_SR_PROB_SUMMARY\":\"測試日報除錯\",\"TIME_IN\":\"2026-12-17 09:00\",\"TIME_OUT\":\"2026-12-17 10:00\",\"SUPER\":\"0\",\"METER\":\"1\",\"DEBRIEF\":\"0\"}"""
 
             onClickMethod.addInstructions(
                 0,
@@ -212,7 +216,7 @@ val debugDebriefPatch = bytecodePatch(
                 invoke-direct {v2}, Landroid/os/Bundle;-><init>()V
 
                 const-string v3, "task_id"
-                const-string v4, "99999999"
+                const-string v4, "$DEFAULT_DEBUG_TASK_ID"
                 invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
                 const-string v3, "user_id"
@@ -232,7 +236,7 @@ val debugDebriefPatch = bytecodePatch(
                 invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
                 const-string v3, "srType"
-                const-string v4, "01"
+                const-string v4, "$DEFAULT_DEBUG_SR_TYPE"
                 invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
                 const/4 v4, 0x0
@@ -360,23 +364,23 @@ val debugDebriefPatch = bytecodePatch(
                 invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
                 const-string v3, "item_id"
-                const-string v4, "TEST-ITEM"
+                const-string v4, "$DEFAULT_DEBUG_ITEM_ID"
                 invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
                 const-string v3, "serial"
-                const-string v4, "12345678"
+                const-string v4, "$DEFAULT_DEBUG_SERIAL"
                 invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
                 const-string v3, "twModel"
-                const-string v4, "12345678"
+                const-string v4, "$DEFAULT_DEBUG_SERIAL"
                 invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
                 const-string v3, "srType"
-                const-string v4, "01"
+                const-string v4, "$DEFAULT_DEBUG_SR_TYPE"
                 invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
                 const-string v3, "taskNo"
-                const-string v4, "99999999"
+                const-string v4, "$DEFAULT_DEBUG_TASK_ID"
                 invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
                 const-string v3, "spareInputed"
@@ -395,7 +399,7 @@ val debugDebriefPatch = bytecodePatch(
             )
         }
 
-        // 6. 修改「抄錶 (Meter)」點擊事件
+        // 6. 修改「抄錶 (Meter)」點擊事件（優先使用目前行程真實資料，無行程時退回截圖預設資料）
         if (enableMeterDebug == true) {
             val targetClassDef = meterClickClassDef
                 ?: throw PatchException("找不到 taskMeter 的 OnClickListener 匿名類別")
@@ -405,32 +409,75 @@ val debugDebriefPatch = bytecodePatch(
             val outerField = meterClickClass.fields.firstOrNull { it.type == TASK_DETAIL_FRAGMENT }
                 ?: throw PatchException("找不到 ${meterClickClass.type} 的外部類別參照欄位")
 
+            val actionTaskGetter = onClickMethod.implementation?.instructions
+                ?.mapNotNull { (it as? ReferenceInstruction)?.reference as? MethodReference }
+                ?.firstOrNull {
+                    it.definingClass == TASK_DETAIL_FRAGMENT &&
+                        it.parameterTypes.isEmpty() &&
+                        it.returnType == "Lorg/json/JSONObject;"
+                }
+
+            val fetchRealMeterDataSmali = if (actionTaskGetter != null) {
+                """
+                invoke-static {}, $TASK_DETAIL_FRAGMENT->${actionTaskGetter.name}()Lorg/json/JSONObject;
+                move-result-object v2
+                if-eqz v2, :cond_debug_meter_launch
+
+                const-string v3, "SR_TASK_NUM"
+                const-string v4, "$DEFAULT_DEBUG_TASK_ID"
+                invoke-virtual {v2, v3, v4}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+                move-result-object v4
+                const-string v3, "task_id"
+                invoke-virtual {v1, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+
+                const-string v3, "SS_SR_ITEM_NUM"
+                const-string v4, "$DEFAULT_DEBUG_ITEM_ID"
+                invoke-virtual {v2, v3, v4}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+                move-result-object v4
+                const-string v3, "item_id"
+                invoke-virtual {v1, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+
+                const-string v3, "SS_SR_SERIAL_NUM"
+                const-string v4, "$DEFAULT_DEBUG_SERIAL"
+                invoke-virtual {v2, v3, v4}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+                move-result-object v4
+                const-string v3, "serial"
+                invoke-virtual {v1, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+
+                :cond_debug_meter_launch
+                """.trimIndent()
+            } else {
+                ""
+            }
+
             onClickMethod.addInstructions(
                 0,
                 """
-                iget-object v0, p0, ${meterClickClass.type}->${outerField.name}:$TASK_DETAIL_FRAGMENT
-                invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;
-                move-result-object v1
-
-                new-instance v2, Landroid/os/Bundle;
-                invoke-direct {v2}, Landroid/os/Bundle;-><init>()V
+                new-instance v1, Landroid/os/Bundle;
+                invoke-direct {v1}, Landroid/os/Bundle;-><init>()V
 
                 const-string v3, "task_id"
-                const-string v4, "99999999"
-                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+                const-string v4, "$DEFAULT_DEBUG_TASK_ID"
+                invoke-virtual {v1, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
                 const-string v3, "item_id"
-                const-string v4, "TEST-ITEM"
-                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+                const-string v4, "$DEFAULT_DEBUG_ITEM_ID"
+                invoke-virtual {v1, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
 
                 const-string v3, "serial"
-                const-string v4, "12345678"
-                invoke-virtual {v2, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+                const-string v4, "$DEFAULT_DEBUG_SERIAL"
+                invoke-virtual {v1, v3, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+
+                $fetchRealMeterDataSmali
+
+                iget-object v0, p0, ${meterClickClass.type}->${outerField.name}:$TASK_DETAIL_FRAGMENT
+                invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;
+                move-result-object v2
 
                 new-instance v3, Landroid/content/Intent;
                 const-class v4, Lcom/xerox/service/ui/home/ActivityMeter;
-                invoke-direct {v3, v1, v4}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
-                invoke-virtual {v3, v2}, Landroid/content/Intent;->putExtras(Landroid/os/Bundle;)Landroid/content/Intent;
+                invoke-direct {v3, v2, v4}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+                invoke-virtual {v3, v1}, Landroid/content/Intent;->putExtras(Landroid/os/Bundle;)Landroid/content/Intent;
 
                 const/4 v4, 0x1
                 invoke-virtual {v0, v3, v4}, Landroidx/fragment/app/Fragment;->startActivityForResult(Landroid/content/Intent;I)V
