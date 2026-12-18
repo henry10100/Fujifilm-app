@@ -1,3 +1,9 @@
+## [1.7.71](https://github.com/henry10100/Fujifilm-app/compare/v1.7.70...v1.7.71) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* 錶數警示通知2 ([e81515a](https://github.com/henry10100/Fujifilm-app/commit/e81515a539e71be231fe84c6cab382533f62fdda))
+
 ## [1.7.70](https://github.com/henry10100/Fujifilm-app/compare/v1.7.69...v1.7.70) (2026-12-18)
 
 ### 🐛 Bug Fixes
