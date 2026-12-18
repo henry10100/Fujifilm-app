@@ -1,3 +1,10 @@
+## [1.7.81](https://github.com/henry10100/Fujifilm-app/compare/v1.7.80...v1.7.81) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* 自動觸發一次更新行程 ([f478ab7](https://github.com/henry10100/Fujifilm-app/commit/f478ab79d9232ea8741189e300fee7ebe389cd20))
+* 自動觸發一次更新行程2 ([0fc1c3e](https://github.com/henry10100/Fujifilm-app/commit/0fc1c3e36002caec998785ffeaf126bcf815bb13))
+
 ## [1.7.80](https://github.com/henry10100/Fujifilm-app/compare/v1.7.79...v1.7.80) (2026-12-18)
 
 ### 🐛 Bug Fixes
