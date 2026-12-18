@@ -2,6 +2,7 @@ package com.example.patches.overlay
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.fingerprint
+import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
 import com.android.tools.smali.dexlib2.Opcode
@@ -48,7 +49,12 @@ val portalCustomPatch = bytecodePatch(
     name = "Portal Custom Desc & Icon",
     description = "修改側邊欄 App 描述文字與 04.技術服務APP 列表圖示",
 ) {
-    compatibleWith("com.xerox.mobility.portal"())
+    compatibleWith(
+        Compatibility(
+            packageName = "com.xerox.mobility.portal",
+            name = "台灣富士軟片資訊",
+        )
+    )
     dependsOn(portalIconResourcePatch)
 
     execute {
