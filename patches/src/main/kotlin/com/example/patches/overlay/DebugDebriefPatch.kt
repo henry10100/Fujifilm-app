@@ -5,6 +5,7 @@ import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.patch.stringOption
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -12,15 +13,57 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import org.w3c.dom.Element
 
 private const val TARGET_PACKAGE_NAME = "com.xerox.service"
 private const val TASK_DETAIL_FRAGMENT = "Lcom/xerox/service/ui/home/TaskDetailFragment;"
 private const val DEFAULT_MACHINE_CARD_TASK_NO = "142114952.1"
 
+private var isSingleRecordButtonEnabled: () -> Boolean = { true }
+
+// 內部隱藏資源補丁：僅在勾選 Debug Debrief Entry 時隨之執行
+private val singleRecordButtonResourcePatch = resourcePatch {
+    dependsOn(customResourceOverlayPatch)
+
+    execute {
+        if (!isSingleRecordButtonEnabled()) return@execute
+
+        listOf("res/layout/tab2.xml", "res/layout/main.xml").forEach { layoutPath ->
+            val layoutFile = get(layoutPath)
+            if (!layoutFile.exists()) return@forEach
+
+            document(layoutPath).use { doc ->
+                val radioButtons = doc.getElementsByTagName("RadioButton")
+                for (i in 0 until radioButtons.length) {
+                    val rb = radioButtons.item(i) as? Element ?: continue
+                    if (rb.getAttribute("android:id") == "@id/record") {
+                        rb.setAttribute("android:visibility", "visible")
+                        rb.setAttribute("android:button", "@null")
+                        rb.setAttribute("android:text", "單筆")
+                        rb.setAttribute("android:textSize", "16.0sp")
+                        rb.setAttribute("android:textColor", "@color/custom_task_value_text")
+                        rb.setAttribute("android:background", "@drawable/textview_style")
+                        rb.setAttribute("android:gravity", "center")
+                        rb.setAttribute("android:minHeight", "0.0dip")
+                        rb.setAttribute("android:layout_height", "34.0dip")
+                        rb.setAttribute("android:paddingLeft", "14.0dip")
+                        rb.setAttribute("android:paddingRight", "14.0dip")
+                        rb.setAttribute("android:paddingTop", "0.0dip")
+                        rb.setAttribute("android:paddingBottom", "0.0dip")
+                        rb.setAttribute("android:layout_marginLeft", "8.0dip")
+                        rb.setAttribute("android:layout_marginTop", "4.0dip")
+                        rb.setAttribute("android:layout_marginBottom", "4.0dip")
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Suppress("unused")
 val debugDebriefPatch = bytecodePatch(
     name = "Debug Debrief Entry",
-    description = "除錯用：繞過前置檢查，點擊「日報作業」直接進入 DebriefActivity、點擊「保養卡」直接開啟保養卡 App",
+    description = "除錯用：顯示「單筆」按鈕，並繞過前置檢查讓點擊「日報作業」直接進入 DebriefActivity、點擊「保養卡」直接開啟保養卡 App",
     default = false,
 ) {
     compatibleWith(
@@ -28,6 +71,15 @@ val debugDebriefPatch = bytecodePatch(
             packageName = TARGET_PACKAGE_NAME,
             name = "Xerox Service",
         ),
+    )
+
+    dependsOn(singleRecordButtonResourcePatch)
+
+    val enableSingleRecordButton by booleanOption(
+        key = "enableSingleRecordButton",
+        default = true,
+        title = "顯示「單筆」按鈕",
+        description = "在行程管理頁面上方顯示「單筆」按鈕（方便在無行程時進入詳細頁面除錯）。",
     )
 
     val enableDebriefDebug by booleanOption(
@@ -50,6 +102,8 @@ val debugDebriefPatch = bytecodePatch(
         title = "保養卡除錯單號",
         description = "有填寫時強制帶入輸入的單號直接開啟保養卡 App；留空則優先抓目前行程的真實 SR_TASK_NUM，若無單號才退回預設值 $DEFAULT_MACHINE_CARD_TASK_NO。",
     )
+
+    isSingleRecordButtonEnabled = { enableSingleRecordButton == true }
 
     execute {
         if (enableDebriefDebug != true && enableMachineCardDebug != true) return@execute
