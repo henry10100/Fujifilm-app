@@ -52,7 +52,7 @@ private val portalDarkModeResourcePatch = resourcePatch {
             """.trimIndent()
         )
 
-        // 3. 修正 res/layout/activity_main.xml（密碼管理器 Autofill + 深色模式適配）
+        // 3. 修正 res/layout/activity_main.xml（密碼管理器 Autofill + 深色模式適配 + 強化輸入框對比）
         document("res/layout/activity_main.xml").use { doc ->
             val nodes = doc.getElementsByTagName("*")
             for (i in 0 until nodes.length) {
@@ -65,12 +65,16 @@ private val portalDarkModeResourcePatch = resourcePatch {
                         el.setAttribute("android:inputType", "text")
                         el.setAttribute("android:autofillHints", "username")
                         el.setAttribute("android:importantForAutofill", "yes")
+                        el.setAttribute("android:textColor", "@color/black")
                         el.setAttribute("android:textColorHint", "@color/light_gray")
+                        el.setAttribute("android:backgroundTint", "@color/light_gray")
                     }
                     "@id/edittext_password" -> {
                         el.setAttribute("android:autofillHints", "password")
                         el.setAttribute("android:importantForAutofill", "yes")
+                        el.setAttribute("android:textColor", "@color/black")
                         el.setAttribute("android:textColorHint", "@color/light_gray")
+                        el.setAttribute("android:backgroundTint", "@color/light_gray")
                     }
                     "@id/button_login" -> {
                         el.setAttribute("android:textColor", "@android:color/white")
