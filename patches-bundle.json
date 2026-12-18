@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-18T14:35:33",
-  "description": "## [1.7.84](https://github.com/henry10100/Fujifilm-app/compare/v1.7.83...v1.7.84) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* 加上深淺色模式與密碼管理器自動填入支援 ([3e8f6dc](https://github.com/henry10100/Fujifilm-app/commit/3e8f6dc13fd7b7d2f2cc7a0ebb1d9c5721207e5f))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.84/patches-1.7.84.mpp",
+  "created_at": "2026-12-18T14:40:42",
+  "description": "## [1.7.85](https://github.com/henry10100/Fujifilm-app/compare/v1.7.84...v1.7.85) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* 加上深淺色模式與密碼管理器自動填入支援2 ([a4c6022](https://github.com/henry10100/Fujifilm-app/commit/a4c602225390aafb39c43ec1f224d3e9b2ba23fe))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.85/patches-1.7.85.mpp",
   "signature_download_url": "",
-  "version": "1.7.84"
+  "version": "1.7.85"
 }
