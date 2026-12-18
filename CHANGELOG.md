@@ -1,3 +1,9 @@
+## [1.7.92](https://github.com/henry10100/Fujifilm-app/compare/v1.7.91...v1.7.92) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* BypassLaunchSecurityPatch ([ce00d67](https://github.com/henry10100/Fujifilm-app/commit/ce00d67a24f71317de02c6d07bc9c6170f9708aa))
+
 ## [1.7.91](https://github.com/henry10100/Fujifilm-app/compare/v1.7.90...v1.7.91) (2026-12-18)
 
 ### 🐛 Bug Fixes
