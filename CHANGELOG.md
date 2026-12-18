@@ -1,3 +1,9 @@
+## [1.7.97](https://github.com/henry10100/Fujifilm-app/compare/v1.7.96...v1.7.97) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* 取消隱藏手機時間 ([4c06671](https://github.com/henry10100/Fujifilm-app/commit/4c066710a5d7b11d728f2f189744a7a316c5e960))
+
 ## [1.7.96](https://github.com/henry10100/Fujifilm-app/compare/v1.7.95...v1.7.96) (2026-12-18)
 
 ### 🐛 Bug Fixes
