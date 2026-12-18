@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.7.81** (`main`) · **11 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.7.82** (`main`) · **12 patches** across **3 apps** · back to [README](README.md)
 
 ---
 
@@ -17,6 +17,14 @@
 | **Meter Error AlertDialog** | 將抄錶檢核失敗的 Toast 改為可完整顯示多行的 AlertDialog |
 | **Notice Large Dark Mode** | 修正大型零件通知列表 (NotificationsFragment$ListAdapter) 深／淺色字色並移除客戶名稱前多餘冒號 |
 | **Task List Dark Mode** | 修正工單列表 (TaskFragment$ListAdapter) 在深色模式下寫死淺灰底色與低對比深藍字的問題 |
+
+---
+
+## 台灣富士軟片資訊 (com.xerox.mobility.portal)
+
+| Patch | Details |
+|---|---|
+| **Portal Custom Desc &amp; Icon** | 修改側邊欄 App 描述文字與 04.技術服務APP 列表圖示 |
 
 ---
 
