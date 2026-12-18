@@ -361,11 +361,11 @@ val customResourceOverlayPatch = resourcePatch(
                 root.setAttribute("android:layout_marginRight", "0.0dip")
                 root.setAttribute("android:paddingLeft", "20.0dip")
                 root.setAttribute("android:paddingRight", "20.0dip")
-                root.setAttribute("android:paddingTop", "36.0dip")
-                root.setAttribute("android:paddingBottom", "32.0dip")
+                root.setAttribute("android:paddingTop", "44.0dip")
+                root.setAttribute("android:paddingBottom", "80.0dip")
                 if (root.tagName == "LinearLayout" && root.getAttribute("android:orientation") == "vertical") {
                     root.setAttribute("android:layout_height", "fill_parent")
-                    root.setAttribute("android:gravity", "center_horizontal")
+                    root.setAttribute("android:gravity", "top|center_horizontal")
                 }
 
                 val linearLayouts = doc.getElementsByTagName("LinearLayout")
@@ -418,33 +418,25 @@ val customResourceOverlayPatch = resourcePatch(
                         iv.setAttribute("android:scaleType", "fitCenter")
                         iv.setAttribute("android:paddingLeft", "32.0dip")
                         iv.setAttribute("android:paddingRight", "32.0dip")
-                        iv.setAttribute("android:layout_marginTop", "16.0dip")
-                        iv.setAttribute("android:layout_marginBottom", "12.0dip")
+                        iv.setAttribute("android:layout_marginTop", "12.0dip")
+                        iv.setAttribute("android:layout_marginBottom", "28.0dip")
                     } else if (src == "@drawable/mobile_login_alert") {
                         iv.setAttribute("android:visibility", "gone")
                     }
                 }
 
-                // 在 Logo 與帳號列之間加入適度彈性留白，下方保持完全留白（不新增任何文字或圖示）
+                // 移除先前插入的 login_top_spacer，避免在無鍵盤時把表單推得太低；下方保持完全留白
+                val existingViews = doc.getElementsByTagName("View")
+                for (i in existingViews.length - 1 downTo 0) {
+                    val v = existingViews.item(i) as? Element ?: continue
+                    if (v.getAttribute("tag") == "login_top_spacer") {
+                        v.parentNode?.removeChild(v)
+                    }
+                }
+
                 val targetAccountEt = loginIdElement ?: (editTexts.item(0) as? Element)
                 val accountRow = targetAccountEt?.parentNode as? Element
-                val formParent = accountRow?.parentNode as? Element
-                if (formParent != null &&
-                    accountRow != null &&
-                    formParent.tagName == "LinearLayout" &&
-                    formParent.getAttribute("android:orientation") == "vertical" &&
-                    formParent.getElementsByTagName("View").let { views ->
-                        (0 until views.length).none { (views.item(it) as? Element)?.getAttribute("tag") == "login_top_spacer" }
-                    }
-                ) {
-                    val topSpacer = doc.createElement("View").apply {
-                        setAttribute("tag", "login_top_spacer")
-                        setAttribute("android:layout_width", "fill_parent")
-                        setAttribute("android:layout_height", "0.0dip")
-                        setAttribute("android:layout_weight", "0.45")
-                    }
-                    formParent.insertBefore(topSpacer, accountRow)
-                }
+                accountRow?.setAttribute("android:layout_marginTop", "24.0dip")
             }
         }
 
