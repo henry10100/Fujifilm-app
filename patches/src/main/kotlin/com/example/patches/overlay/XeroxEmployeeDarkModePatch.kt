@@ -2,6 +2,7 @@ package com.example.patches.xeroxemployee
 
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.resourcePatch
+import org.w3c.dom.Element
 import java.io.File
 
 val xeroxEmployeeDarkModePatch = resourcePatch(
@@ -16,19 +17,7 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
     )
 
     execute {
-        // 1. 在 res/values/colors.xml 補上右邊箭頭的淺色模式染色（維持原灰色）
-        val dayColorsFile: File = get("res/values/colors.xml")
-        val dayColorsText = dayColorsFile.readText()
-        if (!dayColorsText.contains("icon_next_tint")) {
-            dayColorsFile.writeText(
-                dayColorsText.replace(
-                    "</resources>",
-                    "    <color name=\"icon_next_tint\">#ff787878</color>\n</resources>"
-                )
-            )
-        }
-
-        // 2. 建立 res/values-night/colors.xml
+        // 1. 建立 res/values-night/colors.xml
         val nightColorsFile: File = get("res/values-night/colors.xml")
         nightColorsFile.parentFile?.mkdirs()
         nightColorsFile.writeText(
@@ -48,16 +37,10 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
                 <color name="pale_gray">#ffc2c2c2</color>
                 <color name="white_gray">#ff9e9e9e</color>
 
-                <!-- 右邊箭頭染色（深色模式改為純白以確保半透明圖示也清晰） -->
-                <color name="icon_next_tint">#ffffffff</color>
-
                 <!-- 分隔線與淡底色 -->
                 <color name="line_gray">#ff424242</color>
                 <color name="light_light_gray">#ff333333</color>
                 <color name="silver">#ff2c2c2c</color>
-
-                <!-- 主背景（改用深灰避免暗底大頭貼融入背景） -->
-                <!-- <color name="white">#ff181818</color> -->
 
                 <!-- 強調色 -->
                 <color name="light_blue">#ff29b6f6</color>
@@ -66,7 +49,7 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
             """.trimIndent()
         )
 
-        // 3. 建立 res/values-night/styles.xml（深色模式切換為 Theme.Holo）
+        // 2. 建立 res/values-night/styles.xml（深色模式切換為 Theme.Holo）
         val nightStylesFile: File = get("res/values-night/styles.xml")
         nightStylesFile.parentFile?.mkdirs()
         nightStylesFile.writeText(
@@ -79,36 +62,34 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
             """.trimIndent()
         )
 
-        // 4. 掃描所有 res/layout*/*.xml：
-        //    - 將 textColor="@color/white" 改為固定純白 #ffffffff
-        //    - 將白底搜尋框 @id/edit_search 的文字顏色鎖定為深灰 #ff333333
-        //    - 為 background="@drawable/icon_next" 補上 backgroundTint 與 backgroundTintMode="src_in"
-        val textColorWhiteRegex = Regex("""(textColor\s*=\s*")@color/white(")""")
-        val editSearchTagRegex = Regex("""<EditText\b[^>]*edit_search[^>]*>""")
-        val textColorAttrRegex = Regex("""(textColor\s*=\s*")[^"]*(")""")
-        val iconNextBgRegex = Regex("""(\b[a-zA-Z0-9_]+:)(background\s*=\s*"@drawable/icon_next")""")
+        // 3. 建立深色模式專用的右邊箭頭圖示（res/drawable-night/icon_next.xml）
+        //    深色模式自動顯示亮灰色箭頭，淺色模式維持原本的 icon_next 圖片
+        val nightArrowFile: File = get("res/drawable-night/icon_next.xml")
+        nightArrowFile.parentFile?.mkdirs()
+        nightArrowFile.writeText(
+            """
+            <?xml version="1.0" encoding="utf-8"?>
+            <vector xmlns:android="http://schemas.android.com/apk/res/android"
+                android:width="24dp"
+                android:height="24dp"
+                android:viewportWidth="24"
+                android:viewportHeight="24">
+                <path
+                    android:fillColor="#ffd0d0d0"
+                    android:pathData="M8.59,16.59L13.17,12L8.59,7.41L10,6l6,6l-6,6L8.59,16.59z" />
+            </vector>
+            """.trimIndent()
+        )
 
-        val resDir = get("res")
-        resDir.listFiles { dir -> dir.isDirectory && dir.name.startsWith("layout") }?.forEach { layoutDir ->
-            layoutDir.listFiles { file -> file.isFile && file.extension == "xml" }?.forEach { file ->
-                val original = file.readText()
-                var updated = textColorWhiteRegex.replace(original, "$1#ffffffff$2")
-
-                // 鎖定搜尋框輸入字體為深色
-                updated = editSearchTagRegex.replace(updated) { match ->
-                    textColorAttrRegex.replace(match.value, "$1#ff333333$2")
-                }
-
-                // 強制以 src_in 模式對右邊箭頭染色
-                if (!updated.contains("icon_next_tint")) {
-                    updated = iconNextBgRegex.replace(
-                        updated,
-                        "$1$2 $1backgroundTint=\"@color/icon_next_tint\" $1backgroundTintMode=\"src_in\""
-                    )
-                }
-
-                if (updated != original) {
-                    file.writeText(updated)
+        // 4. 用 Morphe 的 document() API 修改 res/layout/activity_main.xml：
+        //    將白底搜尋框 @id/edit_search 的文字顏色鎖定為深灰 #ff333333
+        document("res/layout/activity_main.xml").use { doc ->
+            val nodes = doc.getElementsByTagName("*")
+            for (i in 0 until nodes.length) {
+                val el = nodes.item(i) as? Element ?: continue
+                if (el.getAttribute("android:id") == "@id/edit_search") {
+                    el.setAttribute("android:textColor", "#ff333333")
+                    el.setAttribute("android:textColorHint", "#ff787878")
                 }
             }
         }
