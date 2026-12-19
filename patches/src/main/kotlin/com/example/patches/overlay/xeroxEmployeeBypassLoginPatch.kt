@@ -1,7 +1,6 @@
-package com.example.patches.xeroxemployee
+package com.example.patches.overlay
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
@@ -20,9 +19,7 @@ val xeroxEmployeeBypassLoginPatch = bytecodePatch(
     )
 
     execute {
-        val mainActivityClass = classes.first {
-            it.type == "Lcom/xerox/mobility/employee/MainActivity;"
-        }
+        val mainActivityClass = mutableClassDefBy("Lcom/xerox/mobility/employee/MainActivity;")
 
         // 1. 讓 doLogin() 直接返回，不再跳轉到 com.xerox.mobility.portal
         val doLoginMethod = mainActivityClass.methods.first { it.name == "doLogin" }
