@@ -230,6 +230,48 @@ private fun ResourcePatchContext.patchLoginLayout() {
                 v.parentNode?.removeChild(v)
             }
         }
+
+        // 預設加上滿版「登入中...」遮罩（若有套用 DirectLoginPatch，會在 finalize 階段自動設為 gone）
+        val oldRoot = doc.documentElement
+        val frameRoot = doc.createElement("FrameLayout").apply {
+            setAttribute("xmlns:android", "http://schemas.android.com/apk/res/android")
+            setAttribute("android:layout_width", "fill_parent")
+            setAttribute("android:layout_height", "fill_parent")
+            setAttribute("android:background", "@color/custom_app_background")
+        }
+
+        doc.replaceChild(frameRoot, oldRoot)
+        frameRoot.appendChild(oldRoot)
+
+        val overlay = doc.createElement("LinearLayout").apply {
+            setAttribute("android:id", "@+id/custom_logging_in_overlay")
+            setAttribute("android:layout_width", "fill_parent")
+            setAttribute("android:layout_height", "fill_parent")
+            setAttribute("android:orientation", "vertical")
+            setAttribute("android:gravity", "center")
+            setAttribute("android:background", "@color/custom_app_background")
+            setAttribute("android:clickable", "true")
+            setAttribute("android:focusable", "true")
+        }
+
+        val progressBar = doc.createElement("ProgressBar").apply {
+            setAttribute("android:layout_width", "wrap_content")
+            setAttribute("android:layout_height", "wrap_content")
+            setAttribute("android:layout_marginBottom", "16.0dip")
+        }
+
+        val loadingText = doc.createElement("TextView").apply {
+            setAttribute("android:layout_width", "wrap_content")
+            setAttribute("android:layout_height", "wrap_content")
+            setAttribute("android:text", "登入中...")
+            setAttribute("android:textSize", "20.0sp")
+            setAttribute("android:textStyle", "bold")
+            setAttribute("android:textColor", "@color/custom_task_value_text")
+        }
+
+        overlay.appendChild(progressBar)
+        overlay.appendChild(loadingText)
+        frameRoot.appendChild(overlay)
     }
 }
 
@@ -769,7 +811,6 @@ private fun ResourcePatchContext.patchFtrLayout() {
             row.setAttribute("android:layout_marginBottom", "0.0dip")
 
             if (isMultiLineRow) {
-                // 若想讓「問題說明／問題處置」對齊整個 112dp 框的正中央，將下面三處的 "top" 改為 "center_vertical"
                 row.setAttribute("android:gravity", "top")
                 directChildren.forEach { child ->
                     child.removeAttribute("android:layout_marginTop")
