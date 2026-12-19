@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.7.97** (`main`) · **14 patches** across **3 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.7.98** (`main`) · **15 patches** across **4 apps** · back to [README](README.md)
 
 ---
 
@@ -36,5 +36,13 @@
 | **Bypass Launch Security Check** | 略過重簽後查詢 Portal 觸發的 SecurityException 彈窗，直接依 taskNo 進入主畫面 |
 | **Support Dark Mode** | 為保養卡 App 加上深淺色模式支援 |
 | **Unsigned Send Button Hint** | 未簽名時點擊灰色的送出資料按鈕會跳出提示 |
+
+---
+
+## 員工資料查詢 (com.xerox.mobility.employee)
+
+| Patch | Details |
+|---|---|
+| **Support Dark Mode** | 為員工資料查詢 App 加上深淺色模式支援與大頭貼深色邊框 |
 
 ---

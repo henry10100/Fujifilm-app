@@ -1,3 +1,9 @@
+## [1.7.98](https://github.com/henry10100/Fujifilm-app/compare/v1.7.97...v1.7.98) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* 員工查詢深色 ([05dfa12](https://github.com/henry10100/Fujifilm-app/commit/05dfa12c16fda7ec44269a78a8c5ab5ddc8cd5de))
+
 ## [1.7.97](https://github.com/henry10100/Fujifilm-app/compare/v1.7.96...v1.7.97) (2026-12-18)
 
 ### 🐛 Bug Fixes
