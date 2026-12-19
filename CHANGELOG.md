@@ -1,3 +1,9 @@
+## [1.7.114](https://github.com/henry10100/Fujifilm-app/compare/v1.7.113...v1.7.114) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* icon縮小 ([34ace48](https://github.com/henry10100/Fujifilm-app/commit/34ace48b8fc91567bf259452dc51ab4a244bcfb9))
+
 ## [1.7.113](https://github.com/henry10100/Fujifilm-app/compare/v1.7.112...v1.7.113) (2026-12-19)
 
 ### 🐛 Bug Fixes
