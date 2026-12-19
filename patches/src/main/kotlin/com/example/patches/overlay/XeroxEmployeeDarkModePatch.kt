@@ -2,33 +2,7 @@ package com.example.patches.xeroxemployee
 
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.resourcePatch
-import org.w3c.dom.Element
 import java.io.File
-
-private const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
-
-private fun Element.getAndroidAttr(localName: String): String {
-    val attrs = attributes
-    for (i in 0 until attrs.length) {
-        val attr = attrs.item(i)
-        if (attr.nodeName == "android:$localName" || attr.nodeName.endsWith(":$localName")) {
-            return attr.nodeValue
-        }
-    }
-    return ""
-}
-
-private fun Element.setAndroidAttr(localName: String, value: String, prefix: String) {
-    val attrs = attributes
-    for (i in 0 until attrs.length) {
-        val attr = attrs.item(i)
-        if (attr.nodeName == "android:$localName" || attr.nodeName.endsWith(":$localName")) {
-            attr.nodeValue = value
-            return
-        }
-    }
-    setAttribute("$prefix:$localName", value)
-}
 
 val xeroxEmployeeDarkModePatch = resourcePatch(
     name = "Support Dark Mode",
@@ -89,44 +63,16 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
             """.trimIndent()
         )
 
-        // 3. 自動掃描所有 res/layout* 資料夾內的 XML（相容 android: 與 n1: 前綴）
+        // 3. 直接將所有 res/layout*/*.xml 裡的 textColor="@color/white" 改為固定純白 #ffffffff
+        //    （不影響 background="@color/white"，且完全不受 android: / n1: 前綴或 ID 名稱影響）
+        val textColorWhiteRegex = Regex("""(textColor\s*=\s*")@color/white(")""")
         val resDir = get("res")
         resDir.listFiles { dir -> dir.isDirectory && dir.name.startsWith("layout") }?.forEach { layoutDir ->
             layoutDir.listFiles { file -> file.isFile && file.extension == "xml" }?.forEach { file ->
-                val content = file.readText()
-                if (!content.contains("title_text") && !content.contains("layout_title")) {
-                    return@forEach
-                }
-
-                document("res/${layoutDir.name}/${file.name}").use { doc ->
-                    val rootAttrs = doc.documentElement.attributes
-                    var androidPrefix = "android"
-                    for (i in 0 until rootAttrs.length) {
-                        val attr = rootAttrs.item(i)
-                        if (attr.nodeName.startsWith("xmlns:") && attr.nodeValue == ANDROID_NS) {
-                            androidPrefix = attr.nodeName.removePrefix("xmlns:")
-                            break
-                        }
-                    }
-
-                    val nodes = doc.getElementsByTagName("*")
-                    for (i in 0 until nodes.length) {
-                        val el = nodes.item(i) as? Element ?: continue
-                        val id = el.getAndroidAttr("id")
-
-                        when {
-                            id.endsWith("/title_text") -> {
-                                el.setAndroidAttr("textColor", "@android:color/white", androidPrefix)
-                            }
-                            id.endsWith("/layout_title") -> {
-                                val textViews = el.getElementsByTagName("TextView")
-                                for (j in 0 until textViews.length) {
-                                    val tv = textViews.item(j) as? Element ?: continue
-                                    tv.setAndroidAttr("textColor", "@android:color/white", androidPrefix)
-                                }
-                            }
-                        }
-                    }
+                val original = file.readText()
+                val updated = textColorWhiteRegex.replace(original, "$1#ffffffff$2")
+                if (updated != original) {
+                    file.writeText(updated)
                 }
             }
         }
