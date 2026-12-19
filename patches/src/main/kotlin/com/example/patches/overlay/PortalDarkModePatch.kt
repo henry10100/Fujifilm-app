@@ -51,6 +51,18 @@ private val portalDarkModeResourcePatch = resourcePatch {
             """.trimIndent()
         )
 
+        // 1-2. 建立 res/values-night/styles.xml（讓原生 ProgressDialog / AlertDialog 自動吃深色主題）
+        val nightStylesFile: File = get("res/values-night/styles.xml")
+        nightStylesFile.parentFile?.mkdirs()
+        nightStylesFile.writeText(
+            """
+            <?xml version="1.0" encoding="utf-8"?>
+            <resources>
+                <style name="AppBaseTheme" parent="@android:style/Theme.DeviceDefault" />
+            </resources>
+            """.trimIndent()
+        )
+
         // 2. 建立深色模式登入頁背景 (res/drawable-night/login_bg.xml)
         val nightLoginBgFile: File = get("res/drawable-night/login_bg.xml")
         nightLoginBgFile.parentFile?.mkdirs()
