@@ -93,8 +93,8 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
         )
 
         // 4. 自動掃描 res/layout/*.xml：
-        //    - 為 @id/comment_from_image 加上深色模式大頭貼細框
-        //    - 將 @id/title_text 鎖定為純白，避免深色模式下標題列文字變暗
+        //    - 為大頭貼 @id/comment_from_image 加上深色模式淡色細框
+        //    - 強制將標題列 @id/title_text（如「員工資料查詢」）鎖定為純白
         val layoutDir = get("res/layout")
         layoutDir.listFiles { file -> file.isFile && file.extension == "xml" }?.forEach { file ->
             val content = file.readText()
@@ -106,15 +106,14 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
                 val nodes = doc.getElementsByTagName("*")
                 for (i in 0 until nodes.length) {
                     val el = nodes.item(i) as? Element ?: continue
-                    when (el.getAttribute("android:id")) {
-                        "@id/comment_from_image" -> {
+                    val id = el.getAttribute("android:id")
+                    when {
+                        id == "@id/comment_from_image" || id == "@+id/comment_from_image" -> {
                             el.setAttribute("android:background", "@drawable/bg_avatar_border")
                             el.setAttribute("android:padding", "1.0dip")
                         }
-                        "@id/title_text" -> {
-                            if (el.getAttribute("android:textColor") == "@color/white") {
-                                el.setAttribute("android:textColor", "@android:color/white")
-                            }
+                        id == "@id/title_text" || id == "@+id/title_text" -> {
+                            el.setAttribute("android:textColor", "@android:color/white")
                         }
                     }
                 }
