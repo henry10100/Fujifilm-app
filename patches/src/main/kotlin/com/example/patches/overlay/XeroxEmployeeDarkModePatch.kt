@@ -7,7 +7,7 @@ import java.io.File
 
 val xeroxEmployeeDarkModePatch = resourcePatch(
     name = "Support Dark Mode",
-    description = "為員工資料查詢 App 加上深淺色模式支援與大頭貼深色邊框",
+    description = "為員工資料查詢 App 加上深淺色模式支援",
 ) {
     compatibleWith(
         Compatibility(
@@ -64,56 +64,33 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
             """.trimIndent()
         )
 
-        // 3. 建立大頭貼圓形邊框 Drawable（淺色透明、深色顯示 1dp 淡白框）
-        val dayBorderFile: File = get("res/drawable/bg_avatar_border.xml")
-        dayBorderFile.parentFile?.mkdirs()
-        dayBorderFile.writeText(
-            """
-            <?xml version="1.0" encoding="utf-8"?>
-            <shape xmlns:android="http://schemas.android.com/apk/res/android"
-                android:shape="oval">
-                <solid android:color="@android:color/transparent" />
-            </shape>
-            """.trimIndent()
-        )
+        // 3. 自動掃描所有 res/layout* 資料夾內的 XML（包含 layout-hdpi、layout-xhdpi 等）：
+        //    - 強制將 @id/title_text 及 @id/layout_title 內的所有 TextView 鎖定為純白
+        val resDir = get("res")
+        resDir.listFiles { dir -> dir.isDirectory && dir.name.startsWith("layout") }?.forEach { layoutDir ->
+            layoutDir.listFiles { file -> file.isFile && file.extension == "xml" }?.forEach { file ->
+                val content = file.readText()
+                if (!content.contains("title_text") && !content.contains("layout_title")) {
+                    return@forEach
+                }
 
-        val nightBorderFile: File = get("res/drawable-night/bg_avatar_border.xml")
-        nightBorderFile.parentFile?.mkdirs()
-        nightBorderFile.writeText(
-            """
-            <?xml version="1.0" encoding="utf-8"?>
-            <shape xmlns:android="http://schemas.android.com/apk/res/android"
-                android:shape="oval">
-                <solid android:color="@android:color/transparent" />
-                <stroke
-                    android:width="1dp"
-                    android:color="#40ffffff" />
-            </shape>
-            """.trimIndent()
-        )
+                document("res/${layoutDir.name}/${file.name}").use { doc ->
+                    val nodes = doc.getElementsByTagName("*")
+                    for (i in 0 until nodes.length) {
+                        val el = nodes.item(i) as? Element ?: continue
+                        val id = el.getAttribute("android:id")
 
-        // 4. 自動掃描 res/layout/*.xml：
-        //    - 為大頭貼 @id/comment_from_image 加上深色模式淡色細框
-        //    - 強制將標題列 @id/title_text（如「員工資料查詢」）鎖定為純白
-        val layoutDir = get("res/layout")
-        layoutDir.listFiles { file -> file.isFile && file.extension == "xml" }?.forEach { file ->
-            val content = file.readText()
-            if (!content.contains("comment_from_image") && !content.contains("title_text")) {
-                return@forEach
-            }
-
-            document("res/layout/${file.name}").use { doc ->
-                val nodes = doc.getElementsByTagName("*")
-                for (i in 0 until nodes.length) {
-                    val el = nodes.item(i) as? Element ?: continue
-                    val id = el.getAttribute("android:id")
-                    when {
-                        id == "@id/comment_from_image" || id == "@+id/comment_from_image" -> {
-                            el.setAttribute("android:background", "@drawable/bg_avatar_border")
-                            el.setAttribute("android:padding", "1.0dip")
-                        }
-                        id == "@id/title_text" || id == "@+id/title_text" -> {
-                            el.setAttribute("android:textColor", "@android:color/white")
+                        when {
+                            id.endsWith("/title_text") -> {
+                                el.setAttribute("android:textColor", "@android:color/white")
+                            }
+                            id.endsWith("/layout_title") -> {
+                                val textViews = el.getElementsByTagName("TextView")
+                                for (j in 0 until textViews.length) {
+                                    val tv = textViews.item(j) as? Element ?: continue
+                                    tv.setAttribute("android:textColor", "@android:color/white")
+                                }
+                            }
                         }
                     }
                 }
