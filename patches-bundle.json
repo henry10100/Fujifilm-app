@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-19T14:08:15",
-  "description": "## [1.7.115](https://github.com/henry10100/Fujifilm-app/compare/v1.7.114...v1.7.115) (2026-12-19)\n\n### 🐛 Bug Fixes\n\n* FTR介面修改 ([76d59f0](https://github.com/henry10100/Fujifilm-app/commit/76d59f011c981d218651b794bd554805b0c29083))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.115/patches-1.7.115.mpp",
+  "created_at": "2026-12-19T14:19:59",
+  "description": "## [1.7.116](https://github.com/henry10100/Fujifilm-app/compare/v1.7.115...v1.7.116) (2026-12-19)\n\n### 🐛 Bug Fixes\n\n* 入口app返回不登出 ([b701aba](https://github.com/henry10100/Fujifilm-app/commit/b701abaa4a1dd627575f5e1b21a679a53f7487e5))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.116/patches-1.7.116.mpp",
   "signature_download_url": "",
-  "version": "1.7.115"
+  "version": "1.7.116"
 }
