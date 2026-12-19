@@ -16,7 +16,19 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
     )
 
     execute {
-        // 1. 建立 res/values-night/colors.xml
+        // 1. 在 res/values/colors.xml 補上右邊箭頭的淺色模式染色（維持原灰色）
+        val dayColorsFile: File = get("res/values/colors.xml")
+        val dayColorsText = dayColorsFile.readText()
+        if (!dayColorsText.contains("icon_next_tint")) {
+            dayColorsFile.writeText(
+                dayColorsText.replace(
+                    "</resources>",
+                    "    <color name=\"icon_next_tint\">#ff787878</color>\n</resources>"
+                )
+            )
+        }
+
+        // 2. 建立 res/values-night/colors.xml
         val nightColorsFile: File = get("res/values-night/colors.xml")
         nightColorsFile.parentFile?.mkdirs()
         nightColorsFile.writeText(
@@ -30,10 +42,14 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
                 <color name="oxford_gray">#ffd0d0d0</color>
                 <color name="charcoal_gray">#ffc8c8c8</color>
                 <color name="black_gray">#ffbdbdbd</color>
-                <color name="light_gray">#ffa8a8a8</color>
-                <color name="dark_gray">#ff9e9e9e</color>
-                <color name="pale_gray">#ff888888</color>
-                <color name="white_gray">#ff757575</color>
+                <color name="light_gray">#ffb0b0b0</color>
+                <color name="dark_gray">#ffa8a8a8</color>
+                <!-- 單位名稱（原 #ff888888 提亮以提升對比） -->
+                <color name="pale_gray">#ffc2c2c2</color>
+                <color name="white_gray">#ff9e9e9e</color>
+
+                <!-- 右邊箭頭染色（深色模式提亮） -->
+                <color name="icon_next_tint">#ffd0d0d0</color>
 
                 <!-- 分隔線與淡底色 -->
                 <color name="line_gray">#ff424242</color>
@@ -50,7 +66,7 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
             """.trimIndent()
         )
 
-        // 2. 建立 res/values-night/styles.xml（深色模式切換為 Theme.Holo）
+        // 3. 建立 res/values-night/styles.xml（深色模式切換為 Theme.Holo）
         val nightStylesFile: File = get("res/values-night/styles.xml")
         nightStylesFile.parentFile?.mkdirs()
         nightStylesFile.writeText(
@@ -63,14 +79,23 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
             """.trimIndent()
         )
 
-        // 3. 直接將所有 res/layout*/*.xml 裡的 textColor="@color/white" 改為固定純白 #ffffffff
-        //    （不影響 background="@color/white"，且完全不受 android: / n1: 前綴或 ID 名稱影響）
+        // 4. 掃描所有 res/layout*/*.xml：
+        //    - 將 textColor="@color/white" 改為固定純白 #ffffffff
+        //    - 為 background="@drawable/icon_next" 補上深淺色自動切換的 backgroundTint
         val textColorWhiteRegex = Regex("""(textColor\s*=\s*")@color/white(")""")
+        val iconNextBgRegex = Regex("""(\b[a-zA-Z0-9_]+:)(background\s*=\s*"@drawable/icon_next")""")
+
         val resDir = get("res")
         resDir.listFiles { dir -> dir.isDirectory && dir.name.startsWith("layout") }?.forEach { layoutDir ->
             layoutDir.listFiles { file -> file.isFile && file.extension == "xml" }?.forEach { file ->
                 val original = file.readText()
-                val updated = textColorWhiteRegex.replace(original, "$1#ffffffff$2")
+                var updated = textColorWhiteRegex.replace(original, "$1#ffffffff$2")
+                if (!updated.contains("icon_next_tint")) {
+                    updated = iconNextBgRegex.replace(
+                        updated,
+                        "$1$2 $1backgroundTint=\"@color/icon_next_tint\""
+                    )
+                }
                 if (updated != original) {
                     file.writeText(updated)
                 }
