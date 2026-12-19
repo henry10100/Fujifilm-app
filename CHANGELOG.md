@@ -1,3 +1,10 @@
+## [1.7.99](https://github.com/henry10100/Fujifilm-app/compare/v1.7.98...v1.7.99) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* 員工查詢不登入 ([5d8c866](https://github.com/henry10100/Fujifilm-app/commit/5d8c866d7498fa55a94749730d5d7b54ecce1309))
+* 員工查詢不登入 ([8be18ea](https://github.com/henry10100/Fujifilm-app/commit/8be18ea15b4ed29e6390a79d6ec708dd4572dc8f))
+
 ## [1.7.98](https://github.com/henry10100/Fujifilm-app/compare/v1.7.97...v1.7.98) (2026-12-19)
 
 ### 🐛 Bug Fixes
