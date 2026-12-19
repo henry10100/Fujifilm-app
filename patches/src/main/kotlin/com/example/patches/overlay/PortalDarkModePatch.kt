@@ -26,6 +26,13 @@ private val mainPageOnDestroyFingerprint = fingerprint {
     }
 }
 
+private val mainPageOnBackPressedFingerprint = fingerprint {
+    custom { method, classDef ->
+        classDef.type == "Lcom/xerox/mobility/portal/MainPageActivity;" &&
+            method.name == "onBackPressed"
+    }
+}
+
 private val portalDarkModeResourcePatch = resourcePatch {
     execute {
         // 0. 在 res/values/colors.xml 補上淺色模式的 nav_icon_tint（完全透明搭配 src_atop = 不變色）
@@ -245,6 +252,22 @@ val portalDarkModePatch = bytecodePatch(
             }
             if (logoutIndex != -1) {
                 replaceInstruction(logoutIndex, "nop")
+            }
+        }
+
+        // 3. 攔截 MainPageActivity.onBackPressed()，改為退到背景（不登出、不退回登入頁）
+        mainPageOnBackPressedFingerprint.method.apply {
+            if (implementation!!.registerCount >= 2) {
+                addInstructions(
+                    0,
+                    """
+                        const/4 v0, 0x1
+                        invoke-virtual {p0, v0}, Landroid/app/Activity;->moveTaskToBack(Z)Z
+                        return-void
+                    """.trimIndent()
+                )
+            } else {
+                addInstructions(0, "return-void")
             }
         }
     }
