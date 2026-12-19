@@ -49,14 +49,47 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
             """.trimIndent()
         )
 
-        // 2. 建立 res/values-night/styles.xml（深色模式切換為 Theme.Holo）
+        // 2. 統一淺色為 Theme.DeviceDefault.Light、深色為 Theme.DeviceDefault（避免切換深淺模式閃退與狀態列變藍）
+        val lightStylePaths = listOf(
+            "res/values/styles.xml",
+            "res/values-v11/styles.xml",
+            "res/values-v14/styles.xml"
+        )
+        for (path in lightStylePaths) {
+            if (!get(path).exists()) continue
+            document(path).use { doc ->
+                val styles = doc.getElementsByTagName("style")
+                for (i in 0 until styles.length) {
+                    val styleEl = styles.item(i) as? Element ?: continue
+                    if (styleEl.getAttribute("name") == "AppBaseTheme") {
+                        styleEl.setAttribute("parent", "@android:style/Theme.DeviceDefault.Light")
+
+                        val items = styleEl.getElementsByTagName("item")
+                        for (j in items.length - 1 downTo 0) {
+                            val itemEl = items.item(j) as? Element ?: continue
+                            if (itemEl.getAttribute("name") == "android:statusBarColor") {
+                                styleEl.removeChild(itemEl)
+                            }
+                        }
+                        val statusBarItem = doc.createElement("item").apply {
+                            setAttribute("name", "android:statusBarColor")
+                            textContent = "#ff000000"
+                        }
+                        styleEl.appendChild(statusBarItem)
+                    }
+                }
+            }
+        }
+
         val nightStylesFile: File = get("res/values-night/styles.xml")
         nightStylesFile.parentFile?.mkdirs()
         nightStylesFile.writeText(
             """
             <?xml version="1.0" encoding="utf-8"?>
             <resources>
-                <style name="AppBaseTheme" parent="@android:style/Theme.Holo" />
+                <style name="AppBaseTheme" parent="@android:style/Theme.DeviceDefault">
+                    <item name="android:statusBarColor">#ff000000</item>
+                </style>
                 <style name="AppTheme" parent="@style/AppBaseTheme" />
             </resources>
             """.trimIndent()
