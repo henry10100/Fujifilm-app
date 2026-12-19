@@ -1,3 +1,9 @@
+## [1.7.116](https://github.com/henry10100/Fujifilm-app/compare/v1.7.115...v1.7.116) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* 入口app返回不登出 ([b701aba](https://github.com/henry10100/Fujifilm-app/commit/b701abaa4a1dd627575f5e1b21a679a53f7487e5))
+
 ## [1.7.115](https://github.com/henry10100/Fujifilm-app/compare/v1.7.114...v1.7.115) (2026-12-19)
 
 ### 🐛 Bug Fixes
