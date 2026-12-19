@@ -41,7 +41,7 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
                 <color name="silver">#ff2c2c2c</color>
 
                 <!-- 主背景（改用深灰避免暗底大頭貼融入背景） -->
-                <color name="white">#ff181818</color>
+                <!-- <color name="white">#ff181818</color> -->
 
                 <!-- 強調色 -->
                 <color name="light_blue">#ff29b6f6</color>
