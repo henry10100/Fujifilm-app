@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.7.100** (`main`) · **16 patches** across **4 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.7.101** (`main`) · **16 patches** across **4 apps** · back to [README](README.md)
 
 ---
 
@@ -44,6 +44,6 @@
 | Patch | Details |
 |---|---|
 | **Bypass Login Check** | 跳過員工資料查詢 App 的 Portal 登入檢查 |
-| **Support Dark Mode** | 為員工資料查詢 App 加上深淺色模式支援與大頭貼深色邊框 |
+| **Support Dark Mode** | 為員工資料查詢 App 加上深淺色模式支援 |
 
 ---
