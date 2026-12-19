@@ -178,13 +178,15 @@ private val portalDarkModeResourcePatch = resourcePatch {
             }
         }
 
-        // 5. 保護 item_app_list.xml 內按鈕上的白色文字
+        // 5. 保護 item_app_list.xml 內按鈕上的白色文字，並將按鈕底色改為與「安裝APP」相同的 light_blue
         document("res/layout/item_app_list.xml").use { doc ->
             val nodes = doc.getElementsByTagName("*")
             for (i in 0 until nodes.length) {
                 val el = nodes.item(i) as? Element ?: continue
                 if (el.getAttribute("android:id") == "@id/status_button") {
                     el.setAttribute("android:textColor", "@android:color/white")
+                    el.setAttribute("android:backgroundTint", "@color/light_blue")
+                    el.setAttribute("android:backgroundTintMode", "src_atop")
                 }
             }
         }
