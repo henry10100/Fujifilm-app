@@ -44,12 +44,12 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
                 <color name="black_gray">#ffbdbdbd</color>
                 <color name="light_gray">#ffb0b0b0</color>
                 <color name="dark_gray">#ffa8a8a8</color>
-                <!-- 單位名稱（原 #ff888888 提亮以提升對比） -->
+                <!-- 單位名稱 -->
                 <color name="pale_gray">#ffc2c2c2</color>
                 <color name="white_gray">#ff9e9e9e</color>
 
-                <!-- 右邊箭頭染色（深色模式提亮） -->
-                <color name="icon_next_tint">#ffd0d0d0</color>
+                <!-- 右邊箭頭染色（深色模式改為純白以確保半透明圖示也清晰） -->
+                <color name="icon_next_tint">#ffffffff</color>
 
                 <!-- 分隔線與淡底色 -->
                 <color name="line_gray">#ff424242</color>
@@ -81,8 +81,11 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
 
         // 4. 掃描所有 res/layout*/*.xml：
         //    - 將 textColor="@color/white" 改為固定純白 #ffffffff
-        //    - 為 background="@drawable/icon_next" 補上深淺色自動切換的 backgroundTint
+        //    - 將白底搜尋框 @id/edit_search 的文字顏色鎖定為深灰 #ff333333
+        //    - 為 background="@drawable/icon_next" 補上 backgroundTint 與 backgroundTintMode="src_in"
         val textColorWhiteRegex = Regex("""(textColor\s*=\s*")@color/white(")""")
+        val editSearchTagRegex = Regex("""<EditText\b[^>]*edit_search[^>]*>""")
+        val textColorAttrRegex = Regex("""(textColor\s*=\s*")[^"]*(")""")
         val iconNextBgRegex = Regex("""(\b[a-zA-Z0-9_]+:)(background\s*=\s*"@drawable/icon_next")""")
 
         val resDir = get("res")
@@ -90,12 +93,20 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
             layoutDir.listFiles { file -> file.isFile && file.extension == "xml" }?.forEach { file ->
                 val original = file.readText()
                 var updated = textColorWhiteRegex.replace(original, "$1#ffffffff$2")
+
+                // 鎖定搜尋框輸入字體為深色
+                updated = editSearchTagRegex.replace(updated) { match ->
+                    textColorAttrRegex.replace(match.value, "$1#ff333333$2")
+                }
+
+                // 強制以 src_in 模式對右邊箭頭染色
                 if (!updated.contains("icon_next_tint")) {
                     updated = iconNextBgRegex.replace(
                         updated,
-                        "$1$2 $1backgroundTint=\"@color/icon_next_tint\""
+                        "$1$2 $1backgroundTint=\"@color/icon_next_tint\" $1backgroundTintMode=\"src_in\""
                     )
                 }
+
                 if (updated != original) {
                     file.writeText(updated)
                 }
