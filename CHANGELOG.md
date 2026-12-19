@@ -1,3 +1,9 @@
+## [1.7.113](https://github.com/henry10100/Fujifilm-app/compare/v1.7.112...v1.7.113) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* CustomResourceOverlayPatch.kt拆分 ([0a1afc0](https://github.com/henry10100/Fujifilm-app/commit/0a1afc079f742d1e43a27c976860fb9cd172510f))
+
 ## [1.7.112](https://github.com/henry10100/Fujifilm-app/compare/v1.7.111...v1.7.112) (2026-12-19)
 
 ### 🐛 Bug Fixes
