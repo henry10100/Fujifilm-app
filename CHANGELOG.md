@@ -1,3 +1,9 @@
+## [1.7.119](https://github.com/henry10100/Fujifilm-app/compare/v1.7.118...v1.7.119) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* 員工查詢不清除 ([b033587](https://github.com/henry10100/Fujifilm-app/commit/b033587ceb93e23e8d5054bacee5e1424beeaa09))
+
 ## [1.7.118](https://github.com/henry10100/Fujifilm-app/compare/v1.7.117...v1.7.118) (2026-12-19)
 
 ### 🐛 Bug Fixes
