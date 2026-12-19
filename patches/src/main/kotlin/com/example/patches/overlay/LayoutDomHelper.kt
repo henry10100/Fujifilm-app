@@ -572,7 +572,7 @@ private fun ResourcePatchContext.patchFtrLayout() {
     if (!get("res/layout/fragment_ftr.xml").exists()) return
 
     document("res/layout/fragment_ftr.xml").use { doc ->
-        val ftrTextSize = "18.0sp"
+        val ftrTextSize = "18.0sp" // 若要再更大可直接改 "20.0sp"
 
         val scrollView = doc.documentElement
         scrollView.setAttribute("android:background", "@color/custom_app_background")
@@ -587,6 +587,7 @@ private fun ResourcePatchContext.patchFtrLayout() {
             setAttribute("android:paddingBottom", "80.0dip")
         }
 
+        // 1. 統一 TextView（左側標題靠左且垂直置中、資料框與連結字放大）
         val valueTextIds = setOf("@id/debriefFtr_03", "@id/debriefFtr_04")
         val textViews = doc.getElementsByTagName("TextView")
         for (i in 0 until textViews.length) {
@@ -596,7 +597,7 @@ private fun ResourcePatchContext.patchFtrLayout() {
             val widthAttr = tv.getAttribute("android:layout_width")
             if (widthAttr.startsWith("95") || tv.getAttribute("android:gravity").contains("right")) {
                 tv.setAttribute("android:layout_width", "84.0dip")
-                tv.setAttribute("android:gravity", "left")
+                tv.setAttribute("android:gravity", "left|center_vertical")
             }
 
             when {
@@ -616,6 +617,7 @@ private fun ResourcePatchContext.patchFtrLayout() {
                 id in valueTextIds -> {
                     tv.setAttribute("android:textSize", ftrTextSize)
                     tv.setAttribute("android:textColor", "@color/custom_task_value_text")
+                    tv.setAttribute("android:gravity", "left|center_vertical")
                     tv.setAttribute("android:paddingLeft", "8.0dip")
                     tv.setAttribute("android:paddingRight", "8.0dip")
                     tv.setAttribute("android:paddingTop", "4.0dip")
@@ -632,6 +634,7 @@ private fun ResourcePatchContext.patchFtrLayout() {
             }
         }
 
+        // 2. 統一 EditText（內距、字色、放大字體與對齊）
         val editTexts = doc.getElementsByTagName("EditText")
         for (i in 0 until editTexts.length) {
             val et = editTexts.item(i) as? Element ?: continue
@@ -650,9 +653,12 @@ private fun ResourcePatchContext.patchFtrLayout() {
             if (id == "@id/debriefFtr_07" || id == "@id/debriefFtr_08") {
                 et.setAttribute("android:gravity", "top|left")
                 et.setAttribute("android:layout_height", "112.0dip")
+            } else {
+                et.setAttribute("android:gravity", "left|center_vertical")
             }
         }
 
+        // 3. 將「使用工具」(@id/has, @id/yes, @id/no) 合併為單列三格切換按鈕並清除多餘 marginTop
         var hasBtn: Element? = null
         var yesBtn: Element? = null
         var noBtn: Element? = null
@@ -673,6 +679,8 @@ private fun ResourcePatchContext.patchFtrLayout() {
                     rb.setAttribute("android:layout_width", "0.0dip")
                     rb.setAttribute("android:minHeight", "0.0dip")
                     rb.setAttribute("android:layout_height", "40.0dip")
+                    rb.setAttribute("android:layout_marginTop", "0.0dip")
+                    rb.setAttribute("android:layout_marginBottom", "0.0dip")
                     rb.setAttribute("android:paddingLeft", "6.0dip")
                     rb.setAttribute("android:paddingRight", "6.0dip")
                 }
@@ -686,6 +694,16 @@ private fun ResourcePatchContext.patchFtrLayout() {
                 secondRow.removeChild(noBtn)
                 firstRow.appendChild(noBtn)
                 secondRow.parentNode?.removeChild(secondRow)
+            }
+
+            firstRow?.apply {
+                setAttribute("android:layout_height", "wrap_content")
+                setAttribute("android:gravity", "center_vertical")
+                setAttribute("android:baselineAligned", "false")
+                setAttribute("android:layout_marginTop", "0.0dip")
+                setAttribute("android:layout_marginBottom", "0.0dip")
+                setAttribute("android:paddingTop", "0.0dip")
+                setAttribute("android:paddingBottom", "0.0dip")
             }
 
             listOf(
@@ -702,9 +720,88 @@ private fun ResourcePatchContext.patchFtrLayout() {
                 rb.setAttribute("android:layout_weight", weight)
                 rb.setAttribute("android:minHeight", "0.0dip")
                 rb.setAttribute("android:layout_height", "40.0dip")
-                rb.setAttribute("android:layout_marginTop", "5.0dip")
+                rb.setAttribute("android:layout_marginTop", "0.0dip")
+                rb.setAttribute("android:layout_marginBottom", "0.0dip")
                 rb.setAttribute("android:paddingLeft", "4.0dip")
                 rb.setAttribute("android:paddingRight", "4.0dip")
+            }
+        }
+
+        // 4. 統一所有欄位列（標籤 + 輸入框／資料框／單選鈕）的水平對齊與外層間距
+        val multiLineIds = setOf("@id/debriefFtr_07", "@id/debriefFtr_08")
+        val linearLayouts = doc.getElementsByTagName("LinearLayout")
+        for (i in 0 until linearLayouts.length) {
+            val row = linearLayouts.item(i) as? Element ?: continue
+            if (row == rootLayout) continue
+            val orientation = row.getAttribute("android:orientation")
+            if (orientation.isNotEmpty() && orientation != "horizontal") continue
+            // 跳過已被 FrameLayout 包起來的底部「上一步／下一步」按鈕列
+            if (row.getElementsByTagName("FrameLayout").length > 0) continue
+
+            val directChildren = mutableListOf<Element>()
+            var node = row.firstChild
+            while (node != null) {
+                if (node is Element) directChildren.add(node)
+                node = node.nextSibling
+            }
+
+            val labelTv = directChildren.firstOrNull { child ->
+                val id = child.getAttribute("android:id")
+                child.tagName == "TextView" && (
+                    id.startsWith("@id/debriefFtr_name_") ||
+                        (id.isEmpty() && child.getAttribute("android:text").isNotEmpty())
+                    )
+            } ?: continue
+
+            val rowEditTexts = row.getElementsByTagName("EditText")
+            var isMultiLineRow = false
+            for (j in 0 until rowEditTexts.length) {
+                val et = rowEditTexts.item(j) as? Element ?: continue
+                if (et.getAttribute("android:id") in multiLineIds) {
+                    isMultiLineRow = true
+                    break
+                }
+            }
+
+            row.setAttribute("android:layout_height", "wrap_content")
+            row.setAttribute("android:baselineAligned", "false")
+            row.setAttribute("android:layout_marginTop", if (isMultiLineRow) "8.0dip" else "6.0dip")
+            row.setAttribute("android:layout_marginBottom", "0.0dip")
+
+            if (isMultiLineRow) {
+                // 若想讓「問題說明／問題處置」對齊整個 112dp 框的正中央，將下面三處的 "top" 改為 "center_vertical"
+                row.setAttribute("android:gravity", "top")
+                directChildren.forEach { child ->
+                    child.removeAttribute("android:layout_marginTop")
+                    child.removeAttribute("android:layout_marginBottom")
+                    child.setAttribute("android:layout_gravity", "top")
+                    if (child == labelTv) {
+                        child.setAttribute("android:layout_height", "wrap_content")
+                        child.setAttribute("android:gravity", "left|top")
+                        child.setAttribute("android:paddingTop", "4.0dip")
+                        child.setAttribute("android:paddingBottom", "0.0dip")
+                    }
+                }
+            } else {
+                row.setAttribute("android:gravity", "center_vertical")
+                directChildren.forEach { child ->
+                    child.removeAttribute("android:layout_marginTop")
+                    child.removeAttribute("android:layout_marginBottom")
+                    child.setAttribute("android:layout_gravity", "center_vertical")
+                    when {
+                        child == labelTv -> {
+                            child.setAttribute("android:layout_height", "wrap_content")
+                            child.setAttribute("android:gravity", "left|center_vertical")
+                            child.setAttribute("android:paddingTop", "0.0dip")
+                            child.setAttribute("android:paddingBottom", "0.0dip")
+                        }
+                        child.tagName == "RadioGroup" || child.tagName == "LinearLayout" -> {
+                            child.setAttribute("android:paddingTop", "0.0dip")
+                            child.setAttribute("android:paddingBottom", "0.0dip")
+                            child.setAttribute("android:gravity", "center_vertical")
+                        }
+                    }
+                }
             }
         }
     }
