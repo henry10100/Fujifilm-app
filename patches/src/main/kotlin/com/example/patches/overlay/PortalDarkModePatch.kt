@@ -1,11 +1,14 @@
 package com.example.patches.overlay
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.fingerprint
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import org.w3c.dom.Element
 import java.io.File
 
@@ -13,6 +16,13 @@ private val loginClearHandlerFingerprint = fingerprint {
     custom { method, classDef ->
         classDef.type == "Lcom/xerox/mobility/portal/MainActivity\$6;" &&
             method.name == "handleMessage"
+    }
+}
+
+private val mainPageOnDestroyFingerprint = fingerprint {
+    custom { method, classDef ->
+        classDef.type == "Lcom/xerox/mobility/portal/MainPageActivity;" &&
+            method.name == "onDestroy"
     }
 }
 
@@ -195,7 +205,7 @@ val portalDarkModePatch = bytecodePatch(
     dependsOn(portalDarkModeResourcePatch)
 
     execute {
-        // 在 MainActivity$6.handleMessage 清空帳密之前呼叫 AutofillManager.commit()
+        // 1. 在 MainActivity$6.handleMessage 清空帳密之前呼叫 AutofillManager.commit()
         loginClearHandlerFingerprint.method.apply {
             val instructions = implementation!!.instructions
             val ifNeIndex = instructions.indexOfFirst { it.opcode == Opcode.IF_NE }
@@ -219,6 +229,21 @@ val portalDarkModePatch = bytecodePatch(
                     :skip_autofill_commit
                 """.trimIndent()
             )
+        }
+
+        // 2. 移除 MainPageActivity.onDestroy() 內的 logout()，避免切換深淺模式重建時清空登入資訊
+        mainPageOnDestroyFingerprint.method.apply {
+            val instructions = implementation!!.instructions
+            val logoutIndex = instructions.indexOfFirst { inst ->
+                inst.opcode == Opcode.INVOKE_VIRTUAL &&
+                    ((inst as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref ->
+                        ref.definingClass == "Lcom/xerox/mobility/portal/MainPageActivity;" &&
+                            ref.name == "logout"
+                    } == true
+            }
+            if (logoutIndex != -1) {
+                replaceInstruction(logoutIndex, "nop")
+            }
         }
     }
 }
