@@ -1,3 +1,9 @@
+## [1.7.120](https://github.com/henry10100/Fujifilm-app/compare/v1.7.119...v1.7.120) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* 登入畫面修改 ([38996e0](https://github.com/henry10100/Fujifilm-app/commit/38996e038f887161583188562a587888427ee008))
+
 ## [1.7.119](https://github.com/henry10100/Fujifilm-app/compare/v1.7.118...v1.7.119) (2026-12-19)
 
 ### 🐛 Bug Fixes
