@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-19T13:27:15",
-  "description": "## [1.7.113](https://github.com/henry10100/Fujifilm-app/compare/v1.7.112...v1.7.113) (2026-12-19)\n\n### 🐛 Bug Fixes\n\n* CustomResourceOverlayPatch.kt拆分 ([0a1afc0](https://github.com/henry10100/Fujifilm-app/commit/0a1afc079f742d1e43a27c976860fb9cd172510f))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.113/patches-1.7.113.mpp",
+  "created_at": "2026-12-19T13:42:16",
+  "description": "## [1.7.114](https://github.com/henry10100/Fujifilm-app/compare/v1.7.113...v1.7.114) (2026-12-19)\n\n### 🐛 Bug Fixes\n\n* icon縮小 ([34ace48](https://github.com/henry10100/Fujifilm-app/commit/34ace48b8fc91567bf259452dc51ab4a244bcfb9))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.114/patches-1.7.114.mpp",
   "signature_download_url": "",
-  "version": "1.7.113"
+  "version": "1.7.114"
 }
