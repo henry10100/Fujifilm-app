@@ -5,6 +5,31 @@ import app.morphe.patcher.patch.resourcePatch
 import org.w3c.dom.Element
 import java.io.File
 
+private const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
+
+private fun Element.getAndroidAttr(localName: String): String {
+    val attrs = attributes
+    for (i in 0 until attrs.length) {
+        val attr = attrs.item(i)
+        if (attr.nodeName == "android:$localName" || attr.nodeName.endsWith(":$localName")) {
+            return attr.nodeValue
+        }
+    }
+    return ""
+}
+
+private fun Element.setAndroidAttr(localName: String, value: String, prefix: String) {
+    val attrs = attributes
+    for (i in 0 until attrs.length) {
+        val attr = attrs.item(i)
+        if (attr.nodeName == "android:$localName" || attr.nodeName.endsWith(":$localName")) {
+            attr.nodeValue = value
+            return
+        }
+    }
+    setAttribute("$prefix:$localName", value)
+}
+
 val xeroxEmployeeDarkModePatch = resourcePatch(
     name = "Support Dark Mode",
     description = "為員工資料查詢 App 加上深淺色模式支援",
@@ -64,8 +89,7 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
             """.trimIndent()
         )
 
-        // 3. 自動掃描所有 res/layout* 資料夾內的 XML（包含 layout-hdpi、layout-xhdpi 等）：
-        //    - 強制將 @id/title_text 及 @id/layout_title 內的所有 TextView 鎖定為純白
+        // 3. 自動掃描所有 res/layout* 資料夾內的 XML（相容 android: 與 n1: 前綴）
         val resDir = get("res")
         resDir.listFiles { dir -> dir.isDirectory && dir.name.startsWith("layout") }?.forEach { layoutDir ->
             layoutDir.listFiles { file -> file.isFile && file.extension == "xml" }?.forEach { file ->
@@ -75,20 +99,30 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
                 }
 
                 document("res/${layoutDir.name}/${file.name}").use { doc ->
+                    val rootAttrs = doc.documentElement.attributes
+                    var androidPrefix = "android"
+                    for (i in 0 until rootAttrs.length) {
+                        val attr = rootAttrs.item(i)
+                        if (attr.nodeName.startsWith("xmlns:") && attr.nodeValue == ANDROID_NS) {
+                            androidPrefix = attr.nodeName.removePrefix("xmlns:")
+                            break
+                        }
+                    }
+
                     val nodes = doc.getElementsByTagName("*")
                     for (i in 0 until nodes.length) {
                         val el = nodes.item(i) as? Element ?: continue
-                        val id = el.getAttribute("android:id")
+                        val id = el.getAndroidAttr("id")
 
                         when {
                             id.endsWith("/title_text") -> {
-                                el.setAttribute("android:textColor", "@android:color/white")
+                                el.setAndroidAttr("textColor", "@android:color/white", androidPrefix)
                             }
                             id.endsWith("/layout_title") -> {
                                 val textViews = el.getElementsByTagName("TextView")
                                 for (j in 0 until textViews.length) {
                                     val tv = textViews.item(j) as? Element ?: continue
-                                    tv.setAttribute("android:textColor", "@android:color/white")
+                                    tv.setAndroidAttr("textColor", "@android:color/white", androidPrefix)
                                 }
                             }
                         }
