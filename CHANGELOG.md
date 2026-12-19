@@ -1,3 +1,9 @@
+## [1.7.108](https://github.com/henry10100/Fujifilm-app/compare/v1.7.107...v1.7.108) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* 入口app深色 ([8e7b3f5](https://github.com/henry10100/Fujifilm-app/commit/8e7b3f50198eae9ed4c279f9c216a732c97a8c66))
+
 ## [1.7.107](https://github.com/henry10100/Fujifilm-app/compare/v1.7.106...v1.7.107) (2026-12-19)
 
 ### 🐛 Bug Fixes
