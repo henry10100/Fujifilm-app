@@ -1,21 +1,24 @@
 package com.example.patches.xeroxemployee
 
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.fingerprint
 import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import org.w3c.dom.Element
 import java.io.File
 
-val xeroxEmployeeDarkModePatch = resourcePatch(
-    name = "Support Dark Mode",
-    description = "為員工資料查詢 App 加上深淺色模式支援",
-) {
-    compatibleWith(
-        Compatibility(
-            name = "員工資料查詢",
-            packageName = "com.xerox.mobility.employee",
-        )
-    )
+private val employeeMainOnDestroyFingerprint = fingerprint {
+    custom { method, classDef ->
+        classDef.type == "Lcom/xerox/mobility/employee/MainActivity;" &&
+            method.name == "onDestroy"
+    }
+}
 
+private val xeroxEmployeeDarkModeResourcePatch = resourcePatch {
     execute {
         // 1. 建立 res/values-night/colors.xml
         val nightColorsFile: File = get("res/values-night/colors.xml")
@@ -96,7 +99,6 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
         )
 
         // 3. 建立深色模式專用的右邊箭頭圖示（res/drawable-night/icon_next.xml）
-        //    深色模式自動顯示亮灰色箭頭，淺色模式維持原本的 icon_next 圖片
         val nightArrowFile: File = get("res/drawable-night/icon_next.xml")
         nightArrowFile.parentFile?.mkdirs()
         nightArrowFile.writeText(
@@ -114,8 +116,7 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
             """.trimIndent()
         )
 
-        // 4. 用 Morphe 的 document() API 修改 res/layout/activity_main.xml：
-        //    將白底搜尋框 @id/edit_search 的文字顏色鎖定為深灰 #ff333333
+        // 4. 鎖定白底搜尋框 @id/edit_search 的文字顏色為深灰 #ff333333
         document("res/layout/activity_main.xml").use { doc ->
             val nodes = doc.getElementsByTagName("*")
             for (i in 0 until nodes.length) {
@@ -124,6 +125,36 @@ val xeroxEmployeeDarkModePatch = resourcePatch(
                     el.setAttribute("android:textColor", "#ff333333")
                     el.setAttribute("android:textColorHint", "#ff787878")
                 }
+            }
+        }
+    }
+}
+
+@Suppress("unused")
+val xeroxEmployeeDarkModePatch = bytecodePatch(
+    name = "Support Dark Mode",
+    description = "為員工資料查詢 App 加上深淺色模式支援",
+) {
+    compatibleWith(
+        Compatibility(
+            name = "員工資料查詢",
+            packageName = "com.xerox.mobility.employee",
+        )
+    )
+    dependsOn(xeroxEmployeeDarkModeResourcePatch)
+
+    execute {
+        // 移除 MainActivity.onDestroy() 內的 finish()，避免切換深淺模式重建時主動關閉 App
+        employeeMainOnDestroyFingerprint.method.apply {
+            val instructions = implementation!!.instructions
+            val finishIndex = instructions.indexOfFirst { inst ->
+                inst.opcode == Opcode.INVOKE_VIRTUAL &&
+                    ((inst as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref ->
+                        ref.name == "finish" && ref.parameterTypes.isEmpty()
+                    } == true
+            }
+            if (finishIndex != -1) {
+                replaceInstruction(finishIndex, "nop")
             }
         }
     }
