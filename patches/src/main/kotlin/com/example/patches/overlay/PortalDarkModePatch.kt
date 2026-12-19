@@ -51,47 +51,50 @@ private val portalDarkModeResourcePatch = resourcePatch {
             """.trimIndent()
         )
 
-        // 1-2. 統一所有 styles.xml 的 AppBaseTheme 為 DayNight 並關閉 ActionBar（解決切換深淺模式閃退與狀態列變藍）
-        val stylePaths = listOf(
+        // 1-2. 統一淺色為 Theme.DeviceDefault.Light、深色為 Theme.DeviceDefault（不關閉 ActionBar 避免啟動 NPE）
+        val lightStylePaths = listOf(
             "res/values/styles.xml",
             "res/values-v11/styles.xml",
             "res/values-v14/styles.xml"
         )
-        val themeItems = mapOf(
-            "android:windowNoTitle" to "true",
-            "android:windowActionBar" to "false",
-            "android:statusBarColor" to "#ff000000"
-        )
-        for (path in stylePaths) {
+        for (path in lightStylePaths) {
             if (!get(path).exists()) continue
             document(path).use { doc ->
                 val styles = doc.getElementsByTagName("style")
                 for (i in 0 until styles.length) {
                     val styleEl = styles.item(i) as? Element ?: continue
                     if (styleEl.getAttribute("name") == "AppBaseTheme") {
-                        styleEl.setAttribute("parent", "@android:style/Theme.DeviceDefault.DayNight")
+                        styleEl.setAttribute("parent", "@android:style/Theme.DeviceDefault.Light")
 
-                        // 移除可能重複的舊 item
                         val items = styleEl.getElementsByTagName("item")
                         for (j in items.length - 1 downTo 0) {
                             val itemEl = items.item(j) as? Element ?: continue
-                            if (itemEl.getAttribute("name") in themeItems.keys) {
+                            if (itemEl.getAttribute("name") == "android:statusBarColor") {
                                 styleEl.removeChild(itemEl)
                             }
                         }
-
-                        // 寫入統一的主題屬性
-                        themeItems.forEach { (itemName, itemValue) ->
-                            val itemEl = doc.createElement("item").apply {
-                                setAttribute("name", itemName)
-                                textContent = itemValue
-                            }
-                            styleEl.appendChild(itemEl)
+                        val statusBarItem = doc.createElement("item").apply {
+                            setAttribute("name", "android:statusBarColor")
+                            textContent = "#ff000000"
                         }
+                        styleEl.appendChild(statusBarItem)
                     }
                 }
             }
         }
+
+        val nightStylesFile: File = get("res/values-night/styles.xml")
+        nightStylesFile.parentFile?.mkdirs()
+        nightStylesFile.writeText(
+            """
+            <?xml version="1.0" encoding="utf-8"?>
+            <resources>
+                <style name="AppBaseTheme" parent="@android:style/Theme.DeviceDefault">
+                    <item name="android:statusBarColor">#ff000000</item>
+                </style>
+            </resources>
+            """.trimIndent()
+        )
 
         // 2. 建立深色模式登入頁背景 (res/drawable-night/login_bg.xml)
         val nightLoginBgFile: File = get("res/drawable-night/login_bg.xml")
