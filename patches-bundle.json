@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-19T05:02:59",
-  "description": "## [1.7.99](https://github.com/henry10100/Fujifilm-app/compare/v1.7.98...v1.7.99) (2026-12-19)\n\n### 🐛 Bug Fixes\n\n* 員工查詢不登入 ([5d8c866](https://github.com/henry10100/Fujifilm-app/commit/5d8c866d7498fa55a94749730d5d7b54ecce1309))\n* 員工查詢不登入 ([8be18ea](https://github.com/henry10100/Fujifilm-app/commit/8be18ea15b4ed29e6390a79d6ec708dd4572dc8f))",
-  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.99/patches-1.7.99.mpp",
+  "created_at": "2026-12-19T05:11:02",
+  "description": "## [1.7.100](https://github.com/henry10100/Fujifilm-app/compare/v1.7.99...v1.7.100) (2026-12-19)\n\n### 🐛 Bug Fixes\n\n* 員工查詢深色 ([36d3fc8](https://github.com/henry10100/Fujifilm-app/commit/36d3fc8d588f639ffdac1f381ad5497be4bc94b1))",
+  "download_url": "https://github.com/henry10100/Fujifilm-app/releases/download/v1.7.100/patches-1.7.100.mpp",
   "signature_download_url": "",
-  "version": "1.7.99"
+  "version": "1.7.100"
 }
